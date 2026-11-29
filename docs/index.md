@@ -1,6 +1,6 @@
 # Get started with giong
 
-> giong 1.6.0 · https://giong.run/docs/
+> giong 1.6.1 · https://giong.run/docs/
 
 A running service in a few commands, then every page of the documentation: the `giong` command, a page for each crate, the best practices, the agent skill. The API reference for each crate is on docs.rs.
 
@@ -36,7 +36,7 @@ Every command: https://giong.run/docs/cli.md
 
 ## Install the crates
 
-The crates are on crates.io and share one version number, 1.6.0.
+The crates are on crates.io and share one version number, 1.6.1.
 
 ```sh
 cargo add giong
@@ -159,35 +159,35 @@ Every page is also Markdown, for agents:
 
 ## Examples
 
-- [examples/rest-api](https://github.com/giong-run/Giong/tree/v1.6.0/examples/rest-api): A whole service on `giong-web`: users kept in PostgreSQL, read through a Redis cache, served over HTTPS, with request ids, a JSON access log, readiness, a streamed export and graceful shutdown. Its README has the routes, the configuration and how it is tested. `cargo run --release -p rest-api`
-- [examples/echo.rs](https://github.com/giong-run/Giong/blob/v1.6.0/examples/echo.rs): A TCP echo server on every core. `cargo run --release --example echo`
-- [examples/http.rs](https://github.com/giong-run/Giong/blob/v1.6.0/examples/http.rs): A small HTTP/1.1 server: keep-alive, pipelining, idle timeouts, a header size limit and graceful shutdown on SIGINT and SIGTERM. The same routes the benchmarks use. `cargo run --release --example http`
-- [examples/udp_echo.rs](https://github.com/giong-run/Giong/blob/v1.6.0/examples/udp_echo.rs): A UDP echo server, receiving with multishot `recvmsg`. `cargo run --release --example udp_echo`
-- [examples/cat.rs](https://github.com/giong-run/Giong/blob/v1.6.0/examples/cat.rs): Prints files to standard output, reading them through io_uring with positional reads. `cargo run --release --example cat -- Cargo.toml`
-- [examples/stdio.rs](https://github.com/giong-run/Giong/blob/v1.6.0/examples/stdio.rs): A line protocol over standard input and output, as a local tool server speaks it: runs programs as child processes and answers with their output, and notes `SIGHUP`. `cargo run --release --example stdio`
+- [examples/rest-api](https://github.com/giong-run/Giong/tree/v1.6.1/examples/rest-api): A whole service on `giong-web`: users kept in PostgreSQL, read through a Redis cache, served over HTTPS, with request ids, a JSON access log, readiness, a streamed export and graceful shutdown. Its README has the routes, the configuration and how it is tested. `cargo run --release -p rest-api`
+- [examples/echo.rs](https://github.com/giong-run/Giong/blob/v1.6.1/examples/echo.rs): A TCP echo server on every core. `cargo run --release --example echo`
+- [examples/http.rs](https://github.com/giong-run/Giong/blob/v1.6.1/examples/http.rs): A small HTTP/1.1 server: keep-alive, pipelining, idle timeouts, a header size limit and graceful shutdown on SIGINT and SIGTERM. The same routes the benchmarks use. `cargo run --release --example http`
+- [examples/udp_echo.rs](https://github.com/giong-run/Giong/blob/v1.6.1/examples/udp_echo.rs): A UDP echo server, receiving with multishot `recvmsg`. `cargo run --release --example udp_echo`
+- [examples/cat.rs](https://github.com/giong-run/Giong/blob/v1.6.1/examples/cat.rs): Prints files to standard output, reading them through io_uring with positional reads. `cargo run --release --example cat -- Cargo.toml`
+- [examples/stdio.rs](https://github.com/giong-run/Giong/blob/v1.6.1/examples/stdio.rs): A line protocol over standard input and output, as a local tool server speaks it: runs programs as child processes and answers with their output, and notes `SIGHUP`. `cargo run --release --example stdio`
 
 ## API reference
 
-- [giong](https://docs.rs/giong/1.6.0): Executor, io_uring, epoll and kqueue drivers and IOCP; TCP, UDP, Unix sockets, files, timers, DNS, channels.
-- [giong-proto](https://docs.rs/giong-proto/1.6.0): Protocol Buffers decoded as views over the receive buffer: no copy, no allocation per field.
-- [giong-grpc-build](https://docs.rs/giong-grpc-build/1.6.0): Generates giong-proto messages and gRPC services from .proto files at build time.
-- [giong-quic](https://docs.rs/giong-quic/1.6.0): QUIC on giong's own UDP sockets: endpoints, streams and 0-RTT, TLS 1.3 from rustls.
-- [giong-tls](https://docs.rs/giong-tls/1.6.0): TLS 1.2 and 1.3 for servers and clients on rustls. No OpenSSL.
-- [giong-http](https://docs.rs/giong-http/1.6.0): A strict HTTP/1.1 and HTTP/2 server, HTTPS behind a feature, and a pooled client.
-- [giong-grpc](https://docs.rs/giong-grpc/1.6.0): gRPC servers and clients on giong-http's HTTP/2, messages read as giong-proto views.
-- [giong-postgres](https://docs.rs/giong-postgres/1.6.0): PostgreSQL client and pool; statements of every task pipeline together.
-- [giong-mysql](https://docs.rs/giong-mysql/1.6.0): MySQL and MariaDB client and pool, built the same way as giong-postgres.
-- [giong-redis](https://docs.rs/giong-redis/1.6.0): Redis client on RESP3: pipelining across tasks, Pub/Sub, a pool.
-- [giong-web](https://docs.rs/giong-web/1.6.0): Router, middleware and JSON on giong-http; errors as coded problem+json.
-- [giong-mcp](https://docs.rs/giong-mcp/1.6.0): A read-only MCP server: an agent sees what each worker, task and pool is doing.
-- [giong-compat](https://docs.rs/giong-compat/1.6.0): Tokio's and futures-io's I/O traits for giong's streams, for h2, tokio-rustls and the like.
+- [giong](https://docs.rs/giong/1.6.1): Executor, io_uring, epoll and kqueue drivers and IOCP; TCP, UDP, Unix sockets, files, timers, DNS, channels.
+- [giong-proto](https://docs.rs/giong-proto/1.6.1): Protocol Buffers decoded as views over the receive buffer: no copy, no allocation per field.
+- [giong-grpc-build](https://docs.rs/giong-grpc-build/1.6.1): Generates giong-proto messages and gRPC services from .proto files at build time.
+- [giong-quic](https://docs.rs/giong-quic/1.6.1): QUIC on giong's own UDP sockets: endpoints, streams and 0-RTT, TLS 1.3 from rustls.
+- [giong-tls](https://docs.rs/giong-tls/1.6.1): TLS 1.2 and 1.3 for servers and clients on rustls. No OpenSSL.
+- [giong-http](https://docs.rs/giong-http/1.6.1): A strict HTTP/1.1 and HTTP/2 server, HTTPS behind a feature, and a pooled client.
+- [giong-grpc](https://docs.rs/giong-grpc/1.6.1): gRPC servers and clients on giong-http's HTTP/2, messages read as giong-proto views.
+- [giong-postgres](https://docs.rs/giong-postgres/1.6.1): PostgreSQL client and pool; statements of every task pipeline together.
+- [giong-mysql](https://docs.rs/giong-mysql/1.6.1): MySQL and MariaDB client and pool, built the same way as giong-postgres.
+- [giong-redis](https://docs.rs/giong-redis/1.6.1): Redis client on RESP3: pipelining across tasks, Pub/Sub, a pool.
+- [giong-web](https://docs.rs/giong-web/1.6.1): Router, middleware and JSON on giong-http; errors as coded problem+json.
+- [giong-mcp](https://docs.rs/giong-mcp/1.6.1): A read-only MCP server: an agent sees what each worker, task and pool is doing.
+- [giong-compat](https://docs.rs/giong-compat/1.6.1): Tokio's and futures-io's I/O traits for giong's streams, for h2, tokio-rustls and the like.
 
 ## Error codes
 
 Every error giong raises starts with a code, says what went wrong and how to fix it, and links to its page. Match on `giong::error::code(&err)`, never on the message.
 
 ```text
-GIONG-E0102: no address found for db.internal. Fix: check the spelling of the name, /etc/hosts, and the DNS servers in /etc/resolv.conf (in a container, the network it is attached to). See https://github.com/giong-run/Giong/blob/v1.6.0/docs/errors/E0102.md
+GIONG-E0102: no address found for db.internal. Fix: check the spelling of the name, /etc/hosts, and the DNS servers in /etc/resolv.conf (in a container, the network it is attached to). See https://github.com/giong-run/Giong/blob/v1.6.1/docs/errors/E0102.md
 ```
 
 All 259 codes: https://giong.run/docs/errors.md
