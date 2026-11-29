@@ -1,13 +1,13 @@
 # giong-mysql
 
-> giong 1.6.1 · https://giong.run/docs/giong-mysql/ · source: https://github.com/giong-run/Giong/blob/v1.6.1/giong-mysql/README.md
+> giong 1.6.2 · https://giong.run/docs/giong-mysql/ · source: https://github.com/giong-run/Giong/blob/v1.6.2/giong-mysql/README.md
 
 A MySQL and MariaDB client and connection pool for the [giong](https://giong.run/docs/giong.md) runtime. It speaks the client/server protocol itself (no libmysqlclient), encrypts with [`giong-tls`](https://giong.run/docs/giong-tls.md), and depends on nothing from the Tokio ecosystem.
 
 ```toml
 [dependencies]
-giong = "1.6.1"
-giong-mysql = "1.6.1"
+giong = "1.6.2"
+giong-mysql = "1.6.2"
 ```
 
 ```rust,no_run
@@ -133,6 +133,7 @@ Each connection starts its session with:
 | `Client::connect(&config)` | Opens a connection: TCP or Unix socket, TLS, authentication, the session settings, all within `connect_timeout`. |
 | `client.query(sql, &[&a, &b])` | All the rows, as `Vec<Row>`. Parameters are `?`. A stored procedure (`CALL`) gives the rows of its first result. |
 | `client.query_one(..)`, `query_opt(..)` | Exactly one row (`ErrorKind::RowCount` otherwise); at most one. |
+| `client.query_in(sql, &[..], &arena)` | With the `allocator-api` feature (Rust 1.100): `query`, with the rows' values and the list of rows in a `giong::arena::Arena` (`Vec<Row, Arena>`), three allocations fewer per statement; `pool.query_in(..)` too. The rows keep the arena's memory until they are dropped. |
 | `client.execute(..)` | The number of rows inserted, updated (matched, including rows already holding the new values) or deleted. |
 | `client.insert(..)` | The `AUTO_INCREMENT` id an `INSERT` generated (of its first row), or `None` if it generated none; the statement ran either way. |
 | `client.batch_execute(sql)` | Several statements separated by `;`, with no parameters and no results, stopping at the first error. For migrations and setup. |

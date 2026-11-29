@@ -1,13 +1,13 @@
 # giong-postgres
 
-> giong 1.6.1 · https://giong.run/docs/giong-postgres/ · source: https://github.com/giong-run/Giong/blob/v1.6.1/giong-postgres/README.md
+> giong 1.6.2 · https://giong.run/docs/giong-postgres/ · source: https://github.com/giong-run/Giong/blob/v1.6.2/giong-postgres/README.md
 
 A PostgreSQL client and connection pool for the [giong](https://giong.run/docs/giong.md) runtime. It speaks the wire protocol itself (no libpq), encrypts with [`giong-tls`](https://giong.run/docs/giong-tls.md), and depends on nothing from the Tokio ecosystem.
 
 ```toml
 [dependencies]
-giong = "1.6.1"
-giong-postgres = "1.6.1"
+giong = "1.6.2"
+giong-postgres = "1.6.2"
 ```
 
 ```rust,no_run
@@ -111,6 +111,7 @@ Both are tested in CI against PgBouncer in transaction mode.
 | `Client::connect(&config)` | Opens a connection: TCP or Unix socket, TLS, authentication, all within `connect_timeout`. |
 | `client.query(sql, &[&a, &b])` | All the rows, as `Vec<Row>`. Parameters are `$1`, `$2`... |
 | `client.query_one(..)`, `query_opt(..)` | Exactly one row (`ErrorKind::RowCount` otherwise); at most one. |
+| `client.query_in(sql, &[..], &arena)` | With the `allocator-api` feature (Rust 1.100): `query`, with the rows' values and the list of rows in a `giong::arena::Arena` (`Vec<Row, Arena>`), three allocations fewer per statement; `pool.query_in(..)` too. The rows keep the arena's memory until they are dropped. |
 | `client.execute(..)` | The number of rows affected. |
 | `client.batch_execute(sql)` | Several statements separated by `;`, through the simple protocol, with no parameters and no results. For migrations and setup. |
 | `client.transaction()` | Starts a transaction and borrows the client mutably until it ends. `tx.commit()` or `tx.rollback()`; dropping the transaction rolls it back. A `COMMIT` that the server turned into a rollback (because of an earlier error) is an error, not a success. |
