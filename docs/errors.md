@@ -1,6 +1,6 @@
 # Error codes
 
-> giong 1.5.7 · https://giong.run/docs/errors/ · source: https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/README.md
+> giong 1.6.0 · https://giong.run/docs/errors/ · source: https://github.com/giong-run/Giong/blob/v1.6.0/docs/errors/README.md
 
 Every error giong raises itself starts with a code and ends with a link to its page here:
 
@@ -50,6 +50,12 @@ when it is no longer raised.
 | [GIONG-E0018](https://giong.run/docs/errors/E0018.md) | `ActivatedSocket` | the inherited socket cannot be used that way |
 | [GIONG-E0019](https://giong.run/docs/errors/E0019.md) | `ChildProcess` | cannot watch the child process |
 | [GIONG-E0020](https://giong.run/docs/errors/E0020.md) | `ThreadLimit` | a worker thread could not be started |
+| [GIONG-E0024](https://giong.run/docs/errors/E0024.md) | `DeadlineExceeded` | the deadline passed |
+| [GIONG-E0025](https://giong.run/docs/errors/E0025.md) | `ScopeCancelled` | the scope was cancelled |
+| [GIONG-E0026](https://giong.run/docs/errors/E0026.md) | `ScopeAlreadyRunning` | the scope is already running |
+| [GIONG-E0050](https://giong.run/docs/errors/E0050.md) | `SandboxUnavailable` | the sandbox cannot be applied here |
+| [GIONG-E0051](https://giong.run/docs/errors/E0051.md) | `SandboxDenied` | the sandbox refused the operation |
+| [GIONG-E0052](https://giong.run/docs/errors/E0052.md) | `SandboxConflict` | another sandbox is already applied |
 | [GIONG-E0080](https://giong.run/docs/errors/E0080.md) | `BudgetFull` | the budget is at its limit |
 | [GIONG-E0081](https://giong.run/docs/errors/E0081.md) | `BudgetTooSmall` | a reservation larger than the budget |
 

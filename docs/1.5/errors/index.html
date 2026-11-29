@@ -1,0 +1,1250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Error codes · giong</title>
+<meta name="description" content="Every GIONG-E code: what went wrong and how to fix it.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://giong.run/docs/1.5/errors/">
+<meta name="theme-color" content="#0A0C10">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="giong">
+<meta property="og:title" content="Error codes · giong">
+<meta property="og:description" content="Every GIONG-E code: what went wrong and how to fix it.">
+<meta property="og:url" content="https://giong.run/docs/1.5/errors/">
+<meta property="og:image" content="https://giong.run/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="The giong logo: a segmented ember ring">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@giongrun">
+<meta name="twitter:title" content="Error codes · giong">
+<meta name="twitter:description" content="Every GIONG-E code: what went wrong and how to fix it.">
+<meta name="twitter:image" content="https://giong.run/assets/social-preview.png">
+<meta name="author" content="thekivashyn">
+<link rel="alternate" type="application/atom+xml" title="giong releases" href="https://github.com/giong-run/Giong/releases.atom">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Error codes · giong","description":"Every GIONG-E code: what went wrong and how to fix it.","url":"https://giong.run/docs/1.5/errors/"}]}</script>
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/giong-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/giong-icon-180.png">
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<script>(function(d){d.classList.add("js");try{var t=localStorage.getItem("giong-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}})(document.documentElement)</script>
+</head>
+<body class="page-docs-1.5-errors">
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a class="brand" href="/" aria-label="giong, home"><picture><source media="(prefers-color-scheme: light)" srcset="/assets/giong-mark-light.svg"><img src="/assets/giong-mark.svg" alt="" width="28" height="28"></picture><span>giong</span></a>
+    <nav class="nav" aria-label="Site"><a href="/docs/" aria-current="page">Docs</a><a href="/crates/">Crates</a><a href="/benchmarks/">Benchmarks</a><a href="/roadmap/">Roadmap</a><a href="/releases/">Releases</a><a href="/docs/agent-skill/">Agent skill</a></nav>
+    <div class="hdr-side">
+      <a class="ver" href="/releases/#v1-6-0" title="Release notes for v1.6.0">v1.6.0</a>
+      <a class="icon-btn" href="https://github.com/giong-run/Giong" aria-label="giong on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+      <a class="icon-btn hide-sm" href="https://x.com/giongrun" aria-label="giong on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.59-6.64 7.59H.47l8.6-9.83L0 1.15h7.59l5.25 6.93Zm-1.29 19.5h2.04L6.49 3.24H4.3Z"/></svg></a>
+      <button class="icon-btn theme" type="button" aria-label="Switch between light and dark" hidden>
+        <span class="if-dark"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></span><span class="if-light"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z"/></svg></span></button>
+      <details class="menu">
+        <summary class="icon-btn" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav class="menu-panel" aria-label="Site">
+          <a href="/docs/" aria-current="page">Docs</a><a href="/crates/">Crates</a><a href="/benchmarks/">Benchmarks</a><a href="/roadmap/">Roadmap</a><a href="/releases/">Releases</a><a href="/docs/agent-skill/">Agent skill</a>
+          <span class="menu-social"><a href="https://github.com/giong-run/Giong">GitHub</a><a href="https://x.com/giongrun">X</a></span>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main">
+<div class="wrap docs-layout">
+  <nav class="side" aria-label="Documentation"><details class="side-menu" open><summary>Documentation</summary><div class="side-links"><div class="side-group"><p>Start</p><a href="/docs/1.5/">Get started</a><a href="/docs/1.5/best-practices/">Best practices</a></div><div class="side-group"><p>Dev kit</p><a href="/docs/1.5/cli/">Dev kit overview</a><a href="/docs/1.5/cli/new/">giong new</a><a href="/docs/1.5/cli/ai/">giong ai init</a><a href="/docs/1.5/cli/dev/">giong dev</a><a href="/docs/1.5/cli/check/">giong check</a><a href="/docs/1.5/cli/fix/">giong fix</a><a href="/docs/1.5/cli/test/">giong test</a><a href="/docs/1.5/cli/doctor/">giong doctor</a><a href="/docs/1.5/cli/db/">giong db</a><a href="/docs/1.5/cli/env/">giong env</a><a href="/docs/1.5/cli/routes/">giong routes and giong openapi</a><a href="/docs/1.5/cli/record/">giong record</a><a href="/docs/1.5/cli/dashboard/">giong dashboard</a><a href="/docs/1.5/cli/top/">giong top</a><a href="/docs/1.5/cli/bench/">giong bench</a><a href="/docs/1.5/cli/image/">giong image</a><a href="/docs/1.5/cli/clean/">giong clean</a><a href="/docs/1.5/cli/mcp/">giong mcp</a><a href="/docs/1.5/cli/upgrade/">giong upgrade</a><a href="/docs/1.5/cli/cache/">giong cache</a></div><div class="side-group"><p>Guides</p><a href="/docs/1.5/guides/coding-agents/">Build with a coding agent</a><a href="/docs/1.5/guides/safe-defaults/">Safe defaults of the dev kit</a><a href="/docs/1.5/guides/database/">Use a database</a><a href="/docs/1.5/guides/testing/">Test a service</a><a href="/docs/1.5/guides/ship/">Ship a service</a><a href="/docs/1.5/guides/from-tokio/">Coming from Tokio</a></div><div class="side-group"><p>Runtime</p><a href="/docs/1.5/giong/">giong</a></div><div class="side-group"><p>Protocols</p><a href="/docs/1.5/giong-proto/">giong-proto</a><a href="/docs/1.5/giong-quic/">giong-quic</a><a href="/docs/1.5/giong-tls/">giong-tls</a><a href="/docs/1.5/giong-http/">giong-http</a><a href="/docs/1.5/giong-grpc/">giong-grpc</a><a href="/docs/1.5/giong-compat/">giong-compat</a></div><div class="side-group"><p>Clients</p><a href="/docs/1.5/giong-postgres/">giong-postgres</a><a href="/docs/1.5/giong-mysql/">giong-mysql</a><a href="/docs/1.5/giong-redis/">giong-redis</a></div><div class="side-group"><p>Framework</p><a href="/docs/1.5/giong-web/">giong-web</a></div><div class="side-group"><p>Tooling</p><a href="/docs/1.5/giong-grpc-build/">giong-grpc-build</a><a href="/docs/1.5/giong-mcp/">giong-mcp</a></div><div class="side-group"><p>Operate</p><a href="/docs/1.5/deployment/">Deployment</a><a href="/docs/1.5/stability/">Stability</a><a href="/docs/1.5/benchmark-tables/">Benchmark tables</a><a href="/docs/1.5/errors/" aria-current=page>Error codes</a></div></div></details></nav>
+  <article class="doc-page prose">
+    <header class="doc-head"><p class="eyebrow">Operate</p><h1>Error codes</h1><p class="lede">Every <code>GIONG-E</code> code: what went wrong and how to fix it.</p>
+      <div class="doc-bar"><details class="ver-menu"><summary title="Documentation version">giong 1.5</summary><nav class="ver-list" aria-label="Documentation versions"><a href="/docs/errors/"><b>1.6</b><span>newest</span></a><a href="/docs/1.5/errors/" aria-current=true><b>1.5</b></a><a href="/docs/1.4/errors/"><b>1.4</b></a><a href="/docs/1.3/errors/"><b>1.3</b></a><a href="/docs/1.2/errors/"><b>1.2</b></a><a href="/docs/1.1/errors/"><b>1.1</b></a><a href="/docs/1.0/errors/"><b>1.0</b></a></nav></details><div class="doc-actions"><button class="act" type="button" data-md="md-page" data-done="copied" title="Copy this page as Markdown, for a coding agent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy for agent</span></button><button class="act" type="button" data-md="md-prompt" data-done="copied" title="Copy a ready prompt with the rules and this page"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8Z"/></svg><span>Copy prompt</span></button><a class="act" href="/docs/1.5/errors.md" title="This page as plain Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>.md</span></a></div></div></header>
+    <p class="ver-note">This is the documentation of giong 1.5 (v1.5.7). The newest release is 1.6: <a href="/docs/errors/">read this page for 1.6</a>.</p><div class="md-intro"><p>Every error giong raises itself starts with a code and ends with a link to its page here:</p>
+<pre class="code"><code class="lang-text">GIONG-E0102: no address found for db.internal. Fix: check the spelling of the name,
+/etc/hosts, and the DNS servers in /etc/resolv.conf (in a container, the network it is
+attached to). See https://github.com/giong-run/Giong/blob/main/docs/errors/E0102.md</code></pre>
+<p>Errors giong only passes on, such as "connection refused" from the kernel, have no code. Functions still return <code>std::io::Error</code>; match on the code, not on the message:</p>
+<pre class="code"><code class="lang-rust"><span class="k">use</span> giong::error::{self, <span class="t">Code</span>};
+
+<span class="k">fn</span> on_error(err: &amp;std::io::<span class="t">Error</span>) {
+    <span class="k">if</span> error::code(err) == <span class="t">Some</span>(<span class="t">Code</span>::<span class="t">HostNotFound</span>) {
+        <span class="c">// ...</span>
+    }
+}</code></pre>
+<p>giong-http, giong-web, giong-tls, giong-postgres, giong-mysql, giong-redis, giong-mcp and giong-compat use the same codes. A code is never reused or renumbered, and its page stays when it is no longer raised.</p></div><section class="md-sec"><button class="sec-copy" type="button" data-md="md-0" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="the-runtime">The runtime</h2>
+<div class="table-scroll"><table><thead><tr><th>Code</th><th><code>Code::</code></th><th>Meaning</th></tr></thead><tbody><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0001.md">GIONG-E0001</a></td><td><code>IoUringUnavailable</code></td><td>io_uring is not available</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0002.md">GIONG-E0002</a></td><td><code>KernelTooOld</code></td><td>the kernel is too old</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0003.md">GIONG-E0003</a></td><td><code>SignalsTaken</code></td><td>another runtime handles the signals</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0004.md">GIONG-E0004</a></td><td><code>InvalidConfig</code></td><td>invalid runtime setting</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0005.md">GIONG-E0005</a></td><td><code>Unexpected</code></td><td>unexpected result from the kernel</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0006.md">GIONG-E0006</a></td><td><code>MixedReads</code></td><td>read used after recv</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0007.md">GIONG-E0007</a></td><td><code>TimedOut</code></td><td>the time limit passed</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0008.md">GIONG-E0008</a></td><td><code>NoSuchWorker</code></td><td>no such worker</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0009.md">GIONG-E0009</a></td><td><code>BufferRingRefused</code></td><td>the kernel refused io_uring buffer rings</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0010.md">GIONG-E0010</a></td><td><code>LockedMemoryLimit</code></td><td>the locked-memory limit is used up</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0011.md">GIONG-E0011</a></td><td><code>NotInRuntime</code></td><td>not inside a giong runtime</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0012.md">GIONG-E0012</a></td><td><code>RuntimeAlreadyRunning</code></td><td>a runtime already runs on this thread</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0013.md">GIONG-E0013</a></td><td><code>WrongWorker</code></td><td>an operation was polled on another worker</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0014.md">GIONG-E0014</a></td><td><code>ComputeBusy</code></td><td>the compute lane is full</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0016.md">GIONG-E0016</a></td><td><code>SignalNotAllowed</code></td><td>this signal cannot be listened for</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0017.md">GIONG-E0017</a></td><td><code>FdPassing</code></td><td>descriptors could not be passed</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0018.md">GIONG-E0018</a></td><td><code>ActivatedSocket</code></td><td>the inherited socket cannot be used that way</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0019.md">GIONG-E0019</a></td><td><code>ChildProcess</code></td><td>cannot watch the child process</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0020.md">GIONG-E0020</a></td><td><code>ThreadLimit</code></td><td>a worker thread could not be started</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0080.md">GIONG-E0080</a></td><td><code>BudgetFull</code></td><td>the budget is at its limit</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0081.md">GIONG-E0081</a></td><td><code>BudgetTooSmall</code></td><td>a reservation larger than the budget</td></tr></tbody></table></div></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-1" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="macos">macOS</h2>
+<div class="table-scroll"><table><thead><tr><th>Code</th><th><code>Code::</code></th><th>Meaning</th></tr></thead><tbody><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0028.md">GIONG-E0028</a></td><td><code>NetworkBuffersExhausted</code></td><td>the system ran out of network buffers</td></tr></tbody></table></div></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-2" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="windows">Windows</h2>
+<div class="table-scroll"><table><thead><tr><th>Code</th><th><code>Code::</code></th><th>Meaning</th></tr></thead><tbody><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0060.md">GIONG-E0060</a></td><td><code>UnixSocketInUse</code></td><td>a file is already at the Unix socket path</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0061.md">GIONG-E0061</a></td><td><code>UnixPathTooLong</code></td><td>Unix socket path too long</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0062.md">GIONG-E0062</a></td><td><code>UnixSocketsUnavailable</code></td><td>no Unix domain sockets on this Windows</td></tr></tbody></table></div></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-3" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="messages-between-processes-giongipc">Messages between processes (<code>giong::ipc</code>)</h2>
+<div class="table-scroll"><table><thead><tr><th>Code</th><th><code>Code::</code></th><th>Meaning</th></tr></thead><tbody><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0090.md">GIONG-E0090</a></td><td><code>IpcMessageTooLarge</code></td><td>IPC message too large</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0091.md">GIONG-E0091</a></td><td><code>IpcCorrupted</code></td><td>IPC channel memory corrupted</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0092.md">GIONG-E0092</a></td><td><code>IpcCapacity</code></td><td>IPC capacity out of range</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0093.md">GIONG-E0093</a></td><td><code>IpcHandshake</code></td><td>IPC handshake failed</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0094.md">GIONG-E0094</a></td><td><code>IpcPeerGone</code></td><td>IPC peer process gone</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0095.md">GIONG-E0095</a></td><td><code>IpcReceiverClosed</code></td><td>IPC receiver closed</td></tr></tbody></table></div></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-4" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="network-and-name-resolution">Network and name resolution</h2>
+<div class="table-scroll"><table><thead><tr><th>Code</th><th><code>Code::</code></th><th>Meaning</th></tr></thead><tbody><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0100.md">GIONG-E0100</a></td><td><code>InvalidAddress</code></td><td>invalid address</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0101.md">GIONG-E0101</a></td><td><code>InvalidHostName</code></td><td>invalid host name</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0102.md">GIONG-E0102</a></td><td><code>HostNotFound</code></td><td>host not found</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0103.md">GIONG-E0103</a></td><td><code>NoAddresses</code></td><td>no address to use</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0104.md">GIONG-E0104</a></td><td><code>NoDnsServer</code></td><td>no DNS server configured</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0105.md">GIONG-E0105</a></td><td><code>DnsTimeout</code></td><td>DNS server did not answer</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0106.md">GIONG-E0106</a></td><td><code>DnsServerFailure</code></td><td>DNS server failed</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0107.md">GIONG-E0107</a></td><td><code>DnsBadResponse</code></td><td>malformed DNS answer</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0108.md">GIONG-E0108</a></td><td><code>DnsServerUnreachable</code></td><td>cannot reach the DNS server</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0109.md">GIONG-E0109</a></td><td><code>EmptyBuffer</code></td><td>buffer with no room</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0110.md">GIONG-E0110</a></td><td><code>RecvBufferTooSmall</code></td><td>receive buffers too small for GRO</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0111.md">GIONG-E0111</a></td><td><code>RecvAlreadyStarted</code></td><td>receive option set after recv started</td></tr></tbody></table></div></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-5" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="files">Files</h2>
+<div class="table-scroll"><table><thead><tr><th>Code</th><th><code>Code::</code></th><th>Meaning</th></tr></thead><tbody><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0200.md">GIONG-E0200</a></td><td><code>InvalidPath</code></td><td>invalid path</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0201.md">GIONG-E0201</a></td><td><code>FileTooShort</code></td><td>the file ended before the bytes to send</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0202.md">GIONG-E0202</a></td><td><code>OffsetOutOfRange</code></td><td>file offset out of range</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0203.md">GIONG-E0203</a></td><td><code>InvalidOpenOptions</code></td><td>invalid combination of open options</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0204.md">GIONG-E0204</a></td><td><code>FileTooLarge</code></td><td>file too large to read into memory</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0205.md">GIONG-E0205</a></td><td><code>OutsideRoot</code></td><td>the path leads outside the root</td></tr></tbody></table></div></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-6" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="giong-http">giong-http</h2>
+<div class="table-scroll"><table><thead><tr><th>Code</th><th><code>Code::</code></th><th>Meaning</th></tr></thead><tbody><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1101.md">GIONG-E1101</a></td><td><code>HttpClientRequest</code></td><td>invalid HTTP request</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1102.md">GIONG-E1102</a></td><td><code>HttpClientConnect</code></td><td>cannot connect to the HTTP server</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1103.md">GIONG-E1103</a></td><td><code>HttpClientTimeout</code></td><td>HTTP request timed out</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1104.md">GIONG-E1104</a></td><td><code>HttpClientTooLarge</code></td><td>HTTP response too large</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1105.md">GIONG-E1105</a></td><td><code>HttpClientRedirect</code></td><td>redirect not followed</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1106.md">GIONG-E1106</a></td><td><code>HttpClientClosed</code></td><td>connection closed before the response</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1107.md">GIONG-E1107</a></td><td><code>HttpClientProtocol</code></td><td>malformed HTTP response</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1108.md">GIONG-E1108</a></td><td><code>HttpClientStatus</code></td><td>HTTP error status</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1109.md">GIONG-E1109</a></td><td><code>HttpClientDecode</code></td><td>cannot decode the response body</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1110.md">GIONG-E1110</a></td><td><code>HttpClientProxy</code></td><td>the HTTP proxy refused the request</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1111.md">GIONG-E1111</a></td><td><code>HttpBodyTooLarge</code></td><td>request body too large</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1112.md">GIONG-E1112</a></td><td><code>HttpBodyIncomplete</code></td><td>request body cut short</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1113.md">GIONG-E1113</a></td><td><code>HttpBodyMalformed</code></td><td>malformed request body</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1114.md">GIONG-E1114</a></td><td><code>HttpBodyNotSent</code></td><td>response body not sent</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1115.md">GIONG-E1115</a></td><td><code>Http2Protocol</code></td><td>HTTP/2 protocol error</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1116.md">GIONG-E1116</a></td><td><code>Http2TooManyResets</code></td><td>too many HTTP/2 streams reset</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1117.md">GIONG-E1117</a></td><td><code>Http2Flood</code></td><td>too many HTTP/2 control frames</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1118.md">GIONG-E1118</a></td><td><code>Http2HeadersTooLarge</code></td><td>HTTP/2 header block too large</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1119.md">GIONG-E1119</a></td><td><code>HttpInvalidResponse</code></td><td>invalid HTTP response</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1120.md">GIONG-E1120</a></td><td><code>HttpServerBusy</code></td><td>request refused: the server's memory budget for requests is full</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1121.md">GIONG-E1121</a></td><td><code>HttpServerLowMemory</code></td><td>connection refused: the server is low on memory</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1122.md">GIONG-E1122</a></td><td><code>HttpInvalidTrailer</code></td><td>invalid HTTP trailer field</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1123.md">GIONG-E1123</a></td><td><code>HttpServerOutOfFiles</code></td><td>connection not accepted: the server is out of file descriptors</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1124.md">GIONG-E1124</a></td><td><code>HttpServerAddressLimit</code></td><td>connection refused: the client's address has too many connections open</td></tr></tbody></table></div></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-7" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="giong-web">giong-web</h2>
+<div class="table-scroll"><table><thead><tr><th>Code</th><th><code>Code::</code></th><th>Meaning</th></tr></thead><tbody><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1201.md">GIONG-E1201</a></td><td><code>WebInvalidRoute</code></td><td>invalid route pattern</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1202.md">GIONG-E1202</a></td><td><code>WebDuplicateRoute</code></td><td>route added twice</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1203.md">GIONG-E1203</a></td><td><code>WebNoRoute</code></td><td>no route for the path</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1204.md">GIONG-E1204</a></td><td><code>WebMethodNotAllowed</code></td><td>method not allowed</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1205.md">GIONG-E1205</a></td><td><code>WebBadParameter</code></td><td>invalid path or query parameter</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1206.md">GIONG-E1206</a></td><td><code>WebNoSuchParameter</code></td><td>the route has no such parameter</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1207.md">GIONG-E1207</a></td><td><code>WebBadBody</code></td><td>unreadable request body</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1208.md">GIONG-E1208</a></td><td><code>WebUnsupportedMediaType</code></td><td>unsupported Content-Type</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1209.md">GIONG-E1209</a></td><td><code>WebTimeout</code></td><td>no response in time</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1210.md">GIONG-E1210</a></td><td><code>WebInternal</code></td><td>the handler failed</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1211.md">GIONG-E1211</a></td><td><code>WebUnavailable</code></td><td>a service the handler needs is unavailable</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1212.md">GIONG-E1212</a></td><td><code>WebCorsRejected</code></td><td>cross-origin request refused</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1213.md">GIONG-E1213</a></td><td><code>WebConfig</code></td><td>invalid giong-web setting</td></tr></tbody></table></div></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-8" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="giong-mcp">giong-mcp</h2>
+<div class="table-scroll"><table><thead><tr><th>Code</th><th><code>Code::</code></th><th>Meaning</th></tr></thead><tbody><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1301.md">GIONG-E1301</a></td><td><code>McpNotLocal</code></td><td>the MCP server listens on this machine only</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1302.md">GIONG-E1302</a></td><td><code>McpBadAddress</code></td><td>invalid address for the MCP server</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1303.md">GIONG-E1303</a></td><td><code>McpBind</code></td><td>the MCP server cannot listen on its address</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1304.md">GIONG-E1304</a></td><td><code>McpNoToken</code></td><td>the MCP server needs a token on TCP</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1305.md">GIONG-E1305</a></td><td><code>McpBadToken</code></td><td>invalid token for the MCP server</td></tr></tbody></table></div></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-9" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="giong-compat">giong-compat</h2>
+<div class="table-scroll"><table><thead><tr><th>Code</th><th><code>Code::</code></th><th>Meaning</th></tr></thead><tbody><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1401.md">GIONG-E1401</a></td><td><code>CompatWriteFailed</code></td><td>an earlier buffered write failed</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1402.md">GIONG-E1402</a></td><td><code>CompatShutDown</code></td><td>write after shutdown</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1403.md">GIONG-E1403</a></td><td><code>CompatConfig</code></td><td>invalid giong-compat setting</td></tr></tbody></table></div></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-10" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="giong-tls">giong-tls</h2>
+<div class="table-scroll"><table><thead><tr><th>Code</th><th><code>Code::</code></th><th>Meaning</th></tr></thead><tbody><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2001.md">GIONG-E2001</a></td><td><code>NoTrustedRoots</code></td><td>no trusted certificate authorities</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2002.md">GIONG-E2002</a></td><td><code>BadCertificateData</code></td><td>unreadable certificate data</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2003.md">GIONG-E2003</a></td><td><code>InvalidServerName</code></td><td>invalid TLS server name</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2004.md">GIONG-E2004</a></td><td><code>TlsCertificate</code></td><td>certificate rejected</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2005.md">GIONG-E2005</a></td><td><code>TlsProtocol</code></td><td>TLS protocol error</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2006.md">GIONG-E2006</a></td><td><code>TlsHandshakeTimeout</code></td><td>TLS handshake timed out</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2007.md">GIONG-E2007</a></td><td><code>TlsHandshakeEof</code></td><td>connection closed during the TLS handshake</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2008.md">GIONG-E2008</a></td><td><code>TlsBroken</code></td><td>TLS stream broken</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2009.md">GIONG-E2009</a></td><td><code>KtlsUnavailable</code></td><td>kernel TLS is not available</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2010.md">GIONG-E2010</a></td><td><code>KtlsSetup</code></td><td>the kernel refused the TLS keys</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2011.md">GIONG-E2011</a></td><td><code>KtlsKeyUpdate</code></td><td>the kernel cannot change TLS keys</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2012.md">GIONG-E2012</a></td><td><code>TlsKeysExhausted</code></td><td>TLS keys used up</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2013.md">GIONG-E2013</a></td><td><code>TlsConfig</code></td><td>TLS setting not possible here</td></tr></tbody></table></div></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-11" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="giong-postgres">giong-postgres</h2>
+<div class="table-scroll"><table><thead><tr><th>Code</th><th><code>Code::</code></th><th>Meaning</th></tr></thead><tbody><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3001.md">GIONG-E3001</a></td><td><code>PostgresConfig</code></td><td>invalid PostgreSQL configuration</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3002.md">GIONG-E3002</a></td><td><code>PostgresConnect</code></td><td>cannot connect to PostgreSQL</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3003.md">GIONG-E3003</a></td><td><code>PostgresAuth</code></td><td>PostgreSQL authentication failed</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3004.md">GIONG-E3004</a></td><td><code>PostgresServer</code></td><td>PostgreSQL server error</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3005.md">GIONG-E3005</a></td><td><code>PostgresType</code></td><td>PostgreSQL type mismatch</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3006.md">GIONG-E3006</a></td><td><code>PostgresRowCount</code></td><td>wrong number of rows</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3007.md">GIONG-E3007</a></td><td><code>PostgresTooLarge</code></td><td>PostgreSQL result too large</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3008.md">GIONG-E3008</a></td><td><code>PostgresClosed</code></td><td>PostgreSQL connection closed</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3009.md">GIONG-E3009</a></td><td><code>PostgresPoolTimeout</code></td><td>PostgreSQL pool wait timed out</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3010.md">GIONG-E3010</a></td><td><code>PostgresProtocol</code></td><td>PostgreSQL protocol error</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3011.md">GIONG-E3011</a></td><td><code>PostgresStatement</code></td><td>statement refused before sending</td></tr></tbody></table></div></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-12" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="giong-mysql">giong-mysql</h2>
+<div class="table-scroll"><table><thead><tr><th>Code</th><th><code>Code::</code></th><th>Meaning</th></tr></thead><tbody><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3101.md">GIONG-E3101</a></td><td><code>MysqlConfig</code></td><td>invalid MySQL configuration</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3102.md">GIONG-E3102</a></td><td><code>MysqlConnect</code></td><td>cannot connect to MySQL</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3103.md">GIONG-E3103</a></td><td><code>MysqlAuth</code></td><td>MySQL authentication failed</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3104.md">GIONG-E3104</a></td><td><code>MysqlServer</code></td><td>MySQL server error</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3105.md">GIONG-E3105</a></td><td><code>MysqlType</code></td><td>MySQL type mismatch</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3106.md">GIONG-E3106</a></td><td><code>MysqlRowCount</code></td><td>wrong number of rows</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3107.md">GIONG-E3107</a></td><td><code>MysqlTooLarge</code></td><td>MySQL result too large</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3108.md">GIONG-E3108</a></td><td><code>MysqlClosed</code></td><td>MySQL connection closed</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3109.md">GIONG-E3109</a></td><td><code>MysqlPoolTimeout</code></td><td>MySQL pool wait timed out</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3110.md">GIONG-E3110</a></td><td><code>MysqlProtocol</code></td><td>MySQL protocol error</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3111.md">GIONG-E3111</a></td><td><code>MysqlStatement</code></td><td>statement refused before sending</td></tr></tbody></table></div></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-13" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="giong-redis">giong-redis</h2>
+<div class="table-scroll"><table><thead><tr><th>Code</th><th><code>Code::</code></th><th>Meaning</th></tr></thead><tbody><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3201.md">GIONG-E3201</a></td><td><code>RedisConfig</code></td><td>invalid Redis configuration</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3202.md">GIONG-E3202</a></td><td><code>RedisConnect</code></td><td>cannot connect to Redis</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3203.md">GIONG-E3203</a></td><td><code>RedisAuth</code></td><td>Redis authentication failed</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3204.md">GIONG-E3204</a></td><td><code>RedisServer</code></td><td>Redis server error</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3205.md">GIONG-E3205</a></td><td><code>RedisType</code></td><td>Redis type mismatch</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3206.md">GIONG-E3206</a></td><td><code>RedisCommand</code></td><td>command refused before sending</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3207.md">GIONG-E3207</a></td><td><code>RedisTooLarge</code></td><td>Redis reply too large</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3208.md">GIONG-E3208</a></td><td><code>RedisClosed</code></td><td>Redis connection closed</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3209.md">GIONG-E3209</a></td><td><code>RedisPoolTimeout</code></td><td>Redis pool wait timed out</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3210.md">GIONG-E3210</a></td><td><code>RedisProtocol</code></td><td>Redis protocol error</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3211.md">GIONG-E3211</a></td><td><code>RedisTimeout</code></td><td>Redis reply timed out</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3601.md">GIONG-E3601</a></td><td><code>QuicConfig</code></td><td>invalid QUIC configuration</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3602.md">GIONG-E3602</a></td><td><code>QuicConnect</code></td><td>cannot set up the QUIC connection</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3603.md">GIONG-E3603</a></td><td><code>QuicConnectionLost</code></td><td>the QUIC connection was lost</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3604.md">GIONG-E3604</a></td><td><code>QuicStreamReset</code></td><td>the QUIC stream was reset</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3605.md">GIONG-E3605</a></td><td><code>QuicEarlyDataRejected</code></td><td>the server refused the 0-RTT data</td></tr></tbody></table></div></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-14" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="giong-proto">giong-proto</h2>
+<p>A prototype for giong 1.1, not published yet; its codes are <code>giong_proto::ErrorKind</code> until it joins <code>giong::error::Code</code>.</p>
+<div class="table-scroll"><table><thead><tr><th>Code</th><th><code>ErrorKind::</code></th><th>Meaning</th></tr></thead><tbody><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4001.md">GIONG-E4001</a></td><td><code>ErrorKind::Truncated</code></td><td>the message ends in the middle of a field</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4002.md">GIONG-E4002</a></td><td><code>ErrorKind::BadVarint</code></td><td>malformed varint</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4003.md">GIONG-E4003</a></td><td><code>ErrorKind::BadTag</code></td><td>invalid field tag</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4004.md">GIONG-E4004</a></td><td><code>ErrorKind::BadGroup</code></td><td>unbalanced group</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4005.md">GIONG-E4005</a></td><td><code>ErrorKind::BadUtf8</code></td><td>string field is not UTF-8</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4006.md">GIONG-E4006</a></td><td><code>ErrorKind::TooDeep</code></td><td>messages nested too deeply</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4007.md">GIONG-E4007</a></td><td><code>ErrorKind::BadPacked</code></td><td>malformed packed field</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4008.md">GIONG-E4008</a></td><td><code>ErrorKind::TooLarge</code></td><td>message larger than 2 GiB</td></tr></tbody></table></div></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-15" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="giong-grpc">giong-grpc</h2>
+<p>New in giong 1.1. A call that fails ends with a gRPC status; the statuses giong-grpc raises itself carry one of these codes at the start of their message and in <code>Status::error_code</code>.</p>
+<div class="table-scroll"><table><thead><tr><th>Code</th><th><code>Code::</code></th><th>Meaning</th></tr></thead><tbody><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4101.md">GIONG-E4101</a></td><td><code>GrpcInvalidMetadata</code></td><td>invalid gRPC metadata</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4102.md">GIONG-E4102</a></td><td><code>GrpcMessageTooLarge</code></td><td>gRPC message too large</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4103.md">GIONG-E4103</a></td><td><code>GrpcProtocol</code></td><td>gRPC protocol error</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4104.md">GIONG-E4104</a></td><td><code>GrpcEncoding</code></td><td>unsupported gRPC message encoding</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4105.md">GIONG-E4105</a></td><td><code>GrpcDecode</code></td><td>gRPC message is not valid protobuf</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4106.md">GIONG-E4106</a></td><td><code>GrpcTransport</code></td><td>gRPC connection failed</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4107.md">GIONG-E4107</a></td><td><code>GrpcEndpoint</code></td><td>invalid gRPC endpoint</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4108.md">GIONG-E4108</a></td><td><code>GrpcDeadline</code></td><td>gRPC deadline exceeded</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4109.md">GIONG-E4109</a></td><td><code>GrpcCancelled</code></td><td>gRPC call cancelled</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4110.md">GIONG-E4110</a></td><td><code>GrpcUnimplemented</code></td><td>gRPC method not found</td></tr></tbody></table></div></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-16" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="giong-cli">giong-cli</h2>
+<p>The <code>giong</code> command reports <code>GIONG-E5000</code> to <code>GIONG-E5099</code>. Its findings can also carry the runtime's own codes (<code>GIONG-E0001</code> when io_uring is blocked, for example).</p>
+<div class="table-scroll"><table><thead><tr><th>Code</th><th>Name</th><th>Meaning</th></tr></thead><tbody><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5000.md">GIONG-E5000</a></td><td><code>Usage</code></td><td>the command line is not valid</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5001.md">GIONG-E5001</a></td><td><code>NotAProject</code></td><td>no Cargo project here</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5002.md">GIONG-E5002</a></td><td><code>CargoFailed</code></td><td>cargo could not be run</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5003.md">GIONG-E5003</a></td><td><code>RustTooOld</code></td><td>the Rust compiler is too old</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5004.md">GIONG-E5004</a></td><td><code>TokioCrate</code></td><td>a dependency needs the Tokio runtime</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5005.md">GIONG-E5005</a></td><td><code>UnknownCode</code></td><td>no such error code</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5006.md">GIONG-E5006</a></td><td><code>BlockingCall</code></td><td>a blocking call inside a worker</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5007.md">GIONG-E5007</a></td><td><code>HostNameBind</code></td><td>binding a host name</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5008.md">GIONG-E5008</a></td><td><code>BorrowAcrossAwait</code></td><td>a RefCell borrow held across an await</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5009.md">GIONG-E5009</a></td><td><code>BuildFailed</code></td><td>the code does not compile</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5010.md">GIONG-E5010</a></td><td><code>Lint</code></td><td>clippy has a finding</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5011.md">GIONG-E5011</a></td><td><code>DiskUsed</code></td><td>build directories use a lot of disk</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5012.md">GIONG-E5012</a></td><td><code>SlowDebugInfo</code></td><td>the dev profile writes full debug information</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5013.md">GIONG-E5013</a></td><td><code>OpenFilesLimit</code></td><td>the open-files limit is low</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5014.md">GIONG-E5014</a></td><td><code>PortInUse</code></td><td>the port is in use</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5015.md">GIONG-E5015</a></td><td><code>DockerSeccomp</code></td><td>Docker blocks io_uring</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5016.md">GIONG-E5016</a></td><td><code>EnvMissing</code></td><td>a variable from .env.example is not set</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5017.md">GIONG-E5017</a></td><td><code>ServiceExited</code></td><td>the service stopped</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5018.md">GIONG-E5018</a></td><td><code>ServiceNotReady</code></td><td>the service did not start listening</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5019.md">GIONG-E5019</a></td><td><code>McpUnreachable</code></td><td>the service's giong-mcp does not answer</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5020.md">GIONG-E5020</a></td><td><code>WatchLimit</code></td><td>too many files to watch</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5021.md">GIONG-E5021</a></td><td><code>NoLinker</code></td><td>no linker found</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5022.md">GIONG-E5022</a></td><td><code>DevRunning</code></td><td>giong dev already serves this project</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5023.md">GIONG-E5023</a></td><td><code>CompilerWarning</code></td><td>the compiler has a warning</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5024.md">GIONG-E5024</a></td><td><code>ListensOnNetwork</code></td><td>the service would listen on every network interface</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5025.md">GIONG-E5025</a></td><td><code>StoreUnusable</code></td><td>the build store cannot share a build</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5030.md">GIONG-E5030</a></td><td><code>BadProjectName</code></td><td>the project name is not valid</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5031.md">GIONG-E5031</a></td><td><code>TargetNotEmpty</code></td><td>the directory for the new project is not empty</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5032.md">GIONG-E5032</a></td><td><code>BadTemplateChoice</code></td><td>the template does not offer that choice</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5033.md">GIONG-E5033</a></td><td><code>WriteFailed</code></td><td>a file of the project could not be written</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5034.md">GIONG-E5034</a></td><td><code>WindowsLimited</code></td><td>the project's crates do not build on Windows</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5035.md">GIONG-E5035</a></td><td><code>BadGiongPath</code></td><td>--giong-path is not a giong checkout</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5036.md">GIONG-E5036</a></td><td><code>AgentFileForeign</code></td><td>an agent file exists that giong did not write</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5037.md">GIONG-E5037</a></td><td><code>McpJsonInvalid</code></td><td>.mcp.json is not valid JSON</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5038.md">GIONG-E5038</a></td><td><code>VersionMismatch</code></td><td>the project uses another giong version than this command</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5039.md">GIONG-E5039</a></td><td><code>NotGiongProject</code></td><td>the project does not depend on giong</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5040.md">GIONG-E5040</a></td><td><code>NoContainerRuntime</code></td><td>neither Docker nor Podman answers</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5041.md">GIONG-E5041</a></td><td><code>DbNotReady</code></td><td>the database does not answer queries</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5042.md">GIONG-E5042</a></td><td><code>DbUrl</code></td><td>no usable database URL</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5043.md">GIONG-E5043</a></td><td><code>MigrationChanged</code></td><td>an applied migration was changed</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5044.md">GIONG-E5044</a></td><td><code>MigrationFailed</code></td><td>a migration failed</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5045.md">GIONG-E5045</a></td><td><code>MigrationName</code></td><td>a migration file is not valid</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5046.md">GIONG-E5046</a></td><td><code>DbClientMissing</code></td><td>no database client to run the SQL</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5047.md">GIONG-E5047</a></td><td><code>MigrationUnknown</code></td><td>the database has a migration the project does not</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5048.md">GIONG-E5048</a></td><td><code>DbNotManaged</code></td><td>the database was not started by giong db up</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5049.md">GIONG-E5049</a></td><td><code>DbStartFailed</code></td><td>the database container could not start</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5050.md">GIONG-E5050</a></td><td><code>RecordSecret</code></td><td>a recorded value looks like a secret</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5051.md">GIONG-E5051</a></td><td><code>DashboardToken</code></td><td>the dashboard refused a request without its token</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5053.md">GIONG-E5053</a></td><td><code>DashboardPortInUse</code></td><td>the dashboard's port is in use</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5054.md">GIONG-E5054</a></td><td><code>DashboardFailed</code></td><td>the dashboard could not do what the page asked</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5055.md">GIONG-E5055</a></td><td><code>WorkerBlocked</code></td><td>a worker of the service is stuck in one task</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5056.md">GIONG-E5056</a></td><td><code>ServiceWarning</code></td><td>the service reports a warning</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5057.md">GIONG-E5057</a></td><td><code>NoService</code></td><td>no running service to ask</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5058.md">GIONG-E5058</a></td><td><code>McpNoTool</code></td><td>the service's giong-mcp lacks a tool</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5059.md">GIONG-E5059</a></td><td><code>McpToolError</code></td><td>the service's giong-mcp refused a call</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5060.md">GIONG-E5060</a></td><td><code>BenchTarget</code></td><td>the service to measure cannot be reached</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5061.md">GIONG-E5061</a></td><td><code>BenchAgainst</code></td><td>the build to compare against cannot be made</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5062.md">GIONG-E5062</a></td><td><code>BenchGeneratorBehind</code></td><td>the load generator fell behind its schedule</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5063.md">GIONG-E5063</a></td><td><code>BenchErrors</code></td><td>requests failed during the benchmark</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5064.md">GIONG-E5064</a></td><td><code>BenchRegression</code></td><td>the change is slower than the build it is compared with</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5065.md">GIONG-E5065</a></td><td><code>NoRecording</code></td><td>no recorded requests to use</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5066.md">GIONG-E5066</a></td><td><code>RecordedCaseFailed</code></td><td>a recorded case answers differently</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5067.md">GIONG-E5067</a></td><td><code>RecordingInvalid</code></td><td>a recording cannot be read or used</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5068.md">GIONG-E5068</a></td><td><code>RecordValueMissing</code></td><td>a recorded case needs a value that is not set</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5069.md">GIONG-E5069</a></td><td><code>ReplayUnreachable</code></td><td>the service to replay against does not answer</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5070.md">GIONG-E5070</a></td><td><code>ImageTarget</code></td><td>the service cannot be built for Linux here</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5071.md">GIONG-E5071</a></td><td><code>ImageLibraries</code></td><td>the shared libraries of the binary cannot be found</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5072.md">GIONG-E5072</a></td><td><code>ImageNoCerts</code></td><td>no CA certificates to put in the image</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5073.md">GIONG-E5073</a></td><td><code>ImageAdd</code></td><td>a file to add to the image is not usable</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5074.md">GIONG-E5074</a></td><td><code>ImageLoad</code></td><td>the image could not be loaded into Docker or Podman</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5075.md">GIONG-E5075</a></td><td><code>ImagePush</code></td><td>the image could not be pushed to the registry</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5076.md">GIONG-E5076</a></td><td><code>ImageTag</code></td><td>the image name or tag is not valid</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5080.md">GIONG-E5080</a></td><td><code>FixDirty</code></td><td>the project has changes that are not committed</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5081.md">GIONG-E5081</a></td><td><code>FixFailed</code></td><td>cargo could not apply its fixes</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5082.md">GIONG-E5082</a></td><td><code>FixConflict</code></td><td>a fix no longer matches the code</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5083.md">GIONG-E5083</a></td><td><code>TestFailed</code></td><td>a test failed</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5084.md">GIONG-E5084</a></td><td><code>DriverNotHere</code></td><td>the tests could not run on every driver</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5085.md">GIONG-E5085</a></td><td><code>NextestMissing</code></td><td>cargo-nextest is not installed</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5086.md">GIONG-E5086</a></td><td><code>TestTimeout</code></td><td>the tests took longer than the time limit</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5087.md">GIONG-E5087</a></td><td><code>GitInitFailed</code></td><td>git init failed in the new project</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5088.md">GIONG-E5088</a></td><td><code>DotenvBuildSetting</code></td><td>.env sets a cargo or rustc setting</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5090.md">GIONG-E5090</a></td><td><code>GiongOutdated</code></td><td>a newer giong release is out</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5091.md">GIONG-E5091</a></td><td><code>GiongMixed</code></td><td>the project's giong crates are on different releases</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5092.md">GIONG-E5092</a></td><td><code>CliOutdated</code></td><td>this giong command is older than the newest release</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5093.md">GIONG-E5093</a></td><td><code>UpgradeTarget</code></td><td>the version to move to is not a release giong upgrade can move to</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5094.md">GIONG-E5094</a></td><td><code>MsrvBelowTarget</code></td><td>the project's rust-version is below what the release needs</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5095.md">GIONG-E5095</a></td><td><code>PinnedVersion</code></td><td>a giong dependency is pinned to a version</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5096.md">GIONG-E5096</a></td><td><code>SelfUpdateFailed</code></td><td>giong upgrade --self could not replace this command</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5097.md">GIONG-E5097</a></td><td><code>ReleaseUnknown</code></td><td>the newest giong release could not be looked up</td></tr><tr><td><a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5098.md">GIONG-E5098</a></td><td><code>ManifestShape</code></td><td>a giong dependency is written in a form giong upgrade cannot edit</td></tr></tbody></table></div></section>
+    <p class="src-note">giong 1.5.7 · from <a href="https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/README.md">docs/errors/README.md</a> at v1.5.7</p>
+    <script type="text/markdown" id="md-0"><!-- giong 1.5.7, https://giong.run/docs/1.5/errors/#the-runtime -->
+
+## The runtime
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E0001](E0001.md) | `IoUringUnavailable` | io_uring is not available |
+| [GIONG-E0002](E0002.md) | `KernelTooOld` | the kernel is too old |
+| [GIONG-E0003](E0003.md) | `SignalsTaken` | another runtime handles the signals |
+| [GIONG-E0004](E0004.md) | `InvalidConfig` | invalid runtime setting |
+| [GIONG-E0005](E0005.md) | `Unexpected` | unexpected result from the kernel |
+| [GIONG-E0006](E0006.md) | `MixedReads` | read used after recv |
+| [GIONG-E0007](E0007.md) | `TimedOut` | the time limit passed |
+| [GIONG-E0008](E0008.md) | `NoSuchWorker` | no such worker |
+| [GIONG-E0009](E0009.md) | `BufferRingRefused` | the kernel refused io_uring buffer rings |
+| [GIONG-E0010](E0010.md) | `LockedMemoryLimit` | the locked-memory limit is used up |
+| [GIONG-E0011](E0011.md) | `NotInRuntime` | not inside a giong runtime |
+| [GIONG-E0012](E0012.md) | `RuntimeAlreadyRunning` | a runtime already runs on this thread |
+| [GIONG-E0013](E0013.md) | `WrongWorker` | an operation was polled on another worker |
+| [GIONG-E0014](E0014.md) | `ComputeBusy` | the compute lane is full |
+| [GIONG-E0016](E0016.md) | `SignalNotAllowed` | this signal cannot be listened for |
+| [GIONG-E0017](E0017.md) | `FdPassing` | descriptors could not be passed |
+| [GIONG-E0018](E0018.md) | `ActivatedSocket` | the inherited socket cannot be used that way |
+| [GIONG-E0019](E0019.md) | `ChildProcess` | cannot watch the child process |
+| [GIONG-E0020](E0020.md) | `ThreadLimit` | a worker thread could not be started |
+| [GIONG-E0080](E0080.md) | `BudgetFull` | the budget is at its limit |
+| [GIONG-E0081](E0081.md) | `BudgetTooSmall` | a reservation larger than the budget |</script><script type="text/markdown" id="md-1"><!-- giong 1.5.7, https://giong.run/docs/1.5/errors/#macos -->
+
+## macOS
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E0028](E0028.md) | `NetworkBuffersExhausted` | the system ran out of network buffers |</script><script type="text/markdown" id="md-2"><!-- giong 1.5.7, https://giong.run/docs/1.5/errors/#windows -->
+
+## Windows
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E0060](E0060.md) | `UnixSocketInUse` | a file is already at the Unix socket path |
+| [GIONG-E0061](E0061.md) | `UnixPathTooLong` | Unix socket path too long |
+| [GIONG-E0062](E0062.md) | `UnixSocketsUnavailable` | no Unix domain sockets on this Windows |</script><script type="text/markdown" id="md-3"><!-- giong 1.5.7, https://giong.run/docs/1.5/errors/#messages-between-processes-giongipc -->
+
+## Messages between processes (`giong::ipc`)
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E0090](E0090.md) | `IpcMessageTooLarge` | IPC message too large |
+| [GIONG-E0091](E0091.md) | `IpcCorrupted` | IPC channel memory corrupted |
+| [GIONG-E0092](E0092.md) | `IpcCapacity` | IPC capacity out of range |
+| [GIONG-E0093](E0093.md) | `IpcHandshake` | IPC handshake failed |
+| [GIONG-E0094](E0094.md) | `IpcPeerGone` | IPC peer process gone |
+| [GIONG-E0095](E0095.md) | `IpcReceiverClosed` | IPC receiver closed |</script><script type="text/markdown" id="md-4"><!-- giong 1.5.7, https://giong.run/docs/1.5/errors/#network-and-name-resolution -->
+
+## Network and name resolution
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E0100](E0100.md) | `InvalidAddress` | invalid address |
+| [GIONG-E0101](E0101.md) | `InvalidHostName` | invalid host name |
+| [GIONG-E0102](E0102.md) | `HostNotFound` | host not found |
+| [GIONG-E0103](E0103.md) | `NoAddresses` | no address to use |
+| [GIONG-E0104](E0104.md) | `NoDnsServer` | no DNS server configured |
+| [GIONG-E0105](E0105.md) | `DnsTimeout` | DNS server did not answer |
+| [GIONG-E0106](E0106.md) | `DnsServerFailure` | DNS server failed |
+| [GIONG-E0107](E0107.md) | `DnsBadResponse` | malformed DNS answer |
+| [GIONG-E0108](E0108.md) | `DnsServerUnreachable` | cannot reach the DNS server |
+| [GIONG-E0109](E0109.md) | `EmptyBuffer` | buffer with no room |
+| [GIONG-E0110](E0110.md) | `RecvBufferTooSmall` | receive buffers too small for GRO |
+| [GIONG-E0111](E0111.md) | `RecvAlreadyStarted` | receive option set after recv started |</script><script type="text/markdown" id="md-5"><!-- giong 1.5.7, https://giong.run/docs/1.5/errors/#files -->
+
+## Files
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E0200](E0200.md) | `InvalidPath` | invalid path |
+| [GIONG-E0201](E0201.md) | `FileTooShort` | the file ended before the bytes to send |
+| [GIONG-E0202](E0202.md) | `OffsetOutOfRange` | file offset out of range |
+| [GIONG-E0203](E0203.md) | `InvalidOpenOptions` | invalid combination of open options |
+| [GIONG-E0204](E0204.md) | `FileTooLarge` | file too large to read into memory |
+| [GIONG-E0205](E0205.md) | `OutsideRoot` | the path leads outside the root |</script><script type="text/markdown" id="md-6"><!-- giong 1.5.7, https://giong.run/docs/1.5/errors/#giong-http -->
+
+## giong-http
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E1101](E1101.md) | `HttpClientRequest` | invalid HTTP request |
+| [GIONG-E1102](E1102.md) | `HttpClientConnect` | cannot connect to the HTTP server |
+| [GIONG-E1103](E1103.md) | `HttpClientTimeout` | HTTP request timed out |
+| [GIONG-E1104](E1104.md) | `HttpClientTooLarge` | HTTP response too large |
+| [GIONG-E1105](E1105.md) | `HttpClientRedirect` | redirect not followed |
+| [GIONG-E1106](E1106.md) | `HttpClientClosed` | connection closed before the response |
+| [GIONG-E1107](E1107.md) | `HttpClientProtocol` | malformed HTTP response |
+| [GIONG-E1108](E1108.md) | `HttpClientStatus` | HTTP error status |
+| [GIONG-E1109](E1109.md) | `HttpClientDecode` | cannot decode the response body |
+| [GIONG-E1110](E1110.md) | `HttpClientProxy` | the HTTP proxy refused the request |
+| [GIONG-E1111](E1111.md) | `HttpBodyTooLarge` | request body too large |
+| [GIONG-E1112](E1112.md) | `HttpBodyIncomplete` | request body cut short |
+| [GIONG-E1113](E1113.md) | `HttpBodyMalformed` | malformed request body |
+| [GIONG-E1114](E1114.md) | `HttpBodyNotSent` | response body not sent |
+| [GIONG-E1115](E1115.md) | `Http2Protocol` | HTTP/2 protocol error |
+| [GIONG-E1116](E1116.md) | `Http2TooManyResets` | too many HTTP/2 streams reset |
+| [GIONG-E1117](E1117.md) | `Http2Flood` | too many HTTP/2 control frames |
+| [GIONG-E1118](E1118.md) | `Http2HeadersTooLarge` | HTTP/2 header block too large |
+| [GIONG-E1119](E1119.md) | `HttpInvalidResponse` | invalid HTTP response |
+| [GIONG-E1120](E1120.md) | `HttpServerBusy` | request refused: the server's memory budget for requests is full |
+| [GIONG-E1121](E1121.md) | `HttpServerLowMemory` | connection refused: the server is low on memory |
+| [GIONG-E1122](E1122.md) | `HttpInvalidTrailer` | invalid HTTP trailer field |
+| [GIONG-E1123](E1123.md) | `HttpServerOutOfFiles` | connection not accepted: the server is out of file descriptors |
+| [GIONG-E1124](E1124.md) | `HttpServerAddressLimit` | connection refused: the client's address has too many connections open |</script><script type="text/markdown" id="md-7"><!-- giong 1.5.7, https://giong.run/docs/1.5/errors/#giong-web -->
+
+## giong-web
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E1201](E1201.md) | `WebInvalidRoute` | invalid route pattern |
+| [GIONG-E1202](E1202.md) | `WebDuplicateRoute` | route added twice |
+| [GIONG-E1203](E1203.md) | `WebNoRoute` | no route for the path |
+| [GIONG-E1204](E1204.md) | `WebMethodNotAllowed` | method not allowed |
+| [GIONG-E1205](E1205.md) | `WebBadParameter` | invalid path or query parameter |
+| [GIONG-E1206](E1206.md) | `WebNoSuchParameter` | the route has no such parameter |
+| [GIONG-E1207](E1207.md) | `WebBadBody` | unreadable request body |
+| [GIONG-E1208](E1208.md) | `WebUnsupportedMediaType` | unsupported Content-Type |
+| [GIONG-E1209](E1209.md) | `WebTimeout` | no response in time |
+| [GIONG-E1210](E1210.md) | `WebInternal` | the handler failed |
+| [GIONG-E1211](E1211.md) | `WebUnavailable` | a service the handler needs is unavailable |
+| [GIONG-E1212](E1212.md) | `WebCorsRejected` | cross-origin request refused |
+| [GIONG-E1213](E1213.md) | `WebConfig` | invalid giong-web setting |</script><script type="text/markdown" id="md-8"><!-- giong 1.5.7, https://giong.run/docs/1.5/errors/#giong-mcp -->
+
+## giong-mcp
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E1301](E1301.md) | `McpNotLocal` | the MCP server listens on this machine only |
+| [GIONG-E1302](E1302.md) | `McpBadAddress` | invalid address for the MCP server |
+| [GIONG-E1303](E1303.md) | `McpBind` | the MCP server cannot listen on its address |
+| [GIONG-E1304](E1304.md) | `McpNoToken` | the MCP server needs a token on TCP |
+| [GIONG-E1305](E1305.md) | `McpBadToken` | invalid token for the MCP server |</script><script type="text/markdown" id="md-9"><!-- giong 1.5.7, https://giong.run/docs/1.5/errors/#giong-compat -->
+
+## giong-compat
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E1401](E1401.md) | `CompatWriteFailed` | an earlier buffered write failed |
+| [GIONG-E1402](E1402.md) | `CompatShutDown` | write after shutdown |
+| [GIONG-E1403](E1403.md) | `CompatConfig` | invalid giong-compat setting |</script><script type="text/markdown" id="md-10"><!-- giong 1.5.7, https://giong.run/docs/1.5/errors/#giong-tls -->
+
+## giong-tls
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E2001](E2001.md) | `NoTrustedRoots` | no trusted certificate authorities |
+| [GIONG-E2002](E2002.md) | `BadCertificateData` | unreadable certificate data |
+| [GIONG-E2003](E2003.md) | `InvalidServerName` | invalid TLS server name |
+| [GIONG-E2004](E2004.md) | `TlsCertificate` | certificate rejected |
+| [GIONG-E2005](E2005.md) | `TlsProtocol` | TLS protocol error |
+| [GIONG-E2006](E2006.md) | `TlsHandshakeTimeout` | TLS handshake timed out |
+| [GIONG-E2007](E2007.md) | `TlsHandshakeEof` | connection closed during the TLS handshake |
+| [GIONG-E2008](E2008.md) | `TlsBroken` | TLS stream broken |
+| [GIONG-E2009](E2009.md) | `KtlsUnavailable` | kernel TLS is not available |
+| [GIONG-E2010](E2010.md) | `KtlsSetup` | the kernel refused the TLS keys |
+| [GIONG-E2011](E2011.md) | `KtlsKeyUpdate` | the kernel cannot change TLS keys |
+| [GIONG-E2012](E2012.md) | `TlsKeysExhausted` | TLS keys used up |
+| [GIONG-E2013](E2013.md) | `TlsConfig` | TLS setting not possible here |</script><script type="text/markdown" id="md-11"><!-- giong 1.5.7, https://giong.run/docs/1.5/errors/#giong-postgres -->
+
+## giong-postgres
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E3001](E3001.md) | `PostgresConfig` | invalid PostgreSQL configuration |
+| [GIONG-E3002](E3002.md) | `PostgresConnect` | cannot connect to PostgreSQL |
+| [GIONG-E3003](E3003.md) | `PostgresAuth` | PostgreSQL authentication failed |
+| [GIONG-E3004](E3004.md) | `PostgresServer` | PostgreSQL server error |
+| [GIONG-E3005](E3005.md) | `PostgresType` | PostgreSQL type mismatch |
+| [GIONG-E3006](E3006.md) | `PostgresRowCount` | wrong number of rows |
+| [GIONG-E3007](E3007.md) | `PostgresTooLarge` | PostgreSQL result too large |
+| [GIONG-E3008](E3008.md) | `PostgresClosed` | PostgreSQL connection closed |
+| [GIONG-E3009](E3009.md) | `PostgresPoolTimeout` | PostgreSQL pool wait timed out |
+| [GIONG-E3010](E3010.md) | `PostgresProtocol` | PostgreSQL protocol error |
+| [GIONG-E3011](E3011.md) | `PostgresStatement` | statement refused before sending |</script><script type="text/markdown" id="md-12"><!-- giong 1.5.7, https://giong.run/docs/1.5/errors/#giong-mysql -->
+
+## giong-mysql
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E3101](E3101.md) | `MysqlConfig` | invalid MySQL configuration |
+| [GIONG-E3102](E3102.md) | `MysqlConnect` | cannot connect to MySQL |
+| [GIONG-E3103](E3103.md) | `MysqlAuth` | MySQL authentication failed |
+| [GIONG-E3104](E3104.md) | `MysqlServer` | MySQL server error |
+| [GIONG-E3105](E3105.md) | `MysqlType` | MySQL type mismatch |
+| [GIONG-E3106](E3106.md) | `MysqlRowCount` | wrong number of rows |
+| [GIONG-E3107](E3107.md) | `MysqlTooLarge` | MySQL result too large |
+| [GIONG-E3108](E3108.md) | `MysqlClosed` | MySQL connection closed |
+| [GIONG-E3109](E3109.md) | `MysqlPoolTimeout` | MySQL pool wait timed out |
+| [GIONG-E3110](E3110.md) | `MysqlProtocol` | MySQL protocol error |
+| [GIONG-E3111](E3111.md) | `MysqlStatement` | statement refused before sending |</script><script type="text/markdown" id="md-13"><!-- giong 1.5.7, https://giong.run/docs/1.5/errors/#giong-redis -->
+
+## giong-redis
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E3201](E3201.md) | `RedisConfig` | invalid Redis configuration |
+| [GIONG-E3202](E3202.md) | `RedisConnect` | cannot connect to Redis |
+| [GIONG-E3203](E3203.md) | `RedisAuth` | Redis authentication failed |
+| [GIONG-E3204](E3204.md) | `RedisServer` | Redis server error |
+| [GIONG-E3205](E3205.md) | `RedisType` | Redis type mismatch |
+| [GIONG-E3206](E3206.md) | `RedisCommand` | command refused before sending |
+| [GIONG-E3207](E3207.md) | `RedisTooLarge` | Redis reply too large |
+| [GIONG-E3208](E3208.md) | `RedisClosed` | Redis connection closed |
+| [GIONG-E3209](E3209.md) | `RedisPoolTimeout` | Redis pool wait timed out |
+| [GIONG-E3210](E3210.md) | `RedisProtocol` | Redis protocol error |
+| [GIONG-E3211](E3211.md) | `RedisTimeout` | Redis reply timed out |
+| [GIONG-E3601](E3601.md) | `QuicConfig` | invalid QUIC configuration |
+| [GIONG-E3602](E3602.md) | `QuicConnect` | cannot set up the QUIC connection |
+| [GIONG-E3603](E3603.md) | `QuicConnectionLost` | the QUIC connection was lost |
+| [GIONG-E3604](E3604.md) | `QuicStreamReset` | the QUIC stream was reset |
+| [GIONG-E3605](E3605.md) | `QuicEarlyDataRejected` | the server refused the 0-RTT data |</script><script type="text/markdown" id="md-14"><!-- giong 1.5.7, https://giong.run/docs/1.5/errors/#giong-proto -->
+
+## giong-proto
+
+A prototype for giong 1.1, not published yet; its codes are `giong_proto::ErrorKind` until it joins `giong::error::Code`.
+
+| Code | `ErrorKind::` | Meaning |
+|---|---|---|
+| [GIONG-E4001](E4001.md) | `ErrorKind::Truncated` | the message ends in the middle of a field |
+| [GIONG-E4002](E4002.md) | `ErrorKind::BadVarint` | malformed varint |
+| [GIONG-E4003](E4003.md) | `ErrorKind::BadTag` | invalid field tag |
+| [GIONG-E4004](E4004.md) | `ErrorKind::BadGroup` | unbalanced group |
+| [GIONG-E4005](E4005.md) | `ErrorKind::BadUtf8` | string field is not UTF-8 |
+| [GIONG-E4006](E4006.md) | `ErrorKind::TooDeep` | messages nested too deeply |
+| [GIONG-E4007](E4007.md) | `ErrorKind::BadPacked` | malformed packed field |
+| [GIONG-E4008](E4008.md) | `ErrorKind::TooLarge` | message larger than 2 GiB |</script><script type="text/markdown" id="md-15"><!-- giong 1.5.7, https://giong.run/docs/1.5/errors/#giong-grpc -->
+
+## giong-grpc
+
+New in giong 1.1. A call that fails ends with a gRPC status; the statuses giong-grpc raises itself carry one of these codes at the start of their message and in `Status::error_code`.
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E4101](E4101.md) | `GrpcInvalidMetadata` | invalid gRPC metadata |
+| [GIONG-E4102](E4102.md) | `GrpcMessageTooLarge` | gRPC message too large |
+| [GIONG-E4103](E4103.md) | `GrpcProtocol` | gRPC protocol error |
+| [GIONG-E4104](E4104.md) | `GrpcEncoding` | unsupported gRPC message encoding |
+| [GIONG-E4105](E4105.md) | `GrpcDecode` | gRPC message is not valid protobuf |
+| [GIONG-E4106](E4106.md) | `GrpcTransport` | gRPC connection failed |
+| [GIONG-E4107](E4107.md) | `GrpcEndpoint` | invalid gRPC endpoint |
+| [GIONG-E4108](E4108.md) | `GrpcDeadline` | gRPC deadline exceeded |
+| [GIONG-E4109](E4109.md) | `GrpcCancelled` | gRPC call cancelled |
+| [GIONG-E4110](E4110.md) | `GrpcUnimplemented` | gRPC method not found |</script><script type="text/markdown" id="md-16"><!-- giong 1.5.7, https://giong.run/docs/1.5/errors/#giong-cli -->
+
+## giong-cli
+
+The `giong` command reports `GIONG-E5000` to `GIONG-E5099`. Its findings can also carry the runtime's own codes (`GIONG-E0001` when io_uring is blocked, for example).
+
+| Code | Name | Meaning |
+|---|---|---|
+| [GIONG-E5000](E5000.md) | `Usage` | the command line is not valid |
+| [GIONG-E5001](E5001.md) | `NotAProject` | no Cargo project here |
+| [GIONG-E5002](E5002.md) | `CargoFailed` | cargo could not be run |
+| [GIONG-E5003](E5003.md) | `RustTooOld` | the Rust compiler is too old |
+| [GIONG-E5004](E5004.md) | `TokioCrate` | a dependency needs the Tokio runtime |
+| [GIONG-E5005](E5005.md) | `UnknownCode` | no such error code |
+| [GIONG-E5006](E5006.md) | `BlockingCall` | a blocking call inside a worker |
+| [GIONG-E5007](E5007.md) | `HostNameBind` | binding a host name |
+| [GIONG-E5008](E5008.md) | `BorrowAcrossAwait` | a RefCell borrow held across an await |
+| [GIONG-E5009](E5009.md) | `BuildFailed` | the code does not compile |
+| [GIONG-E5010](E5010.md) | `Lint` | clippy has a finding |
+| [GIONG-E5011](E5011.md) | `DiskUsed` | build directories use a lot of disk |
+| [GIONG-E5012](E5012.md) | `SlowDebugInfo` | the dev profile writes full debug information |
+| [GIONG-E5013](E5013.md) | `OpenFilesLimit` | the open-files limit is low |
+| [GIONG-E5014](E5014.md) | `PortInUse` | the port is in use |
+| [GIONG-E5015](E5015.md) | `DockerSeccomp` | Docker blocks io_uring |
+| [GIONG-E5016](E5016.md) | `EnvMissing` | a variable from .env.example is not set |
+| [GIONG-E5017](E5017.md) | `ServiceExited` | the service stopped |
+| [GIONG-E5018](E5018.md) | `ServiceNotReady` | the service did not start listening |
+| [GIONG-E5019](E5019.md) | `McpUnreachable` | the service's giong-mcp does not answer |
+| [GIONG-E5020](E5020.md) | `WatchLimit` | too many files to watch |
+| [GIONG-E5021](E5021.md) | `NoLinker` | no linker found |
+| [GIONG-E5022](E5022.md) | `DevRunning` | giong dev already serves this project |
+| [GIONG-E5023](E5023.md) | `CompilerWarning` | the compiler has a warning |
+| [GIONG-E5024](E5024.md) | `ListensOnNetwork` | the service would listen on every network interface |
+| [GIONG-E5025](E5025.md) | `StoreUnusable` | the build store cannot share a build |
+| [GIONG-E5030](E5030.md) | `BadProjectName` | the project name is not valid |
+| [GIONG-E5031](E5031.md) | `TargetNotEmpty` | the directory for the new project is not empty |
+| [GIONG-E5032](E5032.md) | `BadTemplateChoice` | the template does not offer that choice |
+| [GIONG-E5033](E5033.md) | `WriteFailed` | a file of the project could not be written |
+| [GIONG-E5034](E5034.md) | `WindowsLimited` | the project's crates do not build on Windows |
+| [GIONG-E5035](E5035.md) | `BadGiongPath` | --giong-path is not a giong checkout |
+| [GIONG-E5036](E5036.md) | `AgentFileForeign` | an agent file exists that giong did not write |
+| [GIONG-E5037](E5037.md) | `McpJsonInvalid` | .mcp.json is not valid JSON |
+| [GIONG-E5038](E5038.md) | `VersionMismatch` | the project uses another giong version than this command |
+| [GIONG-E5039](E5039.md) | `NotGiongProject` | the project does not depend on giong |
+| [GIONG-E5040](E5040.md) | `NoContainerRuntime` | neither Docker nor Podman answers |
+| [GIONG-E5041](E5041.md) | `DbNotReady` | the database does not answer queries |
+| [GIONG-E5042](E5042.md) | `DbUrl` | no usable database URL |
+| [GIONG-E5043](E5043.md) | `MigrationChanged` | an applied migration was changed |
+| [GIONG-E5044](E5044.md) | `MigrationFailed` | a migration failed |
+| [GIONG-E5045](E5045.md) | `MigrationName` | a migration file is not valid |
+| [GIONG-E5046](E5046.md) | `DbClientMissing` | no database client to run the SQL |
+| [GIONG-E5047](E5047.md) | `MigrationUnknown` | the database has a migration the project does not |
+| [GIONG-E5048](E5048.md) | `DbNotManaged` | the database was not started by giong db up |
+| [GIONG-E5049](E5049.md) | `DbStartFailed` | the database container could not start |
+| [GIONG-E5050](E5050.md) | `RecordSecret` | a recorded value looks like a secret |
+| [GIONG-E5051](E5051.md) | `DashboardToken` | the dashboard refused a request without its token |
+| [GIONG-E5053](E5053.md) | `DashboardPortInUse` | the dashboard's port is in use |
+| [GIONG-E5054](E5054.md) | `DashboardFailed` | the dashboard could not do what the page asked |
+| [GIONG-E5055](E5055.md) | `WorkerBlocked` | a worker of the service is stuck in one task |
+| [GIONG-E5056](E5056.md) | `ServiceWarning` | the service reports a warning |
+| [GIONG-E5057](E5057.md) | `NoService` | no running service to ask |
+| [GIONG-E5058](E5058.md) | `McpNoTool` | the service's giong-mcp lacks a tool |
+| [GIONG-E5059](E5059.md) | `McpToolError` | the service's giong-mcp refused a call |
+| [GIONG-E5060](E5060.md) | `BenchTarget` | the service to measure cannot be reached |
+| [GIONG-E5061](E5061.md) | `BenchAgainst` | the build to compare against cannot be made |
+| [GIONG-E5062](E5062.md) | `BenchGeneratorBehind` | the load generator fell behind its schedule |
+| [GIONG-E5063](E5063.md) | `BenchErrors` | requests failed during the benchmark |
+| [GIONG-E5064](E5064.md) | `BenchRegression` | the change is slower than the build it is compared with |
+| [GIONG-E5065](E5065.md) | `NoRecording` | no recorded requests to use |
+| [GIONG-E5066](E5066.md) | `RecordedCaseFailed` | a recorded case answers differently |
+| [GIONG-E5067](E5067.md) | `RecordingInvalid` | a recording cannot be read or used |
+| [GIONG-E5068](E5068.md) | `RecordValueMissing` | a recorded case needs a value that is not set |
+| [GIONG-E5069](E5069.md) | `ReplayUnreachable` | the service to replay against does not answer |
+| [GIONG-E5070](E5070.md) | `ImageTarget` | the service cannot be built for Linux here |
+| [GIONG-E5071](E5071.md) | `ImageLibraries` | the shared libraries of the binary cannot be found |
+| [GIONG-E5072](E5072.md) | `ImageNoCerts` | no CA certificates to put in the image |
+| [GIONG-E5073](E5073.md) | `ImageAdd` | a file to add to the image is not usable |
+| [GIONG-E5074](E5074.md) | `ImageLoad` | the image could not be loaded into Docker or Podman |
+| [GIONG-E5075](E5075.md) | `ImagePush` | the image could not be pushed to the registry |
+| [GIONG-E5076](E5076.md) | `ImageTag` | the image name or tag is not valid |
+| [GIONG-E5080](E5080.md) | `FixDirty` | the project has changes that are not committed |
+| [GIONG-E5081](E5081.md) | `FixFailed` | cargo could not apply its fixes |
+| [GIONG-E5082](E5082.md) | `FixConflict` | a fix no longer matches the code |
+| [GIONG-E5083](E5083.md) | `TestFailed` | a test failed |
+| [GIONG-E5084](E5084.md) | `DriverNotHere` | the tests could not run on every driver |
+| [GIONG-E5085](E5085.md) | `NextestMissing` | cargo-nextest is not installed |
+| [GIONG-E5086](E5086.md) | `TestTimeout` | the tests took longer than the time limit |
+| [GIONG-E5087](E5087.md) | `GitInitFailed` | git init failed in the new project |
+| [GIONG-E5088](E5088.md) | `DotenvBuildSetting` | .env sets a cargo or rustc setting |
+| [GIONG-E5090](E5090.md) | `GiongOutdated` | a newer giong release is out |
+| [GIONG-E5091](E5091.md) | `GiongMixed` | the project's giong crates are on different releases |
+| [GIONG-E5092](E5092.md) | `CliOutdated` | this giong command is older than the newest release |
+| [GIONG-E5093](E5093.md) | `UpgradeTarget` | the version to move to is not a release giong upgrade can move to |
+| [GIONG-E5094](E5094.md) | `MsrvBelowTarget` | the project's rust-version is below what the release needs |
+| [GIONG-E5095](E5095.md) | `PinnedVersion` | a giong dependency is pinned to a version |
+| [GIONG-E5096](E5096.md) | `SelfUpdateFailed` | giong upgrade --self could not replace this command |
+| [GIONG-E5097](E5097.md) | `ReleaseUnknown` | the newest giong release could not be looked up |
+| [GIONG-E5098](E5098.md) | `ManifestShape` | a giong dependency is written in a form giong upgrade cannot edit |</script><script type="text/markdown" id="md-page"># Error codes
+
+> giong 1.5.7 · https://giong.run/docs/1.5/errors/ · source: https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/README.md
+
+Every error giong raises itself starts with a code and ends with a link to its page here:
+
+```text
+GIONG-E0102: no address found for db.internal. Fix: check the spelling of the name,
+/etc/hosts, and the DNS servers in /etc/resolv.conf (in a container, the network it is
+attached to). See https://github.com/giong-run/Giong/blob/main/docs/errors/E0102.md
+```
+
+Errors giong only passes on, such as "connection refused" from the kernel, have no code.
+Functions still return `std::io::Error`; match on the code, not on the message:
+
+```rust
+use giong::error::{self, Code};
+
+fn on_error(err: &std::io::Error) {
+    if error::code(err) == Some(Code::HostNotFound) {
+        // ...
+    }
+}
+```
+
+giong-http, giong-web, giong-tls, giong-postgres, giong-mysql, giong-redis, giong-mcp and
+giong-compat use the same codes. A code is never reused or renumbered, and its page stays
+when it is no longer raised.
+
+## The runtime
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E0001](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0001.md) | `IoUringUnavailable` | io_uring is not available |
+| [GIONG-E0002](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0002.md) | `KernelTooOld` | the kernel is too old |
+| [GIONG-E0003](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0003.md) | `SignalsTaken` | another runtime handles the signals |
+| [GIONG-E0004](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0004.md) | `InvalidConfig` | invalid runtime setting |
+| [GIONG-E0005](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0005.md) | `Unexpected` | unexpected result from the kernel |
+| [GIONG-E0006](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0006.md) | `MixedReads` | read used after recv |
+| [GIONG-E0007](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0007.md) | `TimedOut` | the time limit passed |
+| [GIONG-E0008](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0008.md) | `NoSuchWorker` | no such worker |
+| [GIONG-E0009](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0009.md) | `BufferRingRefused` | the kernel refused io_uring buffer rings |
+| [GIONG-E0010](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0010.md) | `LockedMemoryLimit` | the locked-memory limit is used up |
+| [GIONG-E0011](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0011.md) | `NotInRuntime` | not inside a giong runtime |
+| [GIONG-E0012](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0012.md) | `RuntimeAlreadyRunning` | a runtime already runs on this thread |
+| [GIONG-E0013](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0013.md) | `WrongWorker` | an operation was polled on another worker |
+| [GIONG-E0014](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0014.md) | `ComputeBusy` | the compute lane is full |
+| [GIONG-E0016](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0016.md) | `SignalNotAllowed` | this signal cannot be listened for |
+| [GIONG-E0017](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0017.md) | `FdPassing` | descriptors could not be passed |
+| [GIONG-E0018](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0018.md) | `ActivatedSocket` | the inherited socket cannot be used that way |
+| [GIONG-E0019](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0019.md) | `ChildProcess` | cannot watch the child process |
+| [GIONG-E0020](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0020.md) | `ThreadLimit` | a worker thread could not be started |
+| [GIONG-E0080](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0080.md) | `BudgetFull` | the budget is at its limit |
+| [GIONG-E0081](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0081.md) | `BudgetTooSmall` | a reservation larger than the budget |
+
+## macOS
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E0028](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0028.md) | `NetworkBuffersExhausted` | the system ran out of network buffers |
+
+## Windows
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E0060](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0060.md) | `UnixSocketInUse` | a file is already at the Unix socket path |
+| [GIONG-E0061](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0061.md) | `UnixPathTooLong` | Unix socket path too long |
+| [GIONG-E0062](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0062.md) | `UnixSocketsUnavailable` | no Unix domain sockets on this Windows |
+
+## Messages between processes (`giong::ipc`)
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E0090](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0090.md) | `IpcMessageTooLarge` | IPC message too large |
+| [GIONG-E0091](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0091.md) | `IpcCorrupted` | IPC channel memory corrupted |
+| [GIONG-E0092](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0092.md) | `IpcCapacity` | IPC capacity out of range |
+| [GIONG-E0093](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0093.md) | `IpcHandshake` | IPC handshake failed |
+| [GIONG-E0094](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0094.md) | `IpcPeerGone` | IPC peer process gone |
+| [GIONG-E0095](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0095.md) | `IpcReceiverClosed` | IPC receiver closed |
+
+## Network and name resolution
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E0100](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0100.md) | `InvalidAddress` | invalid address |
+| [GIONG-E0101](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0101.md) | `InvalidHostName` | invalid host name |
+| [GIONG-E0102](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0102.md) | `HostNotFound` | host not found |
+| [GIONG-E0103](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0103.md) | `NoAddresses` | no address to use |
+| [GIONG-E0104](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0104.md) | `NoDnsServer` | no DNS server configured |
+| [GIONG-E0105](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0105.md) | `DnsTimeout` | DNS server did not answer |
+| [GIONG-E0106](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0106.md) | `DnsServerFailure` | DNS server failed |
+| [GIONG-E0107](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0107.md) | `DnsBadResponse` | malformed DNS answer |
+| [GIONG-E0108](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0108.md) | `DnsServerUnreachable` | cannot reach the DNS server |
+| [GIONG-E0109](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0109.md) | `EmptyBuffer` | buffer with no room |
+| [GIONG-E0110](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0110.md) | `RecvBufferTooSmall` | receive buffers too small for GRO |
+| [GIONG-E0111](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0111.md) | `RecvAlreadyStarted` | receive option set after recv started |
+
+## Files
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E0200](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0200.md) | `InvalidPath` | invalid path |
+| [GIONG-E0201](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0201.md) | `FileTooShort` | the file ended before the bytes to send |
+| [GIONG-E0202](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0202.md) | `OffsetOutOfRange` | file offset out of range |
+| [GIONG-E0203](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0203.md) | `InvalidOpenOptions` | invalid combination of open options |
+| [GIONG-E0204](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0204.md) | `FileTooLarge` | file too large to read into memory |
+| [GIONG-E0205](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0205.md) | `OutsideRoot` | the path leads outside the root |
+
+## giong-http
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E1101](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1101.md) | `HttpClientRequest` | invalid HTTP request |
+| [GIONG-E1102](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1102.md) | `HttpClientConnect` | cannot connect to the HTTP server |
+| [GIONG-E1103](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1103.md) | `HttpClientTimeout` | HTTP request timed out |
+| [GIONG-E1104](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1104.md) | `HttpClientTooLarge` | HTTP response too large |
+| [GIONG-E1105](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1105.md) | `HttpClientRedirect` | redirect not followed |
+| [GIONG-E1106](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1106.md) | `HttpClientClosed` | connection closed before the response |
+| [GIONG-E1107](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1107.md) | `HttpClientProtocol` | malformed HTTP response |
+| [GIONG-E1108](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1108.md) | `HttpClientStatus` | HTTP error status |
+| [GIONG-E1109](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1109.md) | `HttpClientDecode` | cannot decode the response body |
+| [GIONG-E1110](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1110.md) | `HttpClientProxy` | the HTTP proxy refused the request |
+| [GIONG-E1111](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1111.md) | `HttpBodyTooLarge` | request body too large |
+| [GIONG-E1112](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1112.md) | `HttpBodyIncomplete` | request body cut short |
+| [GIONG-E1113](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1113.md) | `HttpBodyMalformed` | malformed request body |
+| [GIONG-E1114](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1114.md) | `HttpBodyNotSent` | response body not sent |
+| [GIONG-E1115](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1115.md) | `Http2Protocol` | HTTP/2 protocol error |
+| [GIONG-E1116](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1116.md) | `Http2TooManyResets` | too many HTTP/2 streams reset |
+| [GIONG-E1117](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1117.md) | `Http2Flood` | too many HTTP/2 control frames |
+| [GIONG-E1118](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1118.md) | `Http2HeadersTooLarge` | HTTP/2 header block too large |
+| [GIONG-E1119](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1119.md) | `HttpInvalidResponse` | invalid HTTP response |
+| [GIONG-E1120](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1120.md) | `HttpServerBusy` | request refused: the server's memory budget for requests is full |
+| [GIONG-E1121](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1121.md) | `HttpServerLowMemory` | connection refused: the server is low on memory |
+| [GIONG-E1122](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1122.md) | `HttpInvalidTrailer` | invalid HTTP trailer field |
+| [GIONG-E1123](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1123.md) | `HttpServerOutOfFiles` | connection not accepted: the server is out of file descriptors |
+| [GIONG-E1124](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1124.md) | `HttpServerAddressLimit` | connection refused: the client's address has too many connections open |
+
+## giong-web
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E1201](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1201.md) | `WebInvalidRoute` | invalid route pattern |
+| [GIONG-E1202](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1202.md) | `WebDuplicateRoute` | route added twice |
+| [GIONG-E1203](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1203.md) | `WebNoRoute` | no route for the path |
+| [GIONG-E1204](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1204.md) | `WebMethodNotAllowed` | method not allowed |
+| [GIONG-E1205](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1205.md) | `WebBadParameter` | invalid path or query parameter |
+| [GIONG-E1206](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1206.md) | `WebNoSuchParameter` | the route has no such parameter |
+| [GIONG-E1207](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1207.md) | `WebBadBody` | unreadable request body |
+| [GIONG-E1208](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1208.md) | `WebUnsupportedMediaType` | unsupported Content-Type |
+| [GIONG-E1209](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1209.md) | `WebTimeout` | no response in time |
+| [GIONG-E1210](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1210.md) | `WebInternal` | the handler failed |
+| [GIONG-E1211](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1211.md) | `WebUnavailable` | a service the handler needs is unavailable |
+| [GIONG-E1212](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1212.md) | `WebCorsRejected` | cross-origin request refused |
+| [GIONG-E1213](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1213.md) | `WebConfig` | invalid giong-web setting |
+
+## giong-mcp
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E1301](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1301.md) | `McpNotLocal` | the MCP server listens on this machine only |
+| [GIONG-E1302](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1302.md) | `McpBadAddress` | invalid address for the MCP server |
+| [GIONG-E1303](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1303.md) | `McpBind` | the MCP server cannot listen on its address |
+| [GIONG-E1304](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1304.md) | `McpNoToken` | the MCP server needs a token on TCP |
+| [GIONG-E1305](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1305.md) | `McpBadToken` | invalid token for the MCP server |
+
+## giong-compat
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E1401](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1401.md) | `CompatWriteFailed` | an earlier buffered write failed |
+| [GIONG-E1402](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1402.md) | `CompatShutDown` | write after shutdown |
+| [GIONG-E1403](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1403.md) | `CompatConfig` | invalid giong-compat setting |
+
+## giong-tls
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E2001](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2001.md) | `NoTrustedRoots` | no trusted certificate authorities |
+| [GIONG-E2002](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2002.md) | `BadCertificateData` | unreadable certificate data |
+| [GIONG-E2003](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2003.md) | `InvalidServerName` | invalid TLS server name |
+| [GIONG-E2004](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2004.md) | `TlsCertificate` | certificate rejected |
+| [GIONG-E2005](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2005.md) | `TlsProtocol` | TLS protocol error |
+| [GIONG-E2006](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2006.md) | `TlsHandshakeTimeout` | TLS handshake timed out |
+| [GIONG-E2007](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2007.md) | `TlsHandshakeEof` | connection closed during the TLS handshake |
+| [GIONG-E2008](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2008.md) | `TlsBroken` | TLS stream broken |
+| [GIONG-E2009](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2009.md) | `KtlsUnavailable` | kernel TLS is not available |
+| [GIONG-E2010](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2010.md) | `KtlsSetup` | the kernel refused the TLS keys |
+| [GIONG-E2011](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2011.md) | `KtlsKeyUpdate` | the kernel cannot change TLS keys |
+| [GIONG-E2012](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2012.md) | `TlsKeysExhausted` | TLS keys used up |
+| [GIONG-E2013](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2013.md) | `TlsConfig` | TLS setting not possible here |
+
+## giong-postgres
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E3001](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3001.md) | `PostgresConfig` | invalid PostgreSQL configuration |
+| [GIONG-E3002](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3002.md) | `PostgresConnect` | cannot connect to PostgreSQL |
+| [GIONG-E3003](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3003.md) | `PostgresAuth` | PostgreSQL authentication failed |
+| [GIONG-E3004](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3004.md) | `PostgresServer` | PostgreSQL server error |
+| [GIONG-E3005](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3005.md) | `PostgresType` | PostgreSQL type mismatch |
+| [GIONG-E3006](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3006.md) | `PostgresRowCount` | wrong number of rows |
+| [GIONG-E3007](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3007.md) | `PostgresTooLarge` | PostgreSQL result too large |
+| [GIONG-E3008](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3008.md) | `PostgresClosed` | PostgreSQL connection closed |
+| [GIONG-E3009](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3009.md) | `PostgresPoolTimeout` | PostgreSQL pool wait timed out |
+| [GIONG-E3010](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3010.md) | `PostgresProtocol` | PostgreSQL protocol error |
+| [GIONG-E3011](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3011.md) | `PostgresStatement` | statement refused before sending |
+
+## giong-mysql
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E3101](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3101.md) | `MysqlConfig` | invalid MySQL configuration |
+| [GIONG-E3102](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3102.md) | `MysqlConnect` | cannot connect to MySQL |
+| [GIONG-E3103](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3103.md) | `MysqlAuth` | MySQL authentication failed |
+| [GIONG-E3104](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3104.md) | `MysqlServer` | MySQL server error |
+| [GIONG-E3105](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3105.md) | `MysqlType` | MySQL type mismatch |
+| [GIONG-E3106](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3106.md) | `MysqlRowCount` | wrong number of rows |
+| [GIONG-E3107](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3107.md) | `MysqlTooLarge` | MySQL result too large |
+| [GIONG-E3108](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3108.md) | `MysqlClosed` | MySQL connection closed |
+| [GIONG-E3109](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3109.md) | `MysqlPoolTimeout` | MySQL pool wait timed out |
+| [GIONG-E3110](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3110.md) | `MysqlProtocol` | MySQL protocol error |
+| [GIONG-E3111](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3111.md) | `MysqlStatement` | statement refused before sending |
+
+## giong-redis
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E3201](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3201.md) | `RedisConfig` | invalid Redis configuration |
+| [GIONG-E3202](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3202.md) | `RedisConnect` | cannot connect to Redis |
+| [GIONG-E3203](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3203.md) | `RedisAuth` | Redis authentication failed |
+| [GIONG-E3204](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3204.md) | `RedisServer` | Redis server error |
+| [GIONG-E3205](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3205.md) | `RedisType` | Redis type mismatch |
+| [GIONG-E3206](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3206.md) | `RedisCommand` | command refused before sending |
+| [GIONG-E3207](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3207.md) | `RedisTooLarge` | Redis reply too large |
+| [GIONG-E3208](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3208.md) | `RedisClosed` | Redis connection closed |
+| [GIONG-E3209](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3209.md) | `RedisPoolTimeout` | Redis pool wait timed out |
+| [GIONG-E3210](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3210.md) | `RedisProtocol` | Redis protocol error |
+| [GIONG-E3211](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3211.md) | `RedisTimeout` | Redis reply timed out |
+| [GIONG-E3601](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3601.md) | `QuicConfig` | invalid QUIC configuration |
+| [GIONG-E3602](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3602.md) | `QuicConnect` | cannot set up the QUIC connection |
+| [GIONG-E3603](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3603.md) | `QuicConnectionLost` | the QUIC connection was lost |
+| [GIONG-E3604](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3604.md) | `QuicStreamReset` | the QUIC stream was reset |
+| [GIONG-E3605](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3605.md) | `QuicEarlyDataRejected` | the server refused the 0-RTT data |
+
+## giong-proto
+
+A prototype for giong 1.1, not published yet; its codes are `giong_proto::ErrorKind` until it joins `giong::error::Code`.
+
+| Code | `ErrorKind::` | Meaning |
+|---|---|---|
+| [GIONG-E4001](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4001.md) | `ErrorKind::Truncated` | the message ends in the middle of a field |
+| [GIONG-E4002](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4002.md) | `ErrorKind::BadVarint` | malformed varint |
+| [GIONG-E4003](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4003.md) | `ErrorKind::BadTag` | invalid field tag |
+| [GIONG-E4004](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4004.md) | `ErrorKind::BadGroup` | unbalanced group |
+| [GIONG-E4005](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4005.md) | `ErrorKind::BadUtf8` | string field is not UTF-8 |
+| [GIONG-E4006](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4006.md) | `ErrorKind::TooDeep` | messages nested too deeply |
+| [GIONG-E4007](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4007.md) | `ErrorKind::BadPacked` | malformed packed field |
+| [GIONG-E4008](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4008.md) | `ErrorKind::TooLarge` | message larger than 2 GiB |
+
+## giong-grpc
+
+New in giong 1.1. A call that fails ends with a gRPC status; the statuses giong-grpc raises itself carry one of these codes at the start of their message and in `Status::error_code`.
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E4101](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4101.md) | `GrpcInvalidMetadata` | invalid gRPC metadata |
+| [GIONG-E4102](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4102.md) | `GrpcMessageTooLarge` | gRPC message too large |
+| [GIONG-E4103](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4103.md) | `GrpcProtocol` | gRPC protocol error |
+| [GIONG-E4104](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4104.md) | `GrpcEncoding` | unsupported gRPC message encoding |
+| [GIONG-E4105](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4105.md) | `GrpcDecode` | gRPC message is not valid protobuf |
+| [GIONG-E4106](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4106.md) | `GrpcTransport` | gRPC connection failed |
+| [GIONG-E4107](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4107.md) | `GrpcEndpoint` | invalid gRPC endpoint |
+| [GIONG-E4108](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4108.md) | `GrpcDeadline` | gRPC deadline exceeded |
+| [GIONG-E4109](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4109.md) | `GrpcCancelled` | gRPC call cancelled |
+| [GIONG-E4110](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4110.md) | `GrpcUnimplemented` | gRPC method not found |
+
+## giong-cli
+
+The `giong` command reports `GIONG-E5000` to `GIONG-E5099`. Its findings can also carry the runtime's own codes (`GIONG-E0001` when io_uring is blocked, for example).
+
+| Code | Name | Meaning |
+|---|---|---|
+| [GIONG-E5000](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5000.md) | `Usage` | the command line is not valid |
+| [GIONG-E5001](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5001.md) | `NotAProject` | no Cargo project here |
+| [GIONG-E5002](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5002.md) | `CargoFailed` | cargo could not be run |
+| [GIONG-E5003](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5003.md) | `RustTooOld` | the Rust compiler is too old |
+| [GIONG-E5004](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5004.md) | `TokioCrate` | a dependency needs the Tokio runtime |
+| [GIONG-E5005](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5005.md) | `UnknownCode` | no such error code |
+| [GIONG-E5006](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5006.md) | `BlockingCall` | a blocking call inside a worker |
+| [GIONG-E5007](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5007.md) | `HostNameBind` | binding a host name |
+| [GIONG-E5008](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5008.md) | `BorrowAcrossAwait` | a RefCell borrow held across an await |
+| [GIONG-E5009](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5009.md) | `BuildFailed` | the code does not compile |
+| [GIONG-E5010](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5010.md) | `Lint` | clippy has a finding |
+| [GIONG-E5011](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5011.md) | `DiskUsed` | build directories use a lot of disk |
+| [GIONG-E5012](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5012.md) | `SlowDebugInfo` | the dev profile writes full debug information |
+| [GIONG-E5013](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5013.md) | `OpenFilesLimit` | the open-files limit is low |
+| [GIONG-E5014](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5014.md) | `PortInUse` | the port is in use |
+| [GIONG-E5015](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5015.md) | `DockerSeccomp` | Docker blocks io_uring |
+| [GIONG-E5016](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5016.md) | `EnvMissing` | a variable from .env.example is not set |
+| [GIONG-E5017](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5017.md) | `ServiceExited` | the service stopped |
+| [GIONG-E5018](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5018.md) | `ServiceNotReady` | the service did not start listening |
+| [GIONG-E5019](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5019.md) | `McpUnreachable` | the service's giong-mcp does not answer |
+| [GIONG-E5020](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5020.md) | `WatchLimit` | too many files to watch |
+| [GIONG-E5021](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5021.md) | `NoLinker` | no linker found |
+| [GIONG-E5022](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5022.md) | `DevRunning` | giong dev already serves this project |
+| [GIONG-E5023](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5023.md) | `CompilerWarning` | the compiler has a warning |
+| [GIONG-E5024](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5024.md) | `ListensOnNetwork` | the service would listen on every network interface |
+| [GIONG-E5025](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5025.md) | `StoreUnusable` | the build store cannot share a build |
+| [GIONG-E5030](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5030.md) | `BadProjectName` | the project name is not valid |
+| [GIONG-E5031](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5031.md) | `TargetNotEmpty` | the directory for the new project is not empty |
+| [GIONG-E5032](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5032.md) | `BadTemplateChoice` | the template does not offer that choice |
+| [GIONG-E5033](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5033.md) | `WriteFailed` | a file of the project could not be written |
+| [GIONG-E5034](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5034.md) | `WindowsLimited` | the project's crates do not build on Windows |
+| [GIONG-E5035](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5035.md) | `BadGiongPath` | --giong-path is not a giong checkout |
+| [GIONG-E5036](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5036.md) | `AgentFileForeign` | an agent file exists that giong did not write |
+| [GIONG-E5037](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5037.md) | `McpJsonInvalid` | .mcp.json is not valid JSON |
+| [GIONG-E5038](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5038.md) | `VersionMismatch` | the project uses another giong version than this command |
+| [GIONG-E5039](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5039.md) | `NotGiongProject` | the project does not depend on giong |
+| [GIONG-E5040](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5040.md) | `NoContainerRuntime` | neither Docker nor Podman answers |
+| [GIONG-E5041](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5041.md) | `DbNotReady` | the database does not answer queries |
+| [GIONG-E5042](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5042.md) | `DbUrl` | no usable database URL |
+| [GIONG-E5043](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5043.md) | `MigrationChanged` | an applied migration was changed |
+| [GIONG-E5044](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5044.md) | `MigrationFailed` | a migration failed |
+| [GIONG-E5045](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5045.md) | `MigrationName` | a migration file is not valid |
+| [GIONG-E5046](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5046.md) | `DbClientMissing` | no database client to run the SQL |
+| [GIONG-E5047](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5047.md) | `MigrationUnknown` | the database has a migration the project does not |
+| [GIONG-E5048](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5048.md) | `DbNotManaged` | the database was not started by giong db up |
+| [GIONG-E5049](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5049.md) | `DbStartFailed` | the database container could not start |
+| [GIONG-E5050](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5050.md) | `RecordSecret` | a recorded value looks like a secret |
+| [GIONG-E5051](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5051.md) | `DashboardToken` | the dashboard refused a request without its token |
+| [GIONG-E5053](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5053.md) | `DashboardPortInUse` | the dashboard's port is in use |
+| [GIONG-E5054](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5054.md) | `DashboardFailed` | the dashboard could not do what the page asked |
+| [GIONG-E5055](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5055.md) | `WorkerBlocked` | a worker of the service is stuck in one task |
+| [GIONG-E5056](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5056.md) | `ServiceWarning` | the service reports a warning |
+| [GIONG-E5057](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5057.md) | `NoService` | no running service to ask |
+| [GIONG-E5058](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5058.md) | `McpNoTool` | the service's giong-mcp lacks a tool |
+| [GIONG-E5059](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5059.md) | `McpToolError` | the service's giong-mcp refused a call |
+| [GIONG-E5060](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5060.md) | `BenchTarget` | the service to measure cannot be reached |
+| [GIONG-E5061](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5061.md) | `BenchAgainst` | the build to compare against cannot be made |
+| [GIONG-E5062](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5062.md) | `BenchGeneratorBehind` | the load generator fell behind its schedule |
+| [GIONG-E5063](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5063.md) | `BenchErrors` | requests failed during the benchmark |
+| [GIONG-E5064](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5064.md) | `BenchRegression` | the change is slower than the build it is compared with |
+| [GIONG-E5065](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5065.md) | `NoRecording` | no recorded requests to use |
+| [GIONG-E5066](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5066.md) | `RecordedCaseFailed` | a recorded case answers differently |
+| [GIONG-E5067](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5067.md) | `RecordingInvalid` | a recording cannot be read or used |
+| [GIONG-E5068](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5068.md) | `RecordValueMissing` | a recorded case needs a value that is not set |
+| [GIONG-E5069](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5069.md) | `ReplayUnreachable` | the service to replay against does not answer |
+| [GIONG-E5070](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5070.md) | `ImageTarget` | the service cannot be built for Linux here |
+| [GIONG-E5071](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5071.md) | `ImageLibraries` | the shared libraries of the binary cannot be found |
+| [GIONG-E5072](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5072.md) | `ImageNoCerts` | no CA certificates to put in the image |
+| [GIONG-E5073](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5073.md) | `ImageAdd` | a file to add to the image is not usable |
+| [GIONG-E5074](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5074.md) | `ImageLoad` | the image could not be loaded into Docker or Podman |
+| [GIONG-E5075](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5075.md) | `ImagePush` | the image could not be pushed to the registry |
+| [GIONG-E5076](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5076.md) | `ImageTag` | the image name or tag is not valid |
+| [GIONG-E5080](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5080.md) | `FixDirty` | the project has changes that are not committed |
+| [GIONG-E5081](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5081.md) | `FixFailed` | cargo could not apply its fixes |
+| [GIONG-E5082](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5082.md) | `FixConflict` | a fix no longer matches the code |
+| [GIONG-E5083](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5083.md) | `TestFailed` | a test failed |
+| [GIONG-E5084](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5084.md) | `DriverNotHere` | the tests could not run on every driver |
+| [GIONG-E5085](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5085.md) | `NextestMissing` | cargo-nextest is not installed |
+| [GIONG-E5086](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5086.md) | `TestTimeout` | the tests took longer than the time limit |
+| [GIONG-E5087](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5087.md) | `GitInitFailed` | git init failed in the new project |
+| [GIONG-E5088](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5088.md) | `DotenvBuildSetting` | .env sets a cargo or rustc setting |
+| [GIONG-E5090](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5090.md) | `GiongOutdated` | a newer giong release is out |
+| [GIONG-E5091](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5091.md) | `GiongMixed` | the project's giong crates are on different releases |
+| [GIONG-E5092](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5092.md) | `CliOutdated` | this giong command is older than the newest release |
+| [GIONG-E5093](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5093.md) | `UpgradeTarget` | the version to move to is not a release giong upgrade can move to |
+| [GIONG-E5094](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5094.md) | `MsrvBelowTarget` | the project's rust-version is below what the release needs |
+| [GIONG-E5095](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5095.md) | `PinnedVersion` | a giong dependency is pinned to a version |
+| [GIONG-E5096](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5096.md) | `SelfUpdateFailed` | giong upgrade --self could not replace this command |
+| [GIONG-E5097](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5097.md) | `ReleaseUnknown` | the newest giong release could not be looked up |
+| [GIONG-E5098](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5098.md) | `ManifestShape` | a giong dependency is written in a form giong upgrade cannot edit |
+</script><script type="text/markdown" id="md-prompt">I am building a Rust service on giong 1.5.7, a thread-per-core async runtime with its own crates for HTTP, TLS, gRPC, databases and more, and no Tokio underneath. Use Error codes as documented below.
+
+Rules for giong code:
+- Start the runtime with giong::Builder::new().shutdown_on_signals(true).build()?.run(|_worker| async { .. }); there are no macros. Build listeners, routers, pools and clients inside each worker's future.
+- Never block a worker: no std::fs, std::net or std::thread::sleep; use giong::fs, giong::net and giong::time. Run heavy work on std::thread::spawn and await a giong::sync::oneshot.
+- Futures need not be Send. Per-worker state is Rc<RefCell<T>>, never borrowed across an .await.
+- Bind IP addresses ("0.0.0.0:8080"), never host names.
+- Match errors with giong::error::code(&err); every GIONG-Exxxx code has a page that says how to fix it.
+- Use the giong crate for each job (giong-http, giong-web, giong-postgres, giong-redis, ...). Crates that need the Tokio runtime (sqlx, reqwest, tonic's transport) panic on a giong worker.
+More facts: https://giong.run/llms.txt. Best practices: https://giong.run/docs/best-practices.md
+
+My task: <describe what to build or fix>
+
+Documentation of Error codes, giong 1.5.7 (https://giong.run/docs/1.5/errors.md):
+
+# Error codes
+
+> giong 1.5.7 · https://giong.run/docs/1.5/errors/ · source: https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/README.md
+
+Every error giong raises itself starts with a code and ends with a link to its page here:
+
+```text
+GIONG-E0102: no address found for db.internal. Fix: check the spelling of the name,
+/etc/hosts, and the DNS servers in /etc/resolv.conf (in a container, the network it is
+attached to). See https://github.com/giong-run/Giong/blob/main/docs/errors/E0102.md
+```
+
+Errors giong only passes on, such as "connection refused" from the kernel, have no code.
+Functions still return `std::io::Error`; match on the code, not on the message:
+
+```rust
+use giong::error::{self, Code};
+
+fn on_error(err: &std::io::Error) {
+    if error::code(err) == Some(Code::HostNotFound) {
+        // ...
+    }
+}
+```
+
+giong-http, giong-web, giong-tls, giong-postgres, giong-mysql, giong-redis, giong-mcp and
+giong-compat use the same codes. A code is never reused or renumbered, and its page stays
+when it is no longer raised.
+
+## The runtime
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E0001](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0001.md) | `IoUringUnavailable` | io_uring is not available |
+| [GIONG-E0002](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0002.md) | `KernelTooOld` | the kernel is too old |
+| [GIONG-E0003](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0003.md) | `SignalsTaken` | another runtime handles the signals |
+| [GIONG-E0004](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0004.md) | `InvalidConfig` | invalid runtime setting |
+| [GIONG-E0005](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0005.md) | `Unexpected` | unexpected result from the kernel |
+| [GIONG-E0006](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0006.md) | `MixedReads` | read used after recv |
+| [GIONG-E0007](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0007.md) | `TimedOut` | the time limit passed |
+| [GIONG-E0008](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0008.md) | `NoSuchWorker` | no such worker |
+| [GIONG-E0009](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0009.md) | `BufferRingRefused` | the kernel refused io_uring buffer rings |
+| [GIONG-E0010](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0010.md) | `LockedMemoryLimit` | the locked-memory limit is used up |
+| [GIONG-E0011](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0011.md) | `NotInRuntime` | not inside a giong runtime |
+| [GIONG-E0012](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0012.md) | `RuntimeAlreadyRunning` | a runtime already runs on this thread |
+| [GIONG-E0013](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0013.md) | `WrongWorker` | an operation was polled on another worker |
+| [GIONG-E0014](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0014.md) | `ComputeBusy` | the compute lane is full |
+| [GIONG-E0016](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0016.md) | `SignalNotAllowed` | this signal cannot be listened for |
+| [GIONG-E0017](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0017.md) | `FdPassing` | descriptors could not be passed |
+| [GIONG-E0018](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0018.md) | `ActivatedSocket` | the inherited socket cannot be used that way |
+| [GIONG-E0019](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0019.md) | `ChildProcess` | cannot watch the child process |
+| [GIONG-E0020](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0020.md) | `ThreadLimit` | a worker thread could not be started |
+| [GIONG-E0080](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0080.md) | `BudgetFull` | the budget is at its limit |
+| [GIONG-E0081](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0081.md) | `BudgetTooSmall` | a reservation larger than the budget |
+
+## macOS
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E0028](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0028.md) | `NetworkBuffersExhausted` | the system ran out of network buffers |
+
+## Windows
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E0060](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0060.md) | `UnixSocketInUse` | a file is already at the Unix socket path |
+| [GIONG-E0061](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0061.md) | `UnixPathTooLong` | Unix socket path too long |
+| [GIONG-E0062](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0062.md) | `UnixSocketsUnavailable` | no Unix domain sockets on this Windows |
+
+## Messages between processes (`giong::ipc`)
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E0090](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0090.md) | `IpcMessageTooLarge` | IPC message too large |
+| [GIONG-E0091](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0091.md) | `IpcCorrupted` | IPC channel memory corrupted |
+| [GIONG-E0092](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0092.md) | `IpcCapacity` | IPC capacity out of range |
+| [GIONG-E0093](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0093.md) | `IpcHandshake` | IPC handshake failed |
+| [GIONG-E0094](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0094.md) | `IpcPeerGone` | IPC peer process gone |
+| [GIONG-E0095](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0095.md) | `IpcReceiverClosed` | IPC receiver closed |
+
+## Network and name resolution
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E0100](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0100.md) | `InvalidAddress` | invalid address |
+| [GIONG-E0101](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0101.md) | `InvalidHostName` | invalid host name |
+| [GIONG-E0102](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0102.md) | `HostNotFound` | host not found |
+| [GIONG-E0103](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0103.md) | `NoAddresses` | no address to use |
+| [GIONG-E0104](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0104.md) | `NoDnsServer` | no DNS server configured |
+| [GIONG-E0105](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0105.md) | `DnsTimeout` | DNS server did not answer |
+| [GIONG-E0106](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0106.md) | `DnsServerFailure` | DNS server failed |
+| [GIONG-E0107](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0107.md) | `DnsBadResponse` | malformed DNS answer |
+| [GIONG-E0108](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0108.md) | `DnsServerUnreachable` | cannot reach the DNS server |
+| [GIONG-E0109](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0109.md) | `EmptyBuffer` | buffer with no room |
+| [GIONG-E0110](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0110.md) | `RecvBufferTooSmall` | receive buffers too small for GRO |
+| [GIONG-E0111](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0111.md) | `RecvAlreadyStarted` | receive option set after recv started |
+
+## Files
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E0200](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0200.md) | `InvalidPath` | invalid path |
+| [GIONG-E0201](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0201.md) | `FileTooShort` | the file ended before the bytes to send |
+| [GIONG-E0202](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0202.md) | `OffsetOutOfRange` | file offset out of range |
+| [GIONG-E0203](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0203.md) | `InvalidOpenOptions` | invalid combination of open options |
+| [GIONG-E0204](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0204.md) | `FileTooLarge` | file too large to read into memory |
+| [GIONG-E0205](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E0205.md) | `OutsideRoot` | the path leads outside the root |
+
+## giong-http
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E1101](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1101.md) | `HttpClientRequest` | invalid HTTP request |
+| [GIONG-E1102](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1102.md) | `HttpClientConnect` | cannot connect to the HTTP server |
+| [GIONG-E1103](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1103.md) | `HttpClientTimeout` | HTTP request timed out |
+| [GIONG-E1104](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1104.md) | `HttpClientTooLarge` | HTTP response too large |
+| [GIONG-E1105](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1105.md) | `HttpClientRedirect` | redirect not followed |
+| [GIONG-E1106](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1106.md) | `HttpClientClosed` | connection closed before the response |
+| [GIONG-E1107](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1107.md) | `HttpClientProtocol` | malformed HTTP response |
+| [GIONG-E1108](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1108.md) | `HttpClientStatus` | HTTP error status |
+| [GIONG-E1109](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1109.md) | `HttpClientDecode` | cannot decode the response body |
+| [GIONG-E1110](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1110.md) | `HttpClientProxy` | the HTTP proxy refused the request |
+| [GIONG-E1111](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1111.md) | `HttpBodyTooLarge` | request body too large |
+| [GIONG-E1112](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1112.md) | `HttpBodyIncomplete` | request body cut short |
+| [GIONG-E1113](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1113.md) | `HttpBodyMalformed` | malformed request body |
+| [GIONG-E1114](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1114.md) | `HttpBodyNotSent` | response body not sent |
+| [GIONG-E1115](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1115.md) | `Http2Protocol` | HTTP/2 protocol error |
+| [GIONG-E1116](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1116.md) | `Http2TooManyResets` | too many HTTP/2 streams reset |
+| [GIONG-E1117](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1117.md) | `Http2Flood` | too many HTTP/2 control frames |
+| [GIONG-E1118](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1118.md) | `Http2HeadersTooLarge` | HTTP/2 header block too large |
+| [GIONG-E1119](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1119.md) | `HttpInvalidResponse` | invalid HTTP response |
+| [GIONG-E1120](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1120.md) | `HttpServerBusy` | request refused: the server's memory budget for requests is full |
+| [GIONG-E1121](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1121.md) | `HttpServerLowMemory` | connection refused: the server is low on memory |
+| [GIONG-E1122](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1122.md) | `HttpInvalidTrailer` | invalid HTTP trailer field |
+| [GIONG-E1123](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1123.md) | `HttpServerOutOfFiles` | connection not accepted: the server is out of file descriptors |
+| [GIONG-E1124](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1124.md) | `HttpServerAddressLimit` | connection refused: the client's address has too many connections open |
+
+## giong-web
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E1201](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1201.md) | `WebInvalidRoute` | invalid route pattern |
+| [GIONG-E1202](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1202.md) | `WebDuplicateRoute` | route added twice |
+| [GIONG-E1203](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1203.md) | `WebNoRoute` | no route for the path |
+| [GIONG-E1204](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1204.md) | `WebMethodNotAllowed` | method not allowed |
+| [GIONG-E1205](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1205.md) | `WebBadParameter` | invalid path or query parameter |
+| [GIONG-E1206](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1206.md) | `WebNoSuchParameter` | the route has no such parameter |
+| [GIONG-E1207](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1207.md) | `WebBadBody` | unreadable request body |
+| [GIONG-E1208](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1208.md) | `WebUnsupportedMediaType` | unsupported Content-Type |
+| [GIONG-E1209](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1209.md) | `WebTimeout` | no response in time |
+| [GIONG-E1210](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1210.md) | `WebInternal` | the handler failed |
+| [GIONG-E1211](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1211.md) | `WebUnavailable` | a service the handler needs is unavailable |
+| [GIONG-E1212](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1212.md) | `WebCorsRejected` | cross-origin request refused |
+| [GIONG-E1213](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1213.md) | `WebConfig` | invalid giong-web setting |
+
+## giong-mcp
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E1301](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1301.md) | `McpNotLocal` | the MCP server listens on this machine only |
+| [GIONG-E1302](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1302.md) | `McpBadAddress` | invalid address for the MCP server |
+| [GIONG-E1303](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1303.md) | `McpBind` | the MCP server cannot listen on its address |
+| [GIONG-E1304](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1304.md) | `McpNoToken` | the MCP server needs a token on TCP |
+| [GIONG-E1305](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1305.md) | `McpBadToken` | invalid token for the MCP server |
+
+## giong-compat
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E1401](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1401.md) | `CompatWriteFailed` | an earlier buffered write failed |
+| [GIONG-E1402](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1402.md) | `CompatShutDown` | write after shutdown |
+| [GIONG-E1403](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E1403.md) | `CompatConfig` | invalid giong-compat setting |
+
+## giong-tls
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E2001](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2001.md) | `NoTrustedRoots` | no trusted certificate authorities |
+| [GIONG-E2002](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2002.md) | `BadCertificateData` | unreadable certificate data |
+| [GIONG-E2003](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2003.md) | `InvalidServerName` | invalid TLS server name |
+| [GIONG-E2004](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2004.md) | `TlsCertificate` | certificate rejected |
+| [GIONG-E2005](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2005.md) | `TlsProtocol` | TLS protocol error |
+| [GIONG-E2006](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2006.md) | `TlsHandshakeTimeout` | TLS handshake timed out |
+| [GIONG-E2007](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2007.md) | `TlsHandshakeEof` | connection closed during the TLS handshake |
+| [GIONG-E2008](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2008.md) | `TlsBroken` | TLS stream broken |
+| [GIONG-E2009](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2009.md) | `KtlsUnavailable` | kernel TLS is not available |
+| [GIONG-E2010](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2010.md) | `KtlsSetup` | the kernel refused the TLS keys |
+| [GIONG-E2011](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2011.md) | `KtlsKeyUpdate` | the kernel cannot change TLS keys |
+| [GIONG-E2012](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2012.md) | `TlsKeysExhausted` | TLS keys used up |
+| [GIONG-E2013](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E2013.md) | `TlsConfig` | TLS setting not possible here |
+
+## giong-postgres
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E3001](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3001.md) | `PostgresConfig` | invalid PostgreSQL configuration |
+| [GIONG-E3002](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3002.md) | `PostgresConnect` | cannot connect to PostgreSQL |
+| [GIONG-E3003](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3003.md) | `PostgresAuth` | PostgreSQL authentication failed |
+| [GIONG-E3004](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3004.md) | `PostgresServer` | PostgreSQL server error |
+| [GIONG-E3005](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3005.md) | `PostgresType` | PostgreSQL type mismatch |
+| [GIONG-E3006](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3006.md) | `PostgresRowCount` | wrong number of rows |
+| [GIONG-E3007](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3007.md) | `PostgresTooLarge` | PostgreSQL result too large |
+| [GIONG-E3008](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3008.md) | `PostgresClosed` | PostgreSQL connection closed |
+| [GIONG-E3009](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3009.md) | `PostgresPoolTimeout` | PostgreSQL pool wait timed out |
+| [GIONG-E3010](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3010.md) | `PostgresProtocol` | PostgreSQL protocol error |
+| [GIONG-E3011](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3011.md) | `PostgresStatement` | statement refused before sending |
+
+## giong-mysql
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E3101](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3101.md) | `MysqlConfig` | invalid MySQL configuration |
+| [GIONG-E3102](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3102.md) | `MysqlConnect` | cannot connect to MySQL |
+| [GIONG-E3103](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3103.md) | `MysqlAuth` | MySQL authentication failed |
+| [GIONG-E3104](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3104.md) | `MysqlServer` | MySQL server error |
+| [GIONG-E3105](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3105.md) | `MysqlType` | MySQL type mismatch |
+| [GIONG-E3106](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3106.md) | `MysqlRowCount` | wrong number of rows |
+| [GIONG-E3107](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3107.md) | `MysqlTooLarge` | MySQL result too large |
+| [GIONG-E3108](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3108.md) | `MysqlClosed` | MySQL connection closed |
+| [GIONG-E3109](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3109.md) | `MysqlPoolTimeout` | MySQL pool wait timed out |
+| [GIONG-E3110](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3110.md) | `MysqlProtocol` | MySQL protocol error |
+| [GIONG-E3111](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3111.md) | `MysqlStatement` | statement refused before sending |
+
+## giong-redis
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E3201](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3201.md) | `RedisConfig` | invalid Redis configuration |
+| [GIONG-E3202](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3202.md) | `RedisConnect` | cannot connect to Redis |
+| [GIONG-E3203](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3203.md) | `RedisAuth` | Redis authentication failed |
+| [GIONG-E3204](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3204.md) | `RedisServer` | Redis server error |
+| [GIONG-E3205](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3205.md) | `RedisType` | Redis type mismatch |
+| [GIONG-E3206](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3206.md) | `RedisCommand` | command refused before sending |
+| [GIONG-E3207](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3207.md) | `RedisTooLarge` | Redis reply too large |
+| [GIONG-E3208](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3208.md) | `RedisClosed` | Redis connection closed |
+| [GIONG-E3209](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3209.md) | `RedisPoolTimeout` | Redis pool wait timed out |
+| [GIONG-E3210](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3210.md) | `RedisProtocol` | Redis protocol error |
+| [GIONG-E3211](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3211.md) | `RedisTimeout` | Redis reply timed out |
+| [GIONG-E3601](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3601.md) | `QuicConfig` | invalid QUIC configuration |
+| [GIONG-E3602](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3602.md) | `QuicConnect` | cannot set up the QUIC connection |
+| [GIONG-E3603](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3603.md) | `QuicConnectionLost` | the QUIC connection was lost |
+| [GIONG-E3604](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3604.md) | `QuicStreamReset` | the QUIC stream was reset |
+| [GIONG-E3605](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E3605.md) | `QuicEarlyDataRejected` | the server refused the 0-RTT data |
+
+## giong-proto
+
+A prototype for giong 1.1, not published yet; its codes are `giong_proto::ErrorKind` until it joins `giong::error::Code`.
+
+| Code | `ErrorKind::` | Meaning |
+|---|---|---|
+| [GIONG-E4001](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4001.md) | `ErrorKind::Truncated` | the message ends in the middle of a field |
+| [GIONG-E4002](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4002.md) | `ErrorKind::BadVarint` | malformed varint |
+| [GIONG-E4003](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4003.md) | `ErrorKind::BadTag` | invalid field tag |
+| [GIONG-E4004](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4004.md) | `ErrorKind::BadGroup` | unbalanced group |
+| [GIONG-E4005](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4005.md) | `ErrorKind::BadUtf8` | string field is not UTF-8 |
+| [GIONG-E4006](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4006.md) | `ErrorKind::TooDeep` | messages nested too deeply |
+| [GIONG-E4007](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4007.md) | `ErrorKind::BadPacked` | malformed packed field |
+| [GIONG-E4008](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4008.md) | `ErrorKind::TooLarge` | message larger than 2 GiB |
+
+## giong-grpc
+
+New in giong 1.1. A call that fails ends with a gRPC status; the statuses giong-grpc raises itself carry one of these codes at the start of their message and in `Status::error_code`.
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E4101](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4101.md) | `GrpcInvalidMetadata` | invalid gRPC metadata |
+| [GIONG-E4102](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4102.md) | `GrpcMessageTooLarge` | gRPC message too large |
+| [GIONG-E4103](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4103.md) | `GrpcProtocol` | gRPC protocol error |
+| [GIONG-E4104](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4104.md) | `GrpcEncoding` | unsupported gRPC message encoding |
+| [GIONG-E4105](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4105.md) | `GrpcDecode` | gRPC message is not valid protobuf |
+| [GIONG-E4106](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4106.md) | `GrpcTransport` | gRPC connection failed |
+| [GIONG-E4107](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4107.md) | `GrpcEndpoint` | invalid gRPC endpoint |
+| [GIONG-E4108](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4108.md) | `GrpcDeadline` | gRPC deadline exceeded |
+| [GIONG-E4109](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4109.md) | `GrpcCancelled` | gRPC call cancelled |
+| [GIONG-E4110](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E4110.md) | `GrpcUnimplemented` | gRPC method not found |
+
+## giong-cli
+
+The `giong` command reports `GIONG-E5000` to `GIONG-E5099`. Its findings can also carry the runtime's own codes (`GIONG-E0001` when io_uring is blocked, for example).
+
+| Code | Name | Meaning |
+|---|---|---|
+| [GIONG-E5000](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5000.md) | `Usage` | the command line is not valid |
+| [GIONG-E5001](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5001.md) | `NotAProject` | no Cargo project here |
+| [GIONG-E5002](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5002.md) | `CargoFailed` | cargo could not be run |
+| [GIONG-E5003](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5003.md) | `RustTooOld` | the Rust compiler is too old |
+| [GIONG-E5004](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5004.md) | `TokioCrate` | a dependency needs the Tokio runtime |
+| [GIONG-E5005](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5005.md) | `UnknownCode` | no such error code |
+| [GIONG-E5006](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5006.md) | `BlockingCall` | a blocking call inside a worker |
+| [GIONG-E5007](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5007.md) | `HostNameBind` | binding a host name |
+| [GIONG-E5008](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5008.md) | `BorrowAcrossAwait` | a RefCell borrow held across an await |
+| [GIONG-E5009](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5009.md) | `BuildFailed` | the code does not compile |
+| [GIONG-E5010](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5010.md) | `Lint` | clippy has a finding |
+| [GIONG-E5011](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5011.md) | `DiskUsed` | build directories use a lot of disk |
+| [GIONG-E5012](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5012.md) | `SlowDebugInfo` | the dev profile writes full debug information |
+| [GIONG-E5013](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5013.md) | `OpenFilesLimit` | the open-files limit is low |
+| [GIONG-E5014](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5014.md) | `PortInUse` | the port is in use |
+| [GIONG-E5015](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5015.md) | `DockerSeccomp` | Docker blocks io_uring |
+| [GIONG-E5016](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5016.md) | `EnvMissing` | a variable from .env.example is not set |
+| [GIONG-E5017](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5017.md) | `ServiceExited` | the service stopped |
+| [GIONG-E5018](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5018.md) | `ServiceNotReady` | the service did not start listening |
+| [GIONG-E5019](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5019.md) | `McpUnreachable` | the service's giong-mcp does not answer |
+| [GIONG-E5020](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5020.md) | `WatchLimit` | too many files to watch |
+| [GIONG-E5021](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5021.md) | `NoLinker` | no linker found |
+| [GIONG-E5022](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5022.md) | `DevRunning` | giong dev already serves this project |
+| [GIONG-E5023](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5023.md) | `CompilerWarning` | the compiler has a warning |
+| [GIONG-E5024](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5024.md) | `ListensOnNetwork` | the service would listen on every network interface |
+| [GIONG-E5025](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5025.md) | `StoreUnusable` | the build store cannot share a build |
+| [GIONG-E5030](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5030.md) | `BadProjectName` | the project name is not valid |
+| [GIONG-E5031](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5031.md) | `TargetNotEmpty` | the directory for the new project is not empty |
+| [GIONG-E5032](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5032.md) | `BadTemplateChoice` | the template does not offer that choice |
+| [GIONG-E5033](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5033.md) | `WriteFailed` | a file of the project could not be written |
+| [GIONG-E5034](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5034.md) | `WindowsLimited` | the project's crates do not build on Windows |
+| [GIONG-E5035](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5035.md) | `BadGiongPath` | --giong-path is not a giong checkout |
+| [GIONG-E5036](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5036.md) | `AgentFileForeign` | an agent file exists that giong did not write |
+| [GIONG-E5037](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5037.md) | `McpJsonInvalid` | .mcp.json is not valid JSON |
+| [GIONG-E5038](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5038.md) | `VersionMismatch` | the project uses another giong version than this command |
+| [GIONG-E5039](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5039.md) | `NotGiongProject` | the project does not depend on giong |
+| [GIONG-E5040](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5040.md) | `NoContainerRuntime` | neither Docker nor Podman answers |
+| [GIONG-E5041](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5041.md) | `DbNotReady` | the database does not answer queries |
+| [GIONG-E5042](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5042.md) | `DbUrl` | no usable database URL |
+| [GIONG-E5043](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5043.md) | `MigrationChanged` | an applied migration was changed |
+| [GIONG-E5044](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5044.md) | `MigrationFailed` | a migration failed |
+| [GIONG-E5045](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5045.md) | `MigrationName` | a migration file is not valid |
+| [GIONG-E5046](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5046.md) | `DbClientMissing` | no database client to run the SQL |
+| [GIONG-E5047](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5047.md) | `MigrationUnknown` | the database has a migration the project does not |
+| [GIONG-E5048](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5048.md) | `DbNotManaged` | the database was not started by giong db up |
+| [GIONG-E5049](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5049.md) | `DbStartFailed` | the database container could not start |
+| [GIONG-E5050](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5050.md) | `RecordSecret` | a recorded value looks like a secret |
+| [GIONG-E5051](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5051.md) | `DashboardToken` | the dashboard refused a request without its token |
+| [GIONG-E5053](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5053.md) | `DashboardPortInUse` | the dashboard's port is in use |
+| [GIONG-E5054](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5054.md) | `DashboardFailed` | the dashboard could not do what the page asked |
+| [GIONG-E5055](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5055.md) | `WorkerBlocked` | a worker of the service is stuck in one task |
+| [GIONG-E5056](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5056.md) | `ServiceWarning` | the service reports a warning |
+| [GIONG-E5057](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5057.md) | `NoService` | no running service to ask |
+| [GIONG-E5058](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5058.md) | `McpNoTool` | the service's giong-mcp lacks a tool |
+| [GIONG-E5059](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5059.md) | `McpToolError` | the service's giong-mcp refused a call |
+| [GIONG-E5060](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5060.md) | `BenchTarget` | the service to measure cannot be reached |
+| [GIONG-E5061](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5061.md) | `BenchAgainst` | the build to compare against cannot be made |
+| [GIONG-E5062](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5062.md) | `BenchGeneratorBehind` | the load generator fell behind its schedule |
+| [GIONG-E5063](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5063.md) | `BenchErrors` | requests failed during the benchmark |
+| [GIONG-E5064](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5064.md) | `BenchRegression` | the change is slower than the build it is compared with |
+| [GIONG-E5065](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5065.md) | `NoRecording` | no recorded requests to use |
+| [GIONG-E5066](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5066.md) | `RecordedCaseFailed` | a recorded case answers differently |
+| [GIONG-E5067](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5067.md) | `RecordingInvalid` | a recording cannot be read or used |
+| [GIONG-E5068](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5068.md) | `RecordValueMissing` | a recorded case needs a value that is not set |
+| [GIONG-E5069](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5069.md) | `ReplayUnreachable` | the service to replay against does not answer |
+| [GIONG-E5070](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5070.md) | `ImageTarget` | the service cannot be built for Linux here |
+| [GIONG-E5071](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5071.md) | `ImageLibraries` | the shared libraries of the binary cannot be found |
+| [GIONG-E5072](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5072.md) | `ImageNoCerts` | no CA certificates to put in the image |
+| [GIONG-E5073](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5073.md) | `ImageAdd` | a file to add to the image is not usable |
+| [GIONG-E5074](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5074.md) | `ImageLoad` | the image could not be loaded into Docker or Podman |
+| [GIONG-E5075](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5075.md) | `ImagePush` | the image could not be pushed to the registry |
+| [GIONG-E5076](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5076.md) | `ImageTag` | the image name or tag is not valid |
+| [GIONG-E5080](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5080.md) | `FixDirty` | the project has changes that are not committed |
+| [GIONG-E5081](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5081.md) | `FixFailed` | cargo could not apply its fixes |
+| [GIONG-E5082](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5082.md) | `FixConflict` | a fix no longer matches the code |
+| [GIONG-E5083](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5083.md) | `TestFailed` | a test failed |
+| [GIONG-E5084](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5084.md) | `DriverNotHere` | the tests could not run on every driver |
+| [GIONG-E5085](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5085.md) | `NextestMissing` | cargo-nextest is not installed |
+| [GIONG-E5086](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5086.md) | `TestTimeout` | the tests took longer than the time limit |
+| [GIONG-E5087](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5087.md) | `GitInitFailed` | git init failed in the new project |
+| [GIONG-E5088](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5088.md) | `DotenvBuildSetting` | .env sets a cargo or rustc setting |
+| [GIONG-E5090](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5090.md) | `GiongOutdated` | a newer giong release is out |
+| [GIONG-E5091](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5091.md) | `GiongMixed` | the project's giong crates are on different releases |
+| [GIONG-E5092](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5092.md) | `CliOutdated` | this giong command is older than the newest release |
+| [GIONG-E5093](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5093.md) | `UpgradeTarget` | the version to move to is not a release giong upgrade can move to |
+| [GIONG-E5094](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5094.md) | `MsrvBelowTarget` | the project's rust-version is below what the release needs |
+| [GIONG-E5095](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5095.md) | `PinnedVersion` | a giong dependency is pinned to a version |
+| [GIONG-E5096](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5096.md) | `SelfUpdateFailed` | giong upgrade --self could not replace this command |
+| [GIONG-E5097](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5097.md) | `ReleaseUnknown` | the newest giong release could not be looked up |
+| [GIONG-E5098](https://github.com/giong-run/Giong/blob/v1.5.7/docs/errors/E5098.md) | `ManifestShape` | a giong dependency is written in a form giong upgrade cannot edit |
+</script>
+  </article>
+  <nav class="toc doc-toc" aria-label="On this page"><p>On this page</p><div class="toc-links"><a href="#the-runtime">The runtime</a><a href="#macos">macOS</a><a href="#windows">Windows</a><a href="#messages-between-processes-giongipc">Messages between processes (<code>giong::ipc</code>)</a><a href="#network-and-name-resolution">Network and name resolution</a><a href="#files">Files</a><a href="#giong-http">giong-http</a><a href="#giong-web">giong-web</a><a href="#giong-mcp">giong-mcp</a><a href="#giong-compat">giong-compat</a><a href="#giong-tls">giong-tls</a><a href="#giong-postgres">giong-postgres</a><a href="#giong-mysql">giong-mysql</a><a href="#giong-redis">giong-redis</a><a href="#giong-proto">giong-proto</a><a href="#giong-grpc">giong-grpc</a><a href="#giong-cli">giong-cli</a></div></nav>
+</div>
+</main>
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr-grid">
+      <div class="ftr-brand">
+        <a class="brand" href="/" aria-label="giong, home"><picture><source media="(prefers-color-scheme: light)" srcset="/assets/giong-mark-light.svg"><img src="/assets/giong-mark.svg" alt="" width="22" height="22"></picture><span>giong</span></a>
+        <p>A thread-per-core async runtime for Rust, built on io_uring and made for the code agents write.</p>
+        <p class="ftr-social">
+          <a class="icon-btn" href="https://github.com/giong-run/Giong" aria-label="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+          <a class="icon-btn" href="https://x.com/giongrun" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.59-6.64 7.59H.47l8.6-9.83L0 1.15h7.59l5.25 6.93Zm-1.29 19.5h2.04L6.49 3.24H4.3Z"/></svg></a>
+          <a class="icon-btn" href="https://github.com/giong-run/Giong/releases.atom" aria-label="Release feed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3a16 16 0 0 1 16 16h-3A13 13 0 0 0 5 6Zm0 6a10 10 0 0 1 10 10h-3a7 7 0 0 0-7-7Zm1.5 6.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/></svg></a>
+        </p>
+      </div>
+      <nav class="ftr-col" aria-label="Learn">
+        <h2>Learn</h2>
+        <a href="/docs/">Get started</a>
+        <a href="/docs/#examples">Examples</a>
+        <a href="https://docs.rs/giong/1.5.7/giong/">API reference</a>
+        <a href="/docs/#errors">Error codes</a>
+        <a href="/docs/best-practices/">Best practices</a><a href="/docs/agent-skill/">Agent skill</a>
+        <a href="/llms.txt">llms.txt</a>
+      </nav>
+      <nav class="ftr-col" aria-label="Project">
+        <h2>Project</h2>
+        <a href="/crates/">Crates</a>
+        <a href="/benchmarks/">Benchmarks</a>
+        <a href="/roadmap/">Roadmap</a>
+        <a href="/releases/">Releases</a>
+      </nav>
+      <nav class="ftr-col" aria-label="Community">
+        <h2>Community</h2>
+        <a href="https://github.com/giong-run/Giong">GitHub</a>
+        <a href="https://x.com/giongrun">X · @giongrun</a>
+        <a href="https://github.com/giong-run/Giong/issues">Issues</a>
+        <a href="https://github.com/giong-run/Giong/blob/main/CONTRIBUTING.md">Contributing</a>
+        <a href="https://github.com/giong-run/Giong/security/advisories/new">Report a vulnerability</a>
+      </nav>
+    </div>
+    <div class="ftr-base">
+      <span>© 2026 <a href="https://github.com/thekivashyn">thekivashyn</a> and the giong contributors. MIT or Apache-2.0.</span>
+      <span class="ramp" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    </div>
+  </div>
+</footer>
+<script src="/main.js" defer></script>
+</body>
+</html>

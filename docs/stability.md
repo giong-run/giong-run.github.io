@@ -1,6 +1,6 @@
 # Stability
 
-> giong 1.5.7 · https://giong.run/docs/stability/ · source: https://github.com/giong-run/Giong/blob/v1.5.7/docs/STABILITY.md
+> giong 1.6.0 · https://giong.run/docs/stability/ · source: https://github.com/giong-run/Giong/blob/v1.6.0/docs/STABILITY.md
 
 From 1.0.0 on, giong keeps major version 1 for a long time and grows through 1.x minor
 releases. Code that builds and behaves correctly on 1.N builds and behaves the same way on
@@ -13,8 +13,9 @@ part; the rest is kept by review.
 
 ## What the promise covers
 
-All nine published crates: `giong`, `giong-http`, `giong-tls`, `giong-postgres`,
-`giong-mysql`, `giong-redis`, `giong-web`, `giong-mcp` and `giong-compat`.
+Ten published crates: `giong`, `giong-http`, `giong-tls`, `giong-postgres`,
+`giong-mysql`, `giong-redis`, `giong-web`, `giong-mcp`, `giong-compat` and, from 1.6.0,
+`giong-quic`, with giong-http's `http3` feature (HTTP/3) that is built on it.
 
 - **The Rust API**: every public item that shows in the documentation, with its
   signature, its trait implementations and its auto traits. Whether a type is `Send` or
@@ -42,9 +43,14 @@ All nine published crates: `giong`, `giong-http`, `giong-tls`, `giong-postgres`,
   `giong-tls` uses for kernel TLS) and the `fuzzing` modules built only under
   `--cfg fuzzing`. They are public only so that the crates of this workspace can reach
   each other; they may change or go in any release. cargo-semver-checks ignores them too.
-- **Features named `unstable-*`**, such as `giong-tls`'s `unstable-rustls`, which exposes
-  rustls' own types. Their items follow the version of the dependency giong uses and may
-  change in a minor release; the CHANGELOG says so when they do.
+- **Features named `unstable-*`**, such as the `unstable-rustls` features of `giong-tls` and
+  `giong-quic`, which expose rustls' own types. Their items follow the version of the
+  dependency giong uses and may change in a minor release; the CHANGELOG says so when they
+  do. giong-http's `unstable-http3` is the exception: it is the name `http3` had before
+  1.6.0, kept as an alias for the rest of 1.x, and is as stable as `http3`.
+- **Items of giong's `unstable-udp-offload` that giong-quic uses.** They are outside the
+  promise for other users, but giong keeps them working for every giong-quic of the same
+  major version, so that an older giong-quic builds with a newer giong.
 - **`Debug` output**, the wording of error messages and log lines meant for people, and
   the exact numbers in the `observe` statistics (their fields stay; what one unit of them
   costs may change).
@@ -89,20 +95,22 @@ stable API uses only these, all at a major version they have promised to keep:
 |---|---|---|
 | `tokio` (the I/O traits only, no runtime) | `giong-compat`, feature `tokio` | 1.x |
 | `futures-io` (the I/O traits) | `giong-compat`, feature `futures-io` | 0.3 |
-| `rustls-pki-types` (`CertificateDer`) | `giong-tls` | 1.x |
+| `rustls-pki-types` (`CertificateDer`, `PrivateKeyDer`) | `giong-tls`, `giong-quic` | 1.x |
+| `bytes` (`Bytes`, from `RecvStream::read`) | `giong-quic` | 1.x |
 | `serde` (`Serialize`, `Deserialize` bounds) | `giong-web`, feature `serde` | 1.x |
 
 If one of them ever publishes a new major version, giong adds support for it under a new
 feature and keeps the old one; nothing is taken away in 1.x. Every other dependency
-(`io-uring`, `libc`, `socket2`, `rustls`, `ring`, `miniz_oxide`, `serde_json`, `tracing`,
-`webpki-roots`) is private: giong can move to its next version in a minor release without
+(`io-uring`, `libc`, `socket2`, `rustls`, `quinn-proto`, `ring`, `miniz_oxide`,
+`serde_json`, `tracing`, `webpki-roots`) is private: giong can move to its next version in a minor release without
 anyone noticing. rustls in particular is kept out of `giong-tls`'s stable API for this
-reason; its types are reachable only through the `unstable-rustls` feature.
+reason; its types are reachable only through the `unstable-rustls` feature. The same holds
+for `giong-quic`, whose engine underneath (quinn-proto) never appears in its API either.
 
 ## Rust version (MSRV)
 
 The libraries build with **Rust 1.80** and newer, checked by the `msrv` CI job. The
-exception is giong-quic, and with it giong-http's `unstable-http3` feature, which need
+exception is giong-quic, and with it giong-http's `http3` feature, which need
 **Rust 1.85**: the QUIC engine underneath, quinn-proto, needs it from the version that fixes
 a remote memory exhaustion (GHSA-4w2j-m93h-cj5j) on.
 
@@ -207,7 +215,7 @@ from a 1.x release unless it turns a new policy on.
 
 Breaking changes are refused between releases (`scripts/semver.sh`), so the few the API
 review left for 1.0 were made together by one release pull request, that of 1.0.0-rc.1
-(see [RELEASING.md](https://github.com/giong-run/Giong/blob/v1.5.7/docs/RELEASING.md)). Nothing used giong in production yet, so no deprecated
+(see [RELEASING.md](https://github.com/giong-run/Giong/blob/v1.6.0/docs/RELEASING.md)). Nothing used giong in production yet, so no deprecated
 alias was kept: old names went outright. This list was that pull request's checklist, and
 every item of it is done:
 
@@ -218,7 +226,7 @@ every item of it is done:
   constructors), `TlsConnector::with_roots` (`with_root_pem`);
 - `giong::sync::mpsc::Sender` and `Receiver` go to the bounded channel, and
   `BoundedSender` and `BoundedReceiver` are removed (the API freeze record,
-  [reviews/2026-11-api-freeze.md](https://github.com/giong-run/Giong/blob/v1.5.7/docs/reviews/2026-11-api-freeze.md)); the unbounded halves
+  [reviews/2026-11-api-freeze.md](https://github.com/giong-run/Giong/blob/v1.6.0/docs/reviews/2026-11-api-freeze.md)); the unbounded halves
   stay `UnboundedSender` and `UnboundedReceiver`;
 - the tests of the old names go with them, and the README's test counts drop to match;
 - the texts that describe keeping aliases (the freeze record, RELEASING.md, the

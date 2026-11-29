@@ -1,6 +1,6 @@
 # Agent skill
 
-> giong 1.5.7 · https://giong.run/docs/agent-skill/ · source: https://github.com/giong-run/Giong/blob/v1.5.7/skills/giong/SKILL.md
+> giong 1.6.0 · https://giong.run/docs/agent-skill/ · source: https://github.com/giong-run/Giong/blob/v1.6.0/skills/giong/SKILL.md
 
 giong is a thread-per-core async runtime for Rust: one worker per core, each with its own
 io_uring ring (epoll where io_uring is blocked; kqueue on macOS; I/O completion ports on
@@ -69,7 +69,7 @@ Take the first that fits:
 | TLS | `giong-tls` (`TlsAcceptor`, `TlsConnector`) | tokio-rustls |
 | gRPC | `giong-grpc`, code from `giong-grpc-build` in `build.rs` (no `protoc`) | tonic |
 | Protocol Buffers | `giong-proto` (views over the buffer) | prost |
-| HTTP/3, QUIC | `giong-http` feature `unstable-http3`, `giong-quic` (Rust 1.85; may change) | quinn, h3 |
+| HTTP/3, QUIC | `giong-http` feature `http3`, `giong-quic` (Rust 1.85) | quinn, h3 |
 | PostgreSQL | `giong-postgres` (`Pool` per worker) | sqlx, tokio-postgres |
 | SQLite | rusqlite (feature `bundled`), every call inside `giong::spawn_blocking`: one write connection and a few read connections in WAL mode, shared by the workers (`src/db.rs` of `giong new`) | sqlx, a query on a worker |
 | MySQL, MariaDB | `giong-mysql` | sqlx, mysql_async |
@@ -205,7 +205,7 @@ Log `giong::driver_choice()` at start-up to see which driver each worker got and
 - Docker works with no settings (epoll under the default seccomp profile). For io_uring,
   use the seccomp profile from `references/deployment.md`; `GIONG_DRIVER=io_uring` refuses
   to start without it. Workers follow the container's CPU quota.
-- Rust 1.80+, 1.85 for giong-quic and `unstable-http3`.
+- Rust 1.80+, 1.85 for giong-quic and giong-http's `http3`.
 
 ## Before finishing a change
 
