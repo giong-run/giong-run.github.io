@@ -1,6 +1,6 @@
 # Error codes
 
-> giong 1.6.3 · https://giong.run/docs/errors/ · source: https://github.com/giong-run/Giong/blob/v1.6.3/docs/errors/README.md
+> giong 1.6.4 · https://giong.run/docs/errors/ · source: https://github.com/giong-run/Giong/blob/v1.6.4/docs/errors/README.md
 
 Every error giong raises itself starts with a code and ends with a link to its page here:
 
@@ -53,6 +53,11 @@ when it is no longer raised.
 | [GIONG-E0024](https://giong.run/docs/errors/E0024.md) | `DeadlineExceeded` | the deadline passed |
 | [GIONG-E0025](https://giong.run/docs/errors/E0025.md) | `ScopeCancelled` | the scope was cancelled |
 | [GIONG-E0026](https://giong.run/docs/errors/E0026.md) | `ScopeAlreadyRunning` | the scope is already running |
+| [GIONG-E0040](https://giong.run/docs/errors/E0040.md) | `RecordFailed` | the recording could not be written |
+| [GIONG-E0041](https://giong.run/docs/errors/E0041.md) | `RecordingInvalid` | not a recording giong can read |
+| [GIONG-E0042](https://giong.run/docs/errors/E0042.md) | `ReplayDiverged` | the replay diverged from the recording |
+| [GIONG-E0043](https://giong.run/docs/errors/E0043.md) | `ReplayUnsupported` | replay cannot recreate this recording |
+| [GIONG-E0044](https://giong.run/docs/errors/E0044.md) | `ReplayEnded` | replay reached the end of the recording |
 | [GIONG-E0050](https://giong.run/docs/errors/E0050.md) | `SandboxUnavailable` | the sandbox cannot be applied here |
 | [GIONG-E0051](https://giong.run/docs/errors/E0051.md) | `SandboxDenied` | the sandbox refused the operation |
 | [GIONG-E0052](https://giong.run/docs/errors/E0052.md) | `SandboxConflict` | another sandbox is already applied |
@@ -113,6 +118,18 @@ when it is no longer raised.
 | [GIONG-E0203](https://giong.run/docs/errors/E0203.md) | `InvalidOpenOptions` | invalid combination of open options |
 | [GIONG-E0204](https://giong.run/docs/errors/E0204.md) | `FileTooLarge` | file too large to read into memory |
 | [GIONG-E0205](https://giong.run/docs/errors/E0205.md) | `OutsideRoot` | the path leads outside the root |
+
+## giong-durable
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E0700](https://giong.run/docs/errors/E0700.md) | `DurableJournal` | the durable journal could not be written or read |
+| [GIONG-E0701](https://giong.run/docs/errors/E0701.md) | `DurableDivergence` | the workflow took another path than its journal |
+| [GIONG-E0702](https://giong.run/docs/errors/E0702.md) | `DurableDecode` | a recorded step value does not decode |
+| [GIONG-E0703](https://giong.run/docs/errors/E0703.md) | `DurableStep` | a transactional step failed and was rolled back |
+| [GIONG-E0705](https://giong.run/docs/errors/E0705.md) | `DurableAlreadyStarted` | the workflow was already started |
+| [GIONG-E0706](https://giong.run/docs/errors/E0706.md) | `DurableConflict` | another execution of the workflow recorded this step |
+| [GIONG-E0707](https://giong.run/docs/errors/E0707.md) | `DurableRequest` | a request step failed before it had a response |
 
 ## giong-http
 
@@ -212,6 +229,7 @@ when it is no longer raised.
 | [GIONG-E3009](https://giong.run/docs/errors/E3009.md) | `PostgresPoolTimeout` | PostgreSQL pool wait timed out |
 | [GIONG-E3010](https://giong.run/docs/errors/E3010.md) | `PostgresProtocol` | PostgreSQL protocol error |
 | [GIONG-E3011](https://giong.run/docs/errors/E3011.md) | `PostgresStatement` | statement refused before sending |
+| [GIONG-E3012](https://giong.run/docs/errors/E3012.md) | `PostgresNotificationsMissed` | PostgreSQL notifications may have been missed |
 
 ## giong-mysql
 

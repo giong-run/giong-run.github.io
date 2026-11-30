@@ -1,6 +1,6 @@
 # giong
 
-> giong 1.6.3 · https://giong.run/docs/giong/ · source: https://github.com/giong-run/Giong/blob/v1.6.3/README.md
+> giong 1.6.4 · https://giong.run/docs/giong/ · source: https://github.com/giong-run/Giong/blob/v1.6.4/README.md
 
 Named after Thánh Gióng, the child of Vietnamese legend who lay silent for three years and
 then rose a giant: giong costs next to nothing while idle and uses every core the moment
@@ -19,13 +19,13 @@ load arrives.
 
 | Release | What it added |
 |---|---|
-| **1.5** | The developer kit: the [`giong` command](https://giong.run/docs/cli.md) (`new`, `dev`, `check`, `fix`, `test`, `db`, `env`, `top`, `bench`, `image`, `record`, `dashboard`, `mcp`), prebuilt for Linux, macOS and Windows; `giong dev` swaps in each new build with 0 failed requests out of 102,061 over 100 restarts (Linux, io_uring; [raw data](https://github.com/giong-run/Giong/tree/v1.6.3/bench/results/dev-restarts/)). In the runtime: blocking and compute lanes, budgets per tenant, child processes and signals, `giong::ipc` between processes on Linux, request tracing (giong-mcp's `slow_requests`), and the open-files limit raised in containers. |
+| **1.5** | The developer kit: the [`giong` command](https://giong.run/docs/cli.md) (`new`, `dev`, `check`, `fix`, `test`, `db`, `env`, `top`, `bench`, `image`, `record`, `dashboard`, `mcp`), prebuilt for Linux, macOS and Windows; `giong dev` swaps in each new build with 0 failed requests out of 102,061 over 100 restarts (Linux, io_uring; [raw data](https://github.com/giong-run/Giong/tree/v1.6.4/bench/results/dev-restarts/)). In the runtime: blocking and compute lanes, budgets per tenant, child processes and signals, `giong::ipc` between processes on Linux, request tracing (giong-mcp's `slow_requests`), and the open-files limit raised in containers. |
 | **1.4** | Windows: a completion-port (IOCP) driver for the runtime crate: tasks, timers, channels, TCP, UDP, files, DNS and Ctrl+C. The other crates come to Windows in later 1.x releases. |
 | **1.3** | HTTP/3: [`giong-quic`](https://giong.run/docs/giong-quic.md) (QUIC on giong's UDP sockets) and giong-http's HTTP/3 server and client behind the `unstable-http3` feature (`http3`, stable, from 1.6.0); UDP offloads (GSO, GRO, ECN) behind `unstable-udp-offload`. |
 | **1.2** | macOS: a kqueue driver, tested on macOS 15 and 26 on Apple Silicon; a send or connect that meets `ENOBUFS` waits for buffers ([GIONG-E0028](https://giong.run/docs/errors/E0028.md)). |
 | **1.1** | gRPC: [`giong-grpc`](https://giong.run/docs/giong-grpc.md), [`giong-proto`](https://giong.run/docs/giong-proto.md) and [`giong-grpc-build`](https://giong.run/docs/giong-grpc-build.md); HTTP trailers and streamed request bodies; `Client::preconnect` and HTTP/2 pings; batched PostgreSQL reads; uploads of 1 MiB 2.2 times as fast. |
 
-The full list is in [CHANGELOG.md](https://github.com/giong-run/Giong/blob/v1.6.3/CHANGELOG.md).
+The full list is in [CHANGELOG.md](https://github.com/giong-run/Giong/blob/v1.6.4/CHANGELOG.md).
 
 ## Start here
 
@@ -53,7 +53,7 @@ timeouts, databases, deployment and tests, each rule with its reason. A coding a
 same as a skill: [skills/giong](https://giong.run/docs/agent-skill.md), or download it from
 [giong.run/docs/agent-skill](https://giong.run/docs/agent-skill/).
 
-[AGENTS.md](https://github.com/giong-run/Giong/blob/v1.6.3/AGENTS.md) and [giong.run/llms.txt](https://giong.run/llms.txt) tell a model
+[AGENTS.md](https://github.com/giong-run/Giong/blob/v1.6.4/AGENTS.md) and [giong.run/llms.txt](https://giong.run/llms.txt) tell a model
 the facts it gets wrong; the API reference is on [docs.rs](https://docs.rs/giong).
 
 ## What giong is for
@@ -73,7 +73,7 @@ to type.
   its buffer pool and its batched system calls, not adapters. [Choosing crates](#choosing-crates)
   measures each one against the Tokio crate it replaces.
 - **Agent-first.** Every error giong raises carries a stable code, the cause and the fix,
-  and has a page of its own ([docs/errors](https://giong.run/docs/errors.md)). [AGENTS.md](https://github.com/giong-run/Giong/blob/v1.6.3/AGENTS.md)
+  and has a page of its own ([docs/errors](https://giong.run/docs/errors.md)). [AGENTS.md](https://github.com/giong-run/Giong/blob/v1.6.4/AGENTS.md)
   and [giong.run/llms.txt](https://giong.run/llms.txt) tell a model how to work with it;
   giong-web writes JSON-line logs and `tracing` spans; [`giong-mcp`](https://giong.run/docs/giong-mcp.md)
   lets an agent look inside a running service ([below](#let-your-agent-look-inside-the-running-service)).
@@ -84,7 +84,7 @@ to type.
   3. Every behaviour code relies on is documented.
   4. Releases only add; they never change what existing code means.
 
-  The API was settled in 0.7 ([review](https://github.com/giong-run/Giong/blob/v1.6.3/docs/reviews/2026-11-api-freeze.md)), and
+  The API was settled in 0.7 ([review](https://github.com/giong-run/Giong/blob/v1.6.4/docs/reviews/2026-11-api-freeze.md)), and
   `cargo-semver-checks` runs on every pull request.
 - **Linux first, and the same program elsewhere.** Tuned and measured on Linux with
   io_uring, with an epoll driver wherever io_uring is blocked. macOS runs on a kqueue
@@ -177,7 +177,7 @@ because the kernel's TCP stack, not the runtime, is most of the cost. Over one P
 connection shared by every task, giong-postgres is 7–9% behind tokio-postgres; a blocking
 `std` read of a cached file beats every async one, giong's included; and a TLS handshake
 costs the same as Axum's once both prefer the same cipher suite. The
-[benchmark lab](https://github.com/giong-run/Giong/blob/v1.6.3/docs/BENCHMARKS.md#benchmark-lab), which drives giong, Tokio, Monoio and
+[benchmark lab](https://github.com/giong-run/Giong/blob/v1.6.4/docs/BENCHMARKS.md#benchmark-lab), which drives giong, Tokio, Monoio and
 Glommio with the same program and a neutral load generator, also finds giong behind: Monoio
 serves 13% more requests on one core; Tokio receives 1 MiB uploads 1.7 times as fast on the
 bare runtime; and with one request in twenty computing for a millisecond, the short
@@ -218,7 +218,7 @@ Against the Tokio crate each giong crate replaces, one core each (details and lo
 | Redis `GET` | giong-redis | redis-rs | 640k against 492k commands/s at half the CPU per command |
 | Files, 4 KiB at an offset | `giong::fs` | `tokio::fs` | 1.33M against 163k reads/s (8×); level with blocking `std` |
 | Idle connection memory | giong-http | Axum | 1.4 KiB against 20.4 KiB |
-| Building a small web service | giong-web | axum + tower-http | 22 crates against 83; clean debug build 7.4 s against 18.8 s; stripped binary 1.45 MB against 3.60 MB ([build](https://github.com/giong-run/Giong/blob/v1.6.3/docs/BENCHMARKS.md#build-time-and-size)) |
+| Building a small web service | giong-web | axum + tower-http | 22 crates against 83; clean debug build 7.4 s against 18.8 s; stripped binary 1.45 MB against 3.60 MB ([build](https://github.com/giong-run/Giong/blob/v1.6.4/docs/BENCHMARKS.md#build-time-and-size)) |
 
 ## Platforms
 
@@ -240,7 +240,7 @@ Against the Tokio crate each giong crate replaces, one core each (details and lo
   told and says so once on stderr; [docs/DEPLOYMENT.md](https://giong.run/docs/deployment.md) shows how to
   allow io_uring in Docker, Docker Compose and Kubernetes.
 - The differences from Linux on macOS and Windows, area by area, are in
-  [docs/design/portability.md](https://github.com/giong-run/Giong/blob/v1.6.3/docs/design/portability.md).
+  [docs/design/portability.md](https://github.com/giong-run/Giong/blob/v1.6.4/docs/design/portability.md).
 - On Windows, Unix sockets are Winsock's `AF_UNIX` (Windows 10 version 1803 and later),
   trust roots come from the certificate store, and kernel TLS is Linux's: `Ktls::Auto`
   keeps connections in the process there.
@@ -304,7 +304,7 @@ cargo run --release --example cat -- Cargo.toml   # read a file through the ring
 ```
 
 A whole service, with PostgreSQL, a Redis cache and HTTPS, is in
-[examples/rest-api](https://github.com/giong-run/Giong/blob/v1.6.3/examples/rest-api/README.md).
+[examples/rest-api](https://github.com/giong-run/Giong/blob/v1.6.4/examples/rest-api/README.md).
 
 An HTTP service on every core, with [`giong-http`](https://giong.run/docs/giong-http.md):
 
@@ -450,6 +450,7 @@ What matters at run time:
 | Files | `fs::File::open` / `create` / `options`; `read_at` / `write_at` / `write_all_at` / `sync_all` / `sync_data` / `allocate` / `metadata` / `len` / `close`; `fs::read`, `write`, `metadata`, `rename`, `remove_file`, `create_dir`, `remove_dir`, `read_dir`; `fs::Root::new(dir)` / `open` / `create` / `read` / `metadata` / `open_root` and `OpenOptions::open_in` for paths from requests or uploads: opened beneath the directory, with `..`, absolute paths and symbolic links refused by the kernel during the open (`openat2` `RESOLVE_BENEATH`, an io_uring operation) |
 | Sandbox | `Builder::sandbox(Sandbox::best_effort().files(FileAccess::ReadOnly))` (or `require`, `audit`): each worker's io_uring ring runs only the operations giong submits (`IORING_REGISTER_RESTRICTIONS`); on Linux 7.0 every ring a covered thread creates later too, and opens for writing are refused by BPF filters; operations by path the sandbox does not allow fail with `GIONG-E0051`; `sandbox::report()` says which layers a worker got. io_uring stays on, where seccomp profiles block it |
 | Time | `time::sleep`, `sleep_until`, `timeout(duration, fut)` |
+| Record and replay | with the `unstable-record` feature, `Builder::record(dir)` or `GIONG_RECORD=dir` writes what each worker sees (task order, I/O results with the bytes received, clock reads) to one file per worker; `Builder::replay(file)` or `GIONG_REPLAY=file` runs the same program against it without the kernel, exactly as recorded, and stops at the first difference with `GIONG-E0042`; `record::Recording` reads, dumps and compares recordings |
 | Arenas | With the `allocator-api` feature (Rust 1.100): `arena::Arena::new()` / `with_capacity(bytes)`, a per-request bump arena that implements the standard `Allocator` trait (`Vec::new_in(arena.clone())`), its blocks reused by the worker; the database clients' `query_in(sql, params, &arena)` puts a result's rows in it |
 | Shutdown | `shutdown_signal()`, `until_shutdown(fut)`, `is_shutting_down()`, `Handle::shutdown()` |
 | Across threads | `Handle::spawn_on(worker, \|\| async { .. }) -> RemoteJoinHandle<T>` (await or abort it from any thread), `Handle::spawn_balanced(\|\| async { .. })` (the first idle worker starts it), `Handle::least_loaded_worker()`, `sync::mpsc::unbounded()`, `sync::mpsc::bounded(n)` (senders wait when full), `sync::oneshot::channel()` (one value) |
@@ -459,7 +460,7 @@ What matters at run time:
 | Protocol Buffers | [`giong-proto`](https://giong.run/docs/giong-proto.md): generated `…View::decode(&buf)?` views that borrow from the input; message structs and `Encode` for writing |
 | QUIC | [`giong-quic`](https://giong.run/docs/giong-quic.md) (Rust 1.85): `Endpoint::server` / `client`, `Connection`, `SendStream`, `RecvStream`, 0-RTT |
 | TLS | [`giong-tls`](https://giong.run/docs/giong-tls.md): `TlsAcceptor`, `TlsConnector`, `TlsStream` |
-| PostgreSQL | [`giong-postgres`](https://giong.run/docs/giong-postgres.md): `Client`, `Pool`, `Config`, `Row`, `Transaction` |
+| PostgreSQL | [`giong-postgres`](https://giong.run/docs/giong-postgres.md): `Client`, `Pool`, `Config`, `Row`, `Transaction`; with the `listen` feature, `Pool::listen` and `Listener` (`LISTEN`/`NOTIFY`) |
 | MySQL, MariaDB | [`giong-mysql`](https://giong.run/docs/giong-mysql.md): `Client`, `Pool`, `Config`, `Row`, `Transaction` |
 | Redis | [`giong-redis`](https://giong.run/docs/giong-redis.md): `Client`, `Pool`, `Config`, `cmd`, `Pipeline`, `PubSub` |
 | Web services | [`giong-web`](https://giong.run/docs/giong-web.md): `Router`, `App`, `Req`, `Error`, `Middleware`; `middleware::{RequestId, Logger, Cors, Compression, Timeout}`; `json` with `serde` |
@@ -508,21 +509,21 @@ For each job a service has, try these in order and take the first that fits:
 
 | You need | Use | Instead of | Measured against it (one core each, medians, method under [Benchmarks](#benchmarks)) |
 |---|---|---|---|
-| An HTTP/1.1 server | [`giong-http`](https://giong.run/docs/giong-http.md) | hyper, axum | 1.2 to 1.6 times axum on `/json` (1.2 where the load generator was the limit), 2.8 to 3.2 times on 8 KB answers ([Throughput](https://github.com/giong-run/Giong/blob/v1.6.3/docs/BENCHMARKS.md#throughput-at-50-connections), and the plain rows under [HTTPS](https://github.com/giong-run/Giong/blob/v1.6.3/docs/BENCHMARKS.md#https)) |
+| An HTTP/1.1 server | [`giong-http`](https://giong.run/docs/giong-http.md) | hyper, axum | 1.2 to 1.6 times axum on `/json` (1.2 where the load generator was the limit), 2.8 to 3.2 times on 8 KB answers ([Throughput](https://github.com/giong-run/Giong/blob/v1.6.4/docs/BENCHMARKS.md#throughput-at-50-connections), and the plain rows under [HTTPS](https://github.com/giong-run/Giong/blob/v1.6.4/docs/BENCHMARKS.md#https)) |
 | An HTTP/2 server | `giong-http` (on by default) | hyper, axum | 3.8 to 4.4 times axum on small answers, 2.5 to 3.0 times on 8.5 KiB ones ([giong-http](https://giong.run/docs/giong-http.md)) |
-| Routing, JSON, middleware | [`giong-web`](https://giong.run/docs/giong-web.md) | axum, tower-http | 1.3 times axum on `/json` and 1.8 times on 8 KB answers; with request ids, gzip and a timeout, 1.9 and 2.3 times ([Routing](https://github.com/giong-run/Giong/blob/v1.6.3/docs/BENCHMARKS.md#routing-json-and-middleware)) |
+| Routing, JSON, middleware | [`giong-web`](https://giong.run/docs/giong-web.md) | axum, tower-http | 1.3 times axum on `/json` and 1.8 times on 8 KB answers; with request ids, gzip and a timeout, 1.9 and 2.3 times ([Routing](https://github.com/giong-run/Giong/blob/v1.6.4/docs/BENCHMARKS.md#routing-json-and-middleware)) |
 | An HTTP client | `giong-http`, feature `client` | reqwest, hyper's client | 1.6 to 1.8 times reqwest over HTTP/1.1; over HTTP/2 2.0 to 2.2 times on small answers, 1.2 to 1.3 times on 8.5 KiB ones ([giong-http](https://giong.run/docs/giong-http.md)) |
-| TLS | [`giong-tls`](https://giong.run/docs/giong-tls.md) | tokio-rustls | The same rustls underneath. Measured with `giong-http`: 1.8 times axum + rustls on `/json`, 2.6 times on 8 KB answers, 1.18 times the new connections per second (level with axum set to prefer AES-128-GCM as giong does) ([HTTPS](https://github.com/giong-run/Giong/blob/v1.6.3/docs/BENCHMARKS.md#https)) |
-| PostgreSQL | [`giong-postgres`](https://giong.run/docs/giong-postgres.md) | tokio-postgres, sqlx | 3.3 times tokio-postgres + deadpool at its best on one row by key, 2.5 times on 100 rows; 7–9% behind tokio-postgres on one shared connection ([PostgreSQL](https://github.com/giong-run/Giong/blob/v1.6.3/docs/BENCHMARKS.md#postgresql)) |
-| MySQL, MariaDB | [`giong-mysql`](https://giong.run/docs/giong-mysql.md) | sqlx, mysql_async | 5.1 times SQLx at its best on one row by key, 3.7 times on 100 rows ([MySQL](https://github.com/giong-run/Giong/blob/v1.6.3/docs/BENCHMARKS.md#mysql)) |
-| Redis | [`giong-redis`](https://giong.run/docs/giong-redis.md) | redis-rs, fred | 1.1 to 1.8 times redis-rs on small commands, 1.25 to 2.5 times on 8 KiB values, at half its CPU per command or less ([Redis](https://github.com/giong-run/Giong/blob/v1.6.3/docs/BENCHMARKS.md#redis)) |
-| Messages between processes on one host (Linux) | `giong::ipc` | `tokio::net::UnixStream` | Shared memory: 6.7 times giong's own `UnixStream` on round trips with spinning workers (1.00 against 6.73 µs) and 8.3 times without; 2.0 to 2.1 times on streams of small messages, at half the CPU; not measured against Tokio ([results](https://github.com/giong-run/Giong/blob/v1.6.3/bench/results/ipc-giong/README.md)) |
-| Files | `giong::fs` | `tokio::fs` | 8 times Tokio on reads at an offset, 3.2 to 4.1 times on whole small files ([File I/O](https://github.com/giong-run/Giong/blob/v1.6.3/docs/BENCHMARKS.md#file-io)) |
-| Name lookups | `giong::net::lookup_host`, `net::Resolver` | `tokio::net::lookup_host`, hickory-resolver | `localhost` from `/etc/hosts`: 171 ns against Tokio's 28.6 µs ([Core primitives](https://github.com/giong-run/Giong/blob/v1.6.3/docs/BENCHMARKS.md#core-primitives)); DNS over the network not measured |
-| Tasks, timers, channels | `giong::spawn`, `giong::time`, `giong::sync` (`mpsc`, `oneshot`) | `tokio::spawn`, `tokio::time`, `tokio::sync` | 1.3 to 2.6 times Tokio; Monoio and Glommio are ahead on spawning and channels within one thread ([Core primitives](https://github.com/giong-run/Giong/blob/v1.6.3/docs/BENCHMARKS.md#core-primitives)) |
-| A gRPC server or client | [`giong-grpc`](https://giong.run/docs/giong-grpc.md), with [`giong-grpc-build`](https://giong.run/docs/giong-grpc-build.md) | tonic, prost | 1.3 to 1.5 times tonic on 100-byte unary calls, 1.2 to 1.25 times on 10 kB ones, 3.8 to 4.0 times on server streams, half the memory per open stream; a one-thread client level to 14% ahead ([giong-grpc](https://github.com/giong-run/Giong/blob/v1.6.3/giong-grpc/README.md#measured-against-tonic)) |
+| TLS | [`giong-tls`](https://giong.run/docs/giong-tls.md) | tokio-rustls | The same rustls underneath. Measured with `giong-http`: 1.8 times axum + rustls on `/json`, 2.6 times on 8 KB answers, 1.18 times the new connections per second (level with axum set to prefer AES-128-GCM as giong does) ([HTTPS](https://github.com/giong-run/Giong/blob/v1.6.4/docs/BENCHMARKS.md#https)) |
+| PostgreSQL | [`giong-postgres`](https://giong.run/docs/giong-postgres.md) | tokio-postgres, sqlx | 3.3 times tokio-postgres + deadpool at its best on one row by key, 2.5 times on 100 rows; 7–9% behind tokio-postgres on one shared connection ([PostgreSQL](https://github.com/giong-run/Giong/blob/v1.6.4/docs/BENCHMARKS.md#postgresql)) |
+| MySQL, MariaDB | [`giong-mysql`](https://giong.run/docs/giong-mysql.md) | sqlx, mysql_async | 5.1 times SQLx at its best on one row by key, 3.7 times on 100 rows ([MySQL](https://github.com/giong-run/Giong/blob/v1.6.4/docs/BENCHMARKS.md#mysql)) |
+| Redis | [`giong-redis`](https://giong.run/docs/giong-redis.md) | redis-rs, fred | 1.1 to 1.8 times redis-rs on small commands, 1.25 to 2.5 times on 8 KiB values, at half its CPU per command or less ([Redis](https://github.com/giong-run/Giong/blob/v1.6.4/docs/BENCHMARKS.md#redis)) |
+| Messages between processes on one host (Linux) | `giong::ipc` | `tokio::net::UnixStream` | Shared memory: 6.7 times giong's own `UnixStream` on round trips with spinning workers (1.00 against 6.73 µs) and 8.3 times without; 2.0 to 2.1 times on streams of small messages, at half the CPU; not measured against Tokio ([results](https://github.com/giong-run/Giong/blob/v1.6.4/bench/results/ipc-giong/README.md)) |
+| Files | `giong::fs` | `tokio::fs` | 8 times Tokio on reads at an offset, 3.2 to 4.1 times on whole small files ([File I/O](https://github.com/giong-run/Giong/blob/v1.6.4/docs/BENCHMARKS.md#file-io)) |
+| Name lookups | `giong::net::lookup_host`, `net::Resolver` | `tokio::net::lookup_host`, hickory-resolver | `localhost` from `/etc/hosts`: 171 ns against Tokio's 28.6 µs ([Core primitives](https://github.com/giong-run/Giong/blob/v1.6.4/docs/BENCHMARKS.md#core-primitives)); DNS over the network not measured |
+| Tasks, timers, channels | `giong::spawn`, `giong::time`, `giong::sync` (`mpsc`, `oneshot`) | `tokio::spawn`, `tokio::time`, `tokio::sync` | 1.3 to 2.6 times Tokio; Monoio and Glommio are ahead on spawning and channels within one thread ([Core primitives](https://github.com/giong-run/Giong/blob/v1.6.4/docs/BENCHMARKS.md#core-primitives)) |
+| A gRPC server or client | [`giong-grpc`](https://giong.run/docs/giong-grpc.md), with [`giong-grpc-build`](https://giong.run/docs/giong-grpc-build.md) | tonic, prost | 1.3 to 1.5 times tonic on 100-byte unary calls, 1.2 to 1.25 times on 10 kB ones, 3.8 to 4.0 times on server streams, half the memory per open stream; a one-thread client level to 14% ahead ([giong-grpc](https://github.com/giong-run/Giong/blob/v1.6.4/giong-grpc/README.md#measured-against-tonic)) |
 | Protocol Buffers | [`giong-proto`](https://giong.run/docs/giong-proto.md) | prost | Views over the receive buffer, no allocation per field; not measured on its own against prost |
-| HTTP/3, QUIC | `giong-http`, feature `http3`; [`giong-quic`](https://giong.run/docs/giong-quic.md) | quinn, h3 | The same QUIC engine (quinn-proto) on giong's UDP sockets: level with it on Tokio, 18% less CPU per request than quinn ([QUIC](https://github.com/giong-run/Giong/blob/v1.6.3/docs/BENCHMARKS.md#quic)); HTTP/3 end to end not measured yet |
+| HTTP/3, QUIC | `giong-http`, feature `http3`; [`giong-quic`](https://giong.run/docs/giong-quic.md) | quinn, h3 | The same QUIC engine (quinn-proto) on giong's UDP sockets: level with it on Tokio, 18% less CPU per request than quinn ([QUIC](https://github.com/giong-run/Giong/blob/v1.6.4/docs/BENCHMARKS.md#quic)); HTTP/3 end to end not measured yet |
 | Runtime state for an AI agent | [`giong-mcp`](https://giong.run/docs/giong-mcp.md) | | |
 
 Where a giong crate is not ahead, the sections linked above say so: over one shared
@@ -532,7 +533,7 @@ pass values within one thread faster, and TLS handshakes cost the same on both o
 rustls is set to the cipher suite giong-tls prefers.
 
 What `Compat` adds is measured on its own, on one TCP stream with no protocol on top
-([giong-compat](https://github.com/giong-run/Giong/blob/v1.6.3/giong-compat/README.md#what-it-costs)): large writes go straight from the
+([giong-compat](https://github.com/giong-run/Giong/blob/v1.6.4/giong-compat/README.md#what-it-costs)): large writes go straight from the
 caller's memory to the socket, from 9% above to 6% below Tokio's CPU per byte sent over the
 last two sessions (until 0.8.0 they were copied first: 25% above Tokio in a session the same
 day); against giong's own `recv`, 6–16% more CPU per byte read with `read`, and no measurable
@@ -604,7 +605,7 @@ run the tasks that are ready  →  io_uring_enter (submit everything, collect ev
 | **Threads** | Thread-per-core, shared-nothing. A task never changes thread. | Futures need not be `Send`; `Rc` and `RefCell` just work. No locks on the hot path. |
 | **Wakers** | A waker does not own its task; it holds a slot number and a handle to the worker. Same thread: push onto the local queue. Other thread: injector plus eventfd. | Wakers must be `Send + Sync` although tasks are not. This gets there without `unsafe`. |
 | **I/O** | Everything a tick produces enters the kernel in one `io_uring_enter`, with `DEFER_TASKRUN` and `SINGLE_ISSUER`, through the thread's registered ring descriptor (5.18+). | The fewest system calls possible; completions are processed only when the worker asks. |
-| **Accept and receive** | Multishot accept; multishot receive with a provided buffer ring, for TCP, Unix sockets and UDP (`recvmsg`). On Linux 6.12+ streams fill each buffer piece by piece (`IOU_PBUF_RING_INC`). | One submission for the life of a listener, connection or socket. The kernel picks a buffer only when data arrives, so the buffer is warm in cache and idle connections hold none; connections that send a little share a buffer. |
+| **Accept and receive** | Multishot accept; multishot receive with a provided buffer ring, for TCP, Unix sockets and UDP (`recvmsg`). On Linux 6.12+ streams fill each buffer piece by piece (`IOU_PBUF_RING_INC`). A saturated worker arms stream receives single-shot instead, as its readers ask. | One submission for the life of a listener, connection or socket. The kernel picks a buffer only when data arrives, so the buffer is warm in cache and idle connections hold none; connections that send a little share a buffer. On a saturated worker the data is already there when the reader asks, and a single-shot receive completes as it is submitted: 12% more requests per second on one core (`bench/results/adaptive-recv`). |
 | **Writes and files** | Ownership passing: `write_all(buf)` returns `(result, buf)`. TCP sends of 16 KiB and more from bytes that cannot change (`&'static`, `Rc<[u8]>`, `Arc<[u8]>`) go out without a copy on 6.2+ (`SEND_ZC`), and the write still returns as soon as they are queued. File operations are ordinary entries in the same ring. | The kernel keeps a pointer to the buffer until it is done; this API makes that sound in Rust. Files need no pool of blocking threads. |
 | **Cancellation** | When a future is dropped mid-flight, its buffer moves to the driver, a cancel is sent, and the memory is freed only when the kernel confirms. | Avoids use-after-free, the classic bug of completion-based runtimes. |
 | **Backpressure** | A reader more than an eighth of the pool behind has its multishot receive paused (TCP then slows the sender), and its backlog copied off the pool while the pool runs low. A dry pool reclaims buffers that hold data left unread for a whole turn of the event loop. An accept backlog over 1,024 pauses the accept. | One stalled connection cannot starve the rest, and a busy one that keeps up is never copied. |
@@ -632,7 +633,7 @@ back; `DriverKind::Epoll`, or `GIONG_DRIVER=epoll`, chooses epoll anywhere. A fa
 is said once on stderr, with the reason, and `giong::driver_choice()` tells which driver
 a worker got, who chose it and why. Kernel bugs that would cost io_uring are worked
 around: Ubuntu 24.04's 6.8 kernels from 6.8.0-135 on refuse correctly formed buffer rings,
-and giong registers its ring the way they accept ([DEPLOYMENT.md](https://github.com/giong-run/Giong/blob/v1.6.3/docs/DEPLOYMENT.md#ubuntu-2404)).
+and giong registers its ring the way they accept ([DEPLOYMENT.md](https://github.com/giong-run/Giong/blob/v1.6.4/docs/DEPLOYMENT.md#ubuntu-2404)).
 The whole test suite runs on both drivers, and in CI also inside a Docker container with
 the default profile, on a real 5.15 kernel and on Ubuntu 24.04's own kernel; CI fails if
 giong would not choose io_uring where it should.
@@ -650,7 +651,7 @@ giong would not choose io_uring where it should.
 On epoll giong is an epoll runtime like the others and as fast as they are (two system
 calls per request, the same requests per second as raw Tokio); what sets it apart comes
 from io_uring, such as 70% more requests per second on 8 KB responses. The measured table
-is under [io_uring against epoll](https://github.com/giong-run/Giong/blob/v1.6.3/docs/BENCHMARKS.md#io_uring-against-epoll).
+is under [io_uring against epoll](https://github.com/giong-run/Giong/blob/v1.6.4/docs/BENCHMARKS.md#io_uring-against-epoll).
 
 The other systems have one driver each, chosen by default (`DriverKind` is
 `non_exhaustive`; asking for a driver the system does not have fails with
@@ -676,7 +677,7 @@ per connection, system calls, bare metal from one worker to sixteen, HTTPS, the 
 Redis clients, routing, files, core primitives, UDP, gRPC, large uploads, QUIC, the
 benchmark lab against Tokio, Monoio and Glommio, and what has not been measured. A change of
 a percent or two is below the noise of those runs, so CI holds the hot paths to their
-instruction counts instead ([bench/instr](https://github.com/giong-run/Giong/blob/v1.6.3/bench/instr/README.md)): a change that makes any
+instruction counts instead ([bench/instr](https://github.com/giong-run/Giong/blob/v1.6.4/bench/instr/README.md)): a change that makes any
 of them cost 1% more fails.
 
 ## Testing and safety
@@ -692,6 +693,7 @@ below; the other crates and the example API describe theirs in their READMEs.
 |---|---|
 | `tests/executor.rs` (16) | spawn and join, panics, abort, teardown, runtimes run back to back; I/O completes while another task keeps yielding; giong called outside a runtime, or `block_on` inside one, panics with its code |
 | `tests/time.rs` (8), `src/time.rs` (4) | sleep, timeout, ordering, 5,000 timers; the timing wheel against a reference model over 87 random operation sequences with timers from 1 ms to 30 days |
+| `tests/record.rs` (8, feature `unstable-record`) | **a replay sees exactly what the recorded run saw**: TCP clients racing an echo server under timeouts, a file read after it was deleted, a blocking job, datagrams, a channel and a scope cut by its deadline, with clock readings that differ in every real run; two recordings of one program say where they differ; a program that asks for something else stops with `GIONG-E0042`, a recording cut short replays to its end and stops with `GIONG-E0044`, work from another thread is refused with `GIONG-E0043`, a file that is no recording with `GIONG-E0041`, a directory that cannot be made with `GIONG-E0040` |
 | `tests/net.rs` (30) | echo, 8 MB each way without a wrong byte, EOF, 6 MB in turns of `recv` and receives straight into the reader's buffer without a byte out of place, 500 and 1,300 connections, plain `std` clients; writes from 16 KiB − 1 to 1 MiB + 3, plain and vectored, intact with and without zero-copy send; a bulk transfer to a reader that keeps up is not copied; `send_file` of 9 MB and of ranges, past a file's end and to a closed peer; **a non-blocking socket under io_uring never reports `WouldBlock`** (it did on Linux 6.0 and 6.1); binding a busy address fails (Linux 6.0.16 to 6.0.19 report success and leave the socket unbound), and so does a port another process shares through `SO_REUSEPORT`, while a dropped listener's port binds again at once; a host name is refused with what to write instead |
 | `tests/splice.rs` (9) | `splice_to`: 8 MiB intact through a proxy on both drivers, a limit inside data `recv` already took in (the rest comes out of the next `recv`), TCP to Unix and back; **a dropped call never leaks the bytes left in its pipe into the next call**; repeated calls reuse the worker's pipes; a Unix stream that passed descriptors refuses with GIONG-E0006 |
 | `tests/unix.rs` (8) | echo over a socket file, 4 MB each way over `pair()`, bind and connect errors, 300 connections, `std` interop |
@@ -756,14 +758,14 @@ Also:
   tasks, channels, timers, `observe`, several workers), on the epoll driver, in CI on
   every change. It found memory the kernel writes into being reached through a pointer
   taken before its `Box` moved, in the file and UDP paths (nothing miscompiled); fixed.
-- **Kani proofs** (`scripts/check.sh kani`, [docs/kani.md](https://github.com/giong-run/Giong/blob/v1.6.3/docs/kani.md)): the model
+- **Kani proofs** (`scripts/check.sh kani`, [docs/kani.md](https://github.com/giong-run/Giong/blob/v1.6.4/docs/kani.md)): the model
   checker proves, for every input within stated bounds, that the slab's free list stays
   sound, that no receive buffer is ever both lent to the kernel and read by user space or
   lent twice (from any pool state of two buffers, so for sequences of any length), that a
   dropped operation's memory and slab entry outlive the kernel's last completion in every
   order of events, and that `KernelBox` pointers survive moves; in CI on every change. No
   bug found; each proof caught a planted one.
-- **Verus proofs** (`scripts/check.sh verus`, [docs/verus.md](https://github.com/giong-run/Giong/blob/v1.6.3/docs/verus.md)): with no
+- **Verus proofs** (`scripts/check.sh verus`, [docs/verus.md](https://github.com/giong-run/Giong/blob/v1.6.4/docs/verus.md)): with no
   bound at all, that the IPC ring between two processes never reads or writes outside
   its mapping, never panics and never loops for ever, whatever the other process writes
   into the shared memory; the proof covers the shipped code itself, kept identical by a
@@ -819,10 +821,10 @@ Not verified, and you should know it:
 - valgrind 3.22 cannot run the multi-threaded tests (it treats `io_uring_enter` as
   non-blocking, so threads starve each other); ThreadSanitizer covers those.
 - Every crate, the `unsafe` code and the workspace's security were reviewed before 0.6,
-  and what was found is fixed there (see the [changelog](https://github.com/giong-run/Giong/blob/v1.6.3/CHANGELOG.md)), but the reviewers
+  and what was found is fixed there (see the [changelog](https://github.com/giong-run/Giong/blob/v1.6.4/CHANGELOG.md)), but the reviewers
   were the project's AI agents, each reading code it had not written. No outside person
   has audited giong.
-- `giong-tls` has had a [security review](https://github.com/giong-run/Giong/blob/v1.6.3/docs/reviews/2026-11-giong-tls.md) of its own
+- `giong-tls` has had a [security review](https://github.com/giong-run/Giong/blob/v1.6.4/docs/reviews/2026-11-giong-tls.md) of its own
   code and of every crate that uses it, which found and fixed two medium issues, but it was
   done by the project's AI agent, not by an independent auditor. The cryptography and the
   protocol are rustls's; giong's part is connecting rustls to the socket.
@@ -863,6 +865,12 @@ younger than both, and one service runs on it so far.
 - **macOS is for development.** Correct and tested on every change, not tuned: files run on
   a pool of blocking threads, CPU pinning is skipped, kernel TLS and UDP segmentation
   offloads are Linux only, and the listen backlog is macOS's 128.
+- **Record and replay may still change, and replay one worker at a time.** They are behind
+  the `unstable-record` feature, outside the 1.x stability promise until stabilised (API and
+  file format). Replay recreates what a worker does on its own: work sent to it from another
+  thread (`Handle::spawn_on`, `spawn_balanced`) stops a replay with `GIONG-E0043`, and code
+  that reads `std::time::Instant::now`, shares memory with other threads or makes its own
+  system calls can make a replay differ, which it reports. Not on Windows yet.
 - **The UDP offloads may still change.** They are behind the `unstable-udp-offload`
   feature, outside the 1.x stability promise until it is stabilised. HTTP/3 (feature
   `http3`) is stable from 1.6.0; giong-quic runs on quinn-proto's engine for now.
@@ -876,7 +884,7 @@ younger than both, and one service runs on it so far.
   finishes there. Also missing: Unix datagram
   sockets, multicast, `set_len`, file locks, `O_DIRECT` with registered buffers.
 - **`giong-tls` has had no independent audit** (see the
-  [self-review](https://github.com/giong-run/Giong/blob/v1.6.3/docs/reviews/2026-11-giong-tls.md)).
+  [self-review](https://github.com/giong-run/Giong/blob/v1.6.4/docs/reviews/2026-11-giong-tls.md)).
 - **The Tokio ecosystem only through I/O traits.** Crates that are generic over the
   stream and driven by you (h2, tokio-rustls, tokio-tungstenite, hyper's connection API,
   tokio-util's codecs) run on giong through [`giong-compat`](https://giong.run/docs/giong-compat.md), at
@@ -904,16 +912,16 @@ younger than both, and one service runs on it so far.
 ## Project
 
 - Source, issues and discussions: <https://github.com/giong-run/Giong>
-- [CONTRIBUTING.md](https://github.com/giong-run/Giong/blob/v1.6.3/CONTRIBUTING.md) — building, required checks, the rules for `unsafe`
+- [CONTRIBUTING.md](https://github.com/giong-run/Giong/blob/v1.6.4/CONTRIBUTING.md) — building, required checks, the rules for `unsafe`
   and cancellation, commit conventions, and how to make a first contribution.
-- [CODE_OF_CONDUCT.md](https://github.com/giong-run/Giong/blob/v1.6.3/CODE_OF_CONDUCT.md) — how we treat each other, and how to report a
+- [CODE_OF_CONDUCT.md](https://github.com/giong-run/Giong/blob/v1.6.4/CODE_OF_CONDUCT.md) — how we treat each other, and how to report a
   problem.
-- [SECURITY.md](https://github.com/giong-run/Giong/blob/v1.6.3/SECURITY.md) — how to report a vulnerability, which versions get fixes, and
+- [SECURITY.md](https://github.com/giong-run/Giong/blob/v1.6.4/SECURITY.md) — how to report a vulnerability, which versions get fixes, and
   the threat model.
-- [ROADMAP.md](https://github.com/giong-run/Giong/blob/v1.6.3/ROADMAP.md) — milestones and deliberate non-goals.
-- [AGENTS.md](https://github.com/giong-run/Giong/blob/v1.6.3/AGENTS.md) — building, testing and changing giong, written for AI coding agents;
+- [ROADMAP.md](https://github.com/giong-run/Giong/blob/v1.6.4/ROADMAP.md) — milestones and deliberate non-goals.
+- [AGENTS.md](https://github.com/giong-run/Giong/blob/v1.6.4/AGENTS.md) — building, testing and changing giong, written for AI coding agents;
   [giong.run/llms.txt](https://giong.run/llms.txt) points a model at the docs.
-- [CHANGELOG.md](https://github.com/giong-run/Giong/blob/v1.6.3/CHANGELOG.md) — what changed in each release.
+- [CHANGELOG.md](https://github.com/giong-run/Giong/blob/v1.6.4/CHANGELOG.md) — what changed in each release.
 
 ```text
 src/
@@ -975,15 +983,15 @@ from:
   31% less server CPU per gzipped response
   ([#429](https://github.com/giong-run/Giong/pull/429), shipped in 1.5.4).
 
-Every release thanks its contributors in [CHANGELOG.md](https://github.com/giong-run/Giong/blob/v1.6.3/CHANGELOG.md) and on its GitHub
-Release page. [CONTRIBUTING.md](https://github.com/giong-run/Giong/blob/v1.6.3/CONTRIBUTING.md) explains how to make a first contribution.
+Every release thanks its contributors in [CHANGELOG.md](https://github.com/giong-run/Giong/blob/v1.6.4/CHANGELOG.md) and on its GitHub
+Release page. [CONTRIBUTING.md](https://github.com/giong-run/Giong/blob/v1.6.4/CONTRIBUTING.md) explains how to make a first contribution.
 
 ## License
 
 Dual-licensed under either of
 
-- Apache License, Version 2.0 ([LICENSE-APACHE](https://github.com/giong-run/Giong/blob/v1.6.3/LICENSE-APACHE))
-- MIT license ([LICENSE-MIT](https://github.com/giong-run/Giong/blob/v1.6.3/LICENSE-MIT))
+- Apache License, Version 2.0 ([LICENSE-APACHE](https://github.com/giong-run/Giong/blob/v1.6.4/LICENSE-APACHE))
+- MIT license ([LICENSE-MIT](https://github.com/giong-run/Giong/blob/v1.6.4/LICENSE-MIT))
 
 at your option. Unless you state otherwise, any contribution you submit is licensed the
 same way, without additional terms.

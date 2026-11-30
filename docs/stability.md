@@ -1,6 +1,6 @@
 # Stability
 
-> giong 1.6.3 · https://giong.run/docs/stability/ · source: https://github.com/giong-run/Giong/blob/v1.6.3/docs/STABILITY.md
+> giong 1.6.4 · https://giong.run/docs/stability/ · source: https://github.com/giong-run/Giong/blob/v1.6.4/docs/STABILITY.md
 
 From 1.0.0 on, giong keeps major version 1 for a long time and grows through 1.x minor
 releases. Code that builds and behaves correctly on 1.N builds and behaves the same way on
@@ -44,7 +44,8 @@ Ten published crates: `giong`, `giong-http`, `giong-tls`, `giong-postgres`,
   `--cfg fuzzing`. They are public only so that the crates of this workspace can reach
   each other; they may change or go in any release. cargo-semver-checks ignores them too.
 - **Features named `unstable-*`**, such as the `unstable-rustls` features of `giong-tls` and
-  `giong-quic`, which expose rustls' own types. Their items follow the version of the
+  `giong-quic`, which expose rustls' own types, and giong's `unstable-record` (record and
+  replay, whose file format may change too). Their items follow the version of the
   dependency giong uses and may change in a minor release; the CHANGELOG says so when they
   do. giong-http's `unstable-http3` is the exception: it is the name `http3` had before
   1.6.0, kept as an alias for the rest of 1.x, and is as stable as `http3`.
@@ -218,7 +219,7 @@ from a 1.x release unless it turns a new policy on.
 
 Breaking changes are refused between releases (`scripts/semver.sh`), so the few the API
 review left for 1.0 were made together by one release pull request, that of 1.0.0-rc.1
-(see [RELEASING.md](https://github.com/giong-run/Giong/blob/v1.6.3/docs/RELEASING.md)). Nothing used giong in production yet, so no deprecated
+(see [RELEASING.md](https://github.com/giong-run/Giong/blob/v1.6.4/docs/RELEASING.md)). Nothing used giong in production yet, so no deprecated
 alias was kept: old names went outright. This list was that pull request's checklist, and
 every item of it is done:
 
@@ -229,7 +230,7 @@ every item of it is done:
   constructors), `TlsConnector::with_roots` (`with_root_pem`);
 - `giong::sync::mpsc::Sender` and `Receiver` go to the bounded channel, and
   `BoundedSender` and `BoundedReceiver` are removed (the API freeze record,
-  [reviews/2026-11-api-freeze.md](https://github.com/giong-run/Giong/blob/v1.6.3/docs/reviews/2026-11-api-freeze.md)); the unbounded halves
+  [reviews/2026-11-api-freeze.md](https://github.com/giong-run/Giong/blob/v1.6.4/docs/reviews/2026-11-api-freeze.md)); the unbounded halves
   stay `UnboundedSender` and `UnboundedReceiver`;
 - the tests of the old names go with them, and the README's test counts drop to match;
 - the texts that describe keeping aliases (the freeze record, RELEASING.md, the
