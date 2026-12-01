@@ -1,6 +1,6 @@
 # Best practices
 
-> giong 1.6.5 · https://giong.run/docs/best-practices/ · source: https://github.com/giong-run/Giong/blob/v1.6.5/docs/BEST_PRACTICES.md
+> giong 1.6.6 · https://giong.run/docs/best-practices/ · source: https://github.com/giong-run/Giong/blob/v1.6.6/docs/BEST_PRACTICES.md
 
 How to build a service on giong that is correct the first time, fast without tuning, and
 easy to run. Each rule says why, so that a person or an agent can tell when it applies.
@@ -90,7 +90,7 @@ let hash = giong::spawn_compute(move || expensive(input)).await;
 - Thread-per-core has a cost to know about: a short request waits behind a long one on the
   same core, where Tokio's work stealing would move it. With one request in twenty
   computing for a millisecond, the short requests' p99 on giong was 1.3 to 1.7 times the
-  best runtime's ([benchmark lab](https://github.com/giong-run/Giong/blob/v1.6.5/docs/BENCHMARKS.md#benchmark-lab)). Move heavy computation off
+  best runtime's ([benchmark lab](https://github.com/giong-run/Giong/blob/v1.6.6/docs/BENCHMARKS.md#benchmark-lab)). Move heavy computation off
   the workers.
 - To find a blocked worker, ask the service: giong-mcp's `overview` warns about it and
   names the line that spawned the task ([Observe](#observe-the-running-service)).
@@ -160,8 +160,9 @@ let hash = giong::spawn_compute(move || expensive(input)).await;
   hook symbolizes a backtrace there. The first panic loads the symbols, which holds up every
   connection on that worker for about 70 ms. With debug info in the build, each later panic
   holds it up for 3 to 5 ms, 20 to 30 times a normal request
-  ([#262](https://github.com/giong-run/Giong/issues/262)). To keep backtraces, install a hook
-  with `std::panic::set_hook` that records the panic without symbolizing it on the worker.
+  ([#262](https://github.com/giong-run/Giong/issues/262)). To keep backtraces, call
+  `giong::observe::install_panic_hook()` early in `main`: a panic on a worker is written at
+  once, and its backtrace is symbolized and written on a thread of its own.
 
 ## Databases and Redis
 
@@ -175,6 +176,13 @@ let hash = giong::spawn_compute(move || expensive(input)).await;
   `pool.get().await?`; the connection comes back with its session reset. For `LISTEN`,
   use `pool.listen(channel)` (giong-postgres's `listen` feature): a connection of its own
   that opens again by itself and says when notifications may have been missed.
+- **Give a taken connection back before building a large answer.** Over HTTP/2 and
+  HTTP/3, a client that does not read its answers makes the other handlers of its
+  connection wait at their next `.await` once the connection's budget for unsent bytes is
+  full, and a waiting handler keeps what it holds: a taken connection or a lock held there
+  stays out of the pool until the client reads or `write_timeout` ends its stream
+  ([#282](https://github.com/giong-run/Giong/issues/282)). Statements on the pool itself
+  hold no connection while they wait.
 - **Batched reads** (`Config::batch_reads(true)` in giong-postgres) pay off when the
   database is the busy side: 3.4 times the one-row lookups on one server core. Leave them
   off where row-level security or other settings are made per request inside a function.
@@ -194,7 +202,7 @@ let hash = giong::spawn_compute(move || expensive(input)).await;
 
 ## Choose the giong crate first
 
-For each job, take the first that fits ([Choosing crates](https://github.com/giong-run/Giong/blob/v1.6.5/README.md#choosing-crates)):
+For each job, take the first that fits ([Choosing crates](https://github.com/giong-run/Giong/blob/v1.6.6/README.md#choosing-crates)):
 
 1. **A giong crate**: giong-http (server and client), giong-web, giong-tls, giong-grpc,
    giong-proto, giong-quic, giong-postgres, giong-mysql, giong-redis, `giong::fs`,
@@ -229,7 +237,7 @@ claude mcp add --transport http giong http://127.0.0.1:7777/mcp \
 ## Deploy
 
 - **Production runs on Linux.** macOS and Windows are for developing and testing there:
-  every crate runs, correct but not tuned ([Platforms](https://github.com/giong-run/Giong/blob/v1.6.5/README.md#platforms)).
+  every crate runs, correct but not tuned ([Platforms](https://github.com/giong-run/Giong/blob/v1.6.6/README.md#platforms)).
 - **Containers need no settings**: where io_uring is blocked (Docker's and Kubernetes'
   default seccomp profiles, gVisor), giong runs on epoll and says so once on stderr. Allow
   io_uring for its full speed with the profile in [DEPLOYMENT.md](https://giong.run/docs/deployment.md), and
@@ -239,7 +247,7 @@ claude mcp add --transport http giong http://127.0.0.1:7777/mcp \
 - **One process owns a port.** `bind` refuses a port another process holds, so a service
   started twice fails the second time instead of quietly splitting the traffic. Stop the old
   process before starting the new one, or run the two on different ports behind the load
-  balancer; [DEPLOYMENT.md](https://github.com/giong-run/Giong/blob/v1.6.5/docs/DEPLOYMENT.md#restarting-on-the-same-port) has the other ways and
+  balancer; [DEPLOYMENT.md](https://github.com/giong-run/Giong/blob/v1.6.6/docs/DEPLOYMENT.md#restarting-on-the-same-port) has the other ways and
   what the load balancer should do.
 
 ## Performance

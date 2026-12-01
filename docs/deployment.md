@@ -1,6 +1,6 @@
 # Deployment
 
-> giong 1.6.5 · https://giong.run/docs/deployment/ · source: https://github.com/giong-run/Giong/blob/v1.6.5/docs/DEPLOYMENT.md
+> giong 1.6.6 · https://giong.run/docs/deployment/ · source: https://github.com/giong-run/Giong/blob/v1.6.6/docs/DEPLOYMENT.md
 
 giong is fastest on io_uring, which needs Linux 6.0 or newer (6.1 or newer recommended)
 and the three io_uring system calls: `io_uring_setup`, `io_uring_enter` and
@@ -26,7 +26,7 @@ giong::block_on(async {
 ```
 
 `giong-mcp`'s `overview` shows the same for each worker. The
-[benchmarks](https://github.com/giong-run/Giong/blob/v1.6.5/docs/BENCHMARKS.md#io_uring-against-epoll) have the measured difference.
+[benchmarks](https://github.com/giong-run/Giong/blob/v1.6.6/docs/BENCHMARKS.md#io_uring-against-epoll) have the measured difference.
 
 So a container needs no special settings to run giong. Allow io_uring, as this page shows,
 when you want its speed:
@@ -184,10 +184,10 @@ CI checks the bound: the `slow-uploads` job runs a server with one worker and wi
 a Docker container limited to 128 MiB, sends it hundreds of uploads that stop one byte short
 of their announced length, over HTTP/1.1 and HTTP/2, and fails if the container is
 OOM-killed or a well-behaved client mixed in stops getting answers
-([scripts/slow-uploads.sh](https://github.com/giong-run/Giong/blob/v1.6.5/scripts/slow-uploads.sh)). The same job then runs it in 48 MiB
+([scripts/slow-uploads.sh](https://github.com/giong-run/Giong/blob/v1.6.6/scripts/slow-uploads.sh)). The same job then runs it in 48 MiB
 and opens idle connections until it refuses them, and fails if the container is
 OOM-killed, if the connections it holds stop being served, or if it does not take new ones
-once those close ([scripts/idle-connections.sh](https://github.com/giong-run/Giong/blob/v1.6.5/scripts/idle-connections.sh)).
+once those close ([scripts/idle-connections.sh](https://github.com/giong-run/Giong/blob/v1.6.6/scripts/idle-connections.sh)).
 
 ## Docker
 
@@ -252,7 +252,7 @@ on a 64-core node gets 2 workers. Tokio and `std::thread::available_parallelism`
 same way.
 
 A fraction is rounded down on purpose. Measured with the `defaults` example, wrk with 64
-connections, io_uring ([raw data](https://github.com/giong-run/Giong/blob/v1.6.5/bench/results/containers/cpu-quota.txt)):
+connections, io_uring ([raw data](https://github.com/giong-run/Giong/blob/v1.6.6/bench/results/containers/cpu-quota.txt)):
 
 | Quota | Workers | Requests/s | p99 |
 | --- | --- | --- | --- |
@@ -270,7 +270,7 @@ give a latency-sensitive service at least one whole CPU.
 
 Kubernetes CPU requests without a limit set no quota: the process sees every CPU of the node,
 and giong starts a worker for each. That costs little memory (about 0.4 MiB per worker under
-load, [raw data](https://github.com/giong-run/Giong/blob/v1.6.5/bench/results/containers/memory-workers.txt)), but the workers share the
+load, [raw data](https://github.com/giong-run/Giong/blob/v1.6.6/bench/results/containers/memory-workers.txt)), but the workers share the
 CPU time the pod gets. Pass the request to the program and use it, for example:
 
 ```yaml
@@ -308,7 +308,45 @@ programs do: a process may do that without privileges, and with it all 1,100 cli
 answered in the same container. A hard limit of `unlimited` is read as `fs.nr_open`. To
 keep the soft limit, for a program that starts children which still use `select(2)` and
 need descriptors below 1,024 (children inherit the limit), build with
-`Builder::raise_open_files_limit(false)`. A hard limit below what the service needs is
+`Builder::raise_open_files_limit(false)`.
+
+giong does not set the limit back in every child itself, as Go does: that has to happen
+between `fork` and `exec` (`pre_exec`), and a `pre_exec` makes the standard library start
+the child with `fork` instead of `posix_spawn`, whose cost grows with the parent's memory.
+Starting `/bin/true` took 1.9 ms from a parent of 1 GB without one and 37.6 ms with one
+(154 ms from 4 GB; [#405](https://github.com/giong-run/Giong/pull/405)). To keep the raised
+limit for the service and give only the children that use `select(2)` the old one, note it
+before the first runtime is built and set it back for those commands:
+
+```rust,ignore
+use std::os::unix::process::CommandExt;
+
+fn soft_open_files_limit() -> libc::rlim_t {
+    let mut lim = libc::rlimit { rlim_cur: 0, rlim_max: 0 };
+    // SAFETY: `getrlimit` fills the struct it is given.
+    unsafe { libc::getrlimit(libc::RLIMIT_NOFILE, &mut lim) };
+    lim.rlim_cur
+}
+
+// In `main`, before the runtime is built.
+let soft = soft_open_files_limit();
+
+// When starting the child that uses select(2).
+let mut cmd = giong::process::Command::new("legacy-tool");
+// SAFETY: getrlimit and setrlimit are async-signal-safe.
+unsafe {
+    cmd.as_std_mut().pre_exec(move || {
+        let mut lim = libc::rlimit { rlim_cur: 0, rlim_max: 0 };
+        libc::getrlimit(libc::RLIMIT_NOFILE, &mut lim);
+        lim.rlim_cur = soft;
+        libc::setrlimit(libc::RLIMIT_NOFILE, &lim);
+        Ok(())
+    });
+}
+let status = cmd.status().await?;
+```
+
+A hard limit below what the service needs is
 raised from outside: `docker run --ulimit nofile=65536:65536`, `ulimits` in Compose,
 `LimitNOFILE` in systemd. When a server does run out, each worker says so on stderr at most
 once a minute, with the limits it found ([GIONG-E1123](https://giong.run/docs/errors/E1123.md)), and giong-mcp's
@@ -327,9 +365,9 @@ the `rest-api` example stops in under half a second. Without it, run the contain
 
 ## Container image
 
-[examples/rest-api/Dockerfile](https://github.com/giong-run/Giong/blob/v1.6.5/examples/rest-api/Dockerfile) builds the `rest-api` example
+[examples/rest-api/Dockerfile](https://github.com/giong-run/Giong/blob/v1.6.6/examples/rest-api/Dockerfile) builds the `rest-api` example
 into a 44 MB image (distroless, glibc, no shell, an unprivileged user), and
-[compose.yaml](https://github.com/giong-run/Giong/blob/v1.6.5/examples/rest-api/compose.yaml) runs it with PostgreSQL and Redis, a CPU
+[compose.yaml](https://github.com/giong-run/Giong/blob/v1.6.6/examples/rest-api/compose.yaml) runs it with PostgreSQL and Redis, a CPU
 and a memory limit, and the lines that allow io_uring. Copy them for a service of your own:
 giong needs nothing in the image besides the program.
 
@@ -374,4 +412,4 @@ gVisor's network stack decides whether sockets may share a port when each one bi
 where Linux decides when the next one binds. giong finds out once per process which way
 the system works, and its workers share a port either way. CI runs the tests that bind
 one port from several workers, and a four-worker server, under gVisor
-([scripts/gvisor.sh](https://github.com/giong-run/Giong/blob/v1.6.5/scripts/gvisor.sh)).
+([scripts/gvisor.sh](https://github.com/giong-run/Giong/blob/v1.6.6/scripts/gvisor.sh)).
