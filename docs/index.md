@@ -129,6 +129,7 @@ Every page is also Markdown, for agents:
 ### Protocols
 
 - [giong-proto](https://giong.run/docs/giong-proto.md): Protocol Buffers decoded as views over the receive buffer. Strings, bytes, repeated fields and maps borrow from the input; encoding writes message structs whose fields borrow too.
+- [giong-flate](https://giong.run/docs/giong-flate.md): deflate, zlib and gzip in safe Rust: compression at levels 0 to 9 and decompression, in steps or at once, with a size limit against decompression bombs.
 - [giong-quic](https://giong.run/docs/giong-quic.md): QUIC (RFC 9000) on giong's UDP sockets, one endpoint per worker, with TLS 1.3 from rustls. It carries giong-http's HTTP/3 server and client.
 - [giong-tls](https://giong.run/docs/giong-tls.md): TLS 1.2 and 1.3 for servers and clients on rustls with ring. No OpenSSL.
 - [giong-http](https://giong.run/docs/giong-http.md): A small, strict HTTP/1.1 and HTTP/2 server with one async handler, and a client that speaks both.
@@ -170,6 +171,8 @@ Every page is also Markdown, for agents:
 
 - [giong](https://docs.rs/giong/1.6.9): Executor, io_uring, epoll and kqueue drivers and IOCP; TCP, UDP, Unix sockets, files, timers, DNS, channels.
 - [giong-proto](https://docs.rs/giong-proto/1.6.9): Protocol Buffers decoded as views over the receive buffer: no copy, no allocation per field.
+- [giong-flate](https://docs.rs/giong-flate/1.6.9): deflate, zlib and gzip in safe Rust, in steps or at once, with limits against decompression bombs.
+- [giong-json](https://docs.rs/giong-json/1.6.9): JSON parsing and writing in safe Rust: strict, with limits and coded errors, and serde behind a feature.
 - [giong-grpc-build](https://docs.rs/giong-grpc-build/1.6.9): Generates giong-proto messages and gRPC services from .proto files at build time.
 - [giong-quic](https://docs.rs/giong-quic/1.6.9): QUIC on giong's own UDP sockets: endpoints, streams and 0-RTT, TLS 1.3 from rustls.
 - [giong-tls](https://docs.rs/giong-tls/1.6.9): TLS 1.2 and 1.3 for servers and clients on rustls. No OpenSSL.
