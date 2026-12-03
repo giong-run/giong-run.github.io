@@ -1,10 +1,11 @@
 # giong-grpc-build
 
-> giong 1.6.8 · https://giong.run/docs/giong-grpc-build/ · source: https://github.com/giong-run/Giong/blob/v1.6.8/giong-grpc-build/README.md
+> giong 1.6.9 · https://giong.run/docs/giong-grpc-build/ · source: https://github.com/giong-run/Giong/blob/v1.6.9/giong-grpc-build/README.md
 
-Generates [giong-proto](https://github.com/giong-run/Giong/blob/v1.6.8/giong-proto) messages and [giong-grpc](https://github.com/giong-run/Giong/blob/v1.6.8/giong-grpc) services from `.proto` files at build time. The
-`.proto` files are parsed in Rust by [protox](https://docs.rs/protox) (Google's
-well-known types included), so there is **no `protoc` to install**: `cargo build` is
+Generates [giong-proto](https://github.com/giong-run/Giong/blob/v1.6.9/giong-proto) messages and [giong-grpc](https://github.com/giong-run/Giong/blob/v1.6.9/giong-grpc) services from `.proto` files at build time. The
+`.proto` files are parsed and checked in Rust by the crate's own compiler, which gives the
+descriptors `protoc` gives (Google's well-known types are built in), so there is **no
+`protoc` to install**: `cargo build` is
 enough, on any machine an agent or a CI runner starts with.
 
 > **New in giong 1.1.**
@@ -30,8 +31,8 @@ paths and kinds of its methods, a trait to implement (one method for each rpc), 
 `...Server` that routes calls to an implementation of the trait, and a `...Client`.
 [giong-proto's README](https://giong.run/docs/giong-proto.md) describes the generated messages and
 [giong-grpc's](https://giong.run/docs/giong-grpc.md) the services;
-[`examples/proto-hello`](https://github.com/giong-run/Giong/blob/v1.6.8/examples/proto-hello) and
-[`examples/grpc-hello`](https://github.com/giong-run/Giong/blob/v1.6.8/examples/grpc-hello) use them.
+[`examples/proto-hello`](https://github.com/giong-run/Giong/blob/v1.6.9/examples/proto-hello) and
+[`examples/grpc-hello`](https://github.com/giong-run/Giong/blob/v1.6.9/examples/grpc-hello) use them.
 
 The file also holds `FILE_DESCRIPTOR_SET`, the `.proto` files themselves in encoded form,
 which `giong_grpc::reflection` serves to tools such as `grpcurl`. A program that does not
@@ -55,4 +56,4 @@ repeated fields, closed and open enums, `[default = ...]`, messages that contain
 themselves), and services with methods of all four kinds. Not yet: editions and
 extensions.
 
-The minimum Rust version is 1.80, as for giong (protox 0.8 is the newest that builds on it).
+The minimum Rust version is 1.80, as for giong.

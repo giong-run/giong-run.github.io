@@ -1,6 +1,6 @@
 # Error codes
 
-> giong 1.6.8 · https://giong.run/docs/errors/ · source: https://github.com/giong-run/Giong/blob/v1.6.8/docs/errors/README.md
+> giong 1.6.9 · https://giong.run/docs/errors/ · source: https://github.com/giong-run/Giong/blob/v1.6.9/docs/errors/README.md
 
 Every error giong raises itself starts with a code and ends with a link to its page here:
 
@@ -107,6 +107,7 @@ when it is no longer raised.
 | [GIONG-E0109](https://giong.run/docs/errors/E0109.md) | `EmptyBuffer` | buffer with no room |
 | [GIONG-E0110](https://giong.run/docs/errors/E0110.md) | `RecvBufferTooSmall` | receive buffers too small for GRO |
 | [GIONG-E0111](https://giong.run/docs/errors/E0111.md) | `RecvAlreadyStarted` | receive option set after recv started |
+| [GIONG-E0112](https://giong.run/docs/errors/E0112.md) | `TcpOptionOutOfRange` | TCP option out of range |
 
 ## Files
 
@@ -282,6 +283,19 @@ A prototype for giong 1.1, not published yet; its codes are `giong_proto::ErrorK
 | [GIONG-E4006](https://giong.run/docs/errors/E4006.md) | `ErrorKind::TooDeep` | messages nested too deeply |
 | [GIONG-E4007](https://giong.run/docs/errors/E4007.md) | `ErrorKind::BadPacked` | malformed packed field |
 | [GIONG-E4008](https://giong.run/docs/errors/E4008.md) | `ErrorKind::TooLarge` | message larger than 2 GiB |
+
+## giong-flate
+
+New in giong 1.6: deflate, zlib and gzip, compression and decompression. Its codes are `giong_flate::ErrorKind`, since the crate does not depend on giong.
+
+| Code | `ErrorKind::` | Meaning |
+|---|---|---|
+| [GIONG-E4201](https://giong.run/docs/errors/E4201.md) | `ErrorKind::Damaged` | the compressed data is damaged |
+| [GIONG-E4202](https://giong.run/docs/errors/E4202.md) | `ErrorKind::Truncated` | the compressed data ends early |
+| [GIONG-E4203](https://giong.run/docs/errors/E4203.md) | `ErrorKind::TooLarge` | the data decompresses past the limit |
+| [GIONG-E4204](https://giong.run/docs/errors/E4204.md) | `ErrorKind::Checksum` | the checksum does not match the data |
+| [GIONG-E4205](https://giong.run/docs/errors/E4205.md) | `ErrorKind::Header` | the gzip or zlib header is not valid |
+| [GIONG-E4206](https://giong.run/docs/errors/E4206.md) | `ErrorKind::TrailingData` | bytes follow the end of the compressed data |
 
 ## giong-grpc
 
