@@ -1,6 +1,6 @@
 # Error codes
 
-> giong 1.6.9 · https://giong.run/docs/errors/ · source: https://github.com/giong-run/Giong/blob/v1.6.9/docs/errors/README.md
+> giong 1.6.10 · https://giong.run/docs/errors/ · source: https://github.com/giong-run/Giong/blob/v1.6.10/docs/errors/README.md
 
 Every error giong raises itself starts with a code and ends with a link to its page here:
 
@@ -63,8 +63,14 @@ when it is no longer raised.
 | [GIONG-E0052](https://giong.run/docs/errors/E0052.md) | `SandboxConflict` | another sandbox is already applied |
 | [GIONG-E0053](https://giong.run/docs/errors/E0053.md) | `GrantDenied` | the grant refused the effect |
 | [GIONG-E0054](https://giong.run/docs/errors/E0054.md) | `SecretDenied` | the grant refused the secret |
+| [GIONG-E0055](https://giong.run/docs/errors/E0055.md) | `HandoffRefused` | the hand-over receiver was refused |
+| [GIONG-E0056](https://giong.run/docs/errors/E0056.md) | `HandoffFormat` | the hand-over format is not understood |
+| [GIONG-E0057](https://giong.run/docs/errors/E0057.md) | `HandoffBroken` | the hand-over broke half way |
+| [GIONG-E0058](https://giong.run/docs/errors/E0058.md) | `HandoffState` | a connection's hand-over state is not usable |
 | [GIONG-E0080](https://giong.run/docs/errors/E0080.md) | `BudgetFull` | the budget is at its limit |
 | [GIONG-E0081](https://giong.run/docs/errors/E0081.md) | `BudgetTooSmall` | a reservation larger than the budget |
+| [GIONG-E0600](https://giong.run/docs/errors/E0600.md) | `SandboxProofFailed` | the sandbox's self-proof found an open door |
+| [GIONG-E0601](https://giong.run/docs/errors/E0601.md) | `SandboxNotConfigured` | there is no sandbox to seal |
 
 ## macOS
 
@@ -160,6 +166,16 @@ when it is no longer raised.
 | [GIONG-E1122](https://giong.run/docs/errors/E1122.md) | `HttpInvalidTrailer` | invalid HTTP trailer field |
 | [GIONG-E1123](https://giong.run/docs/errors/E1123.md) | `HttpServerOutOfFiles` | connection not accepted: the server is out of file descriptors |
 | [GIONG-E1124](https://giong.run/docs/errors/E1124.md) | `HttpServerAddressLimit` | connection refused: the client's address has too many connections open |
+| [GIONG-E1125](https://giong.run/docs/errors/E1125.md) | `WebSocketHandshake` | invalid WebSocket handshake |
+| [GIONG-E1126](https://giong.run/docs/errors/E1126.md) | `WebSocketProtocol` | WebSocket protocol error |
+| [GIONG-E1127](https://giong.run/docs/errors/E1127.md) | `WebSocketInvalidUtf8` | WebSocket text is not valid UTF-8 |
+| [GIONG-E1128](https://giong.run/docs/errors/E1128.md) | `WebSocketTooLarge` | WebSocket message too large |
+| [GIONG-E1129](https://giong.run/docs/errors/E1129.md) | `WebSocketClosed` | WebSocket closed |
+| [GIONG-E1130](https://giong.run/docs/errors/E1130.md) | `WebSocketAbnormalClose` | WebSocket closed without a close frame |
+| [GIONG-E1131](https://giong.run/docs/errors/E1131.md) | `WebSocketTimeout` | WebSocket peer stopped answering |
+| [GIONG-E1132](https://giong.run/docs/errors/E1132.md) | `WebSocketCompression` | cannot decompress WebSocket message |
+| [GIONG-E1133](https://giong.run/docs/errors/E1133.md) | `WebSocketQueueFull` | WebSocket send queue full |
+| [GIONG-E1134](https://giong.run/docs/errors/E1134.md) | `WebSocketConnect` | WebSocket upgrade refused |
 
 ## giong-web
 
@@ -214,6 +230,11 @@ when it is no longer raised.
 | [GIONG-E2011](https://giong.run/docs/errors/E2011.md) | `KtlsKeyUpdate` | the kernel cannot change TLS keys |
 | [GIONG-E2012](https://giong.run/docs/errors/E2012.md) | `TlsKeysExhausted` | TLS keys used up |
 | [GIONG-E2013](https://giong.run/docs/errors/E2013.md) | `TlsConfig` | TLS setting not possible here |
+| [GIONG-E2014](https://giong.run/docs/errors/E2014.md) | `TlsKeyVaultUnavailable` | the TLS key vault is not available |
+| [GIONG-E2015](https://giong.run/docs/errors/E2015.md) | `TlsKeyVaultRefused` | TLS keys cannot go into the key vault |
+| [GIONG-E2016](https://giong.run/docs/errors/E2016.md) | `TlsNotPostQuantum` | the peer has no post-quantum key exchange |
+| [GIONG-E2030](https://giong.run/docs/errors/E2030.md) | `KeyProcessStart` | the key process did not start |
+| [GIONG-E2031](https://giong.run/docs/errors/E2031.md) | `KeyProcessLost` | the key process stopped answering |
 
 ## giong-postgres
 
@@ -297,6 +318,23 @@ New in giong 1.6: deflate, zlib and gzip, compression and decompression. Its cod
 | [GIONG-E4205](https://giong.run/docs/errors/E4205.md) | `ErrorKind::Header` | the gzip or zlib header is not valid |
 | [GIONG-E4206](https://giong.run/docs/errors/E4206.md) | `ErrorKind::TrailingData` | bytes follow the end of the compressed data |
 
+## giong-json
+
+New in giong 1.6: JSON parsing and writing. Its codes are `giong_json::ErrorKind`, since the crate does not depend on giong.
+
+| Code | `ErrorKind::` | Meaning |
+|---|---|---|
+| [GIONG-E4301](https://giong.run/docs/errors/E4301.md) | `ErrorKind::Syntax` | the text is not valid JSON |
+| [GIONG-E4302](https://giong.run/docs/errors/E4302.md) | `ErrorKind::Truncated` | the JSON ends early |
+| [GIONG-E4303](https://giong.run/docs/errors/E4303.md) | `ErrorKind::String` | a JSON string is not valid |
+| [GIONG-E4304](https://giong.run/docs/errors/E4304.md) | `ErrorKind::Number` | a JSON number is not valid |
+| [GIONG-E4305](https://giong.run/docs/errors/E4305.md) | `ErrorKind::TooDeep` | the JSON nests deeper than the limit |
+| [GIONG-E4306](https://giong.run/docs/errors/E4306.md) | `ErrorKind::DuplicateKey` | a JSON object has the same key twice |
+| [GIONG-E4307](https://giong.run/docs/errors/E4307.md) | `ErrorKind::TooLarge` | the JSON is longer than the limit |
+| [GIONG-E4308](https://giong.run/docs/errors/E4308.md) | `ErrorKind::TrailingData` | text follows the JSON value |
+| [GIONG-E4309](https://giong.run/docs/errors/E4309.md) | `ErrorKind::Mismatch` | the JSON does not fit the Rust type |
+| [GIONG-E4310](https://giong.run/docs/errors/E4310.md) | `ErrorKind::Unwritable` | the value cannot be written as JSON |
+
 ## giong-grpc
 
 New in giong 1.1. A call that fails ends with a gRPC status; the statuses giong-grpc raises itself carry one of these codes at the start of their message and in `Status::error_code`.
@@ -346,6 +384,9 @@ The `giong` command reports `GIONG-E5000` to `GIONG-E5099`. Its findings can als
 | [GIONG-E5023](https://giong.run/docs/errors/E5023.md) | `CompilerWarning` | the compiler has a warning |
 | [GIONG-E5024](https://giong.run/docs/errors/E5024.md) | `ListensOnNetwork` | the service would listen on every network interface |
 | [GIONG-E5025](https://giong.run/docs/errors/E5025.md) | `StoreUnusable` | the build store cannot share a build |
+| [GIONG-E5026](https://giong.run/docs/errors/E5026.md) | `EffectsDrift` | the service had an effect its manifest does not allow |
+| [GIONG-E5027](https://giong.run/docs/errors/E5027.md) | `EffectsUnused` | the learning run did not use a manifest rule |
+| [GIONG-E5028](https://giong.run/docs/errors/E5028.md) | `EffectsFile` | a manifest or learned file cannot be read |
 | [GIONG-E5030](https://giong.run/docs/errors/E5030.md) | `BadProjectName` | the project name is not valid |
 | [GIONG-E5031](https://giong.run/docs/errors/E5031.md) | `TargetNotEmpty` | the directory for the new project is not empty |
 | [GIONG-E5032](https://giong.run/docs/errors/E5032.md) | `BadTemplateChoice` | the template does not offer that choice |

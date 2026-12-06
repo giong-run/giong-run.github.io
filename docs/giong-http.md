@@ -1,8 +1,8 @@
 # giong-http
 
-> giong 1.6.9 · https://giong.run/docs/giong-http/ · source: https://github.com/giong-run/Giong/blob/v1.6.9/giong-http/README.md
+> giong 1.6.10 · https://giong.run/docs/giong-http/ · source: https://github.com/giong-run/Giong/blob/v1.6.10/giong-http/README.md
 
-A small, strict HTTP/1.1 and HTTP/2 server, and an HTTP/1.1 and HTTP/2 client, for the [giong](https://giong.run/docs/giong.md) runtime.
+A small, strict HTTP/1.1 and HTTP/2 server, and an HTTP/1.1 and HTTP/2 client, with WebSocket for both, for the [giong](https://giong.run/docs/giong.md) runtime.
 
 ```rust,no_run
 use std::time::Duration;
@@ -43,7 +43,7 @@ fn main() -> std::io::Result<()> {
 - A cap on open connections, 10,000 per `serve` call (so per worker) unless `Server::max_connections` says otherwise: at the cap the server stops accepting, and new clients wait in the kernel's listen queue until a connection closes.
 - Off by default, for a server that faces clients directly: `Server::max_connections_per_ip` caps the connections one client (an IPv4 address, an IPv6 /64) may hold per worker, refusing the rest with `429` (`GIONG-E1124`) without TLS and before the handshake with it, so one client cannot take every place; `Server::first_request_timeout` closes a new connection that has not sent its first request's head within that time, so connections that send nothing hold their places for seconds instead of the 60 s idle timeout. Behind a load balancer every connection comes from the balancer, so leave the per-address cap to it.
 - A floor under free memory: while less than `Server::min_free_memory` is left to the process (by default a tenth of its cgroup's memory limit, or of the machine's memory, between 16 and 256 MiB), new connections are refused, with `503` and `Retry-After: 1` (`GIONG-E1121`) without TLS and closed before the handshake with it, and the connections the server holds keep being served. Without it, enough idle connections get the process killed by the kernel's out-of-memory killer, connections and all (0.8.0 was killed at 7,900 idle HTTPS connections in a 96 MiB container, under the default connection cap).
-- A cap on the bytes of requests a worker holds while receiving them, shared by all its connections, HTTP/1.1 and HTTP/2: `Server::max_buffered_request_bytes`, by default 64 MiB per worker or, in a container, a quarter of its memory limit divided among the workers if that is less. Without it, a few hundred clients sending large bodies slowly could exhaust a small container's memory (measured with one worker: 130 such clients got a 128 MiB container OOM-killed; with the cap, 450 of them over HTTP/1.1 and HTTP/2 leave it at a 35 MiB peak). Past the cap a request gets `503` with `Retry-After: 1` (`GIONG-E1120`) over HTTP/1.1, `REFUSED_STREAM` over HTTP/2, without its handler being called; the first 4 KiB of each HTTP/1.1 request do not count, so ordinary requests keep being served. Bodies read as a stream do not count. How to size a container: [docs/DEPLOYMENT.md](https://github.com/giong-run/Giong/blob/v1.6.9/docs/DEPLOYMENT.md#sizing-memory).
+- A cap on the bytes of requests a worker holds while receiving them, shared by all its connections, HTTP/1.1 and HTTP/2: `Server::max_buffered_request_bytes`, by default 64 MiB per worker or, in a container, a quarter of its memory limit divided among the workers if that is less. Without it, a few hundred clients sending large bodies slowly could exhaust a small container's memory (measured with one worker: 130 such clients got a 128 MiB container OOM-killed; with the cap, 450 of them over HTTP/1.1 and HTTP/2 leave it at a 35 MiB peak). Past the cap a request gets `503` with `Retry-After: 1` (`GIONG-E1120`) over HTTP/1.1, `REFUSED_STREAM` over HTTP/2, without its handler being called; the first 4 KiB of each HTTP/1.1 request do not count, so ordinary requests keep being served. Bodies read as a stream do not count. How to size a container: [docs/DEPLOYMENT.md](https://github.com/giong-run/Giong/blob/v1.6.10/docs/DEPLOYMENT.md#sizing-memory).
 - Handlers that keep a worker busy (heavy computation, long responses) leave the kernel's even spread of connections uneven. Bind each worker's listener with `giong::net::TcpListener::bind_balanced` instead of `bind` and a busy worker hands new connections to a quieter one; `Server::serve` takes either.
 - A handler is an `async fn(Request) -> Response`, a closure that returns a future (write its argument's type: `|req: Request| async move { .. }`), or a type of your own that implements `Handler` and borrows from itself while it answers. [`giong-web`](https://giong.run/docs/giong-web.md) builds routing, middleware and JSON on it.
 - `Server::serve` takes its handler by value. To serve one handler on two listeners (plain HTTP and HTTPS, a public port and an internal one), put it in an `Rc` and give each `serve` a clone: `Handler` is implemented for `Rc<H>`, and streaming routes keep streaming. Do not wrap it in a closure instead: a closure never streams, so every route that reads its body as it arrives would get it whole, or a `413`.
@@ -115,8 +115,8 @@ Other status codes: `408` the request was too slow, `413` the body is too large,
 Turn on the `tls` feature to get `Server::serve_tls`, which uses the [`giong-tls`](https://giong.run/docs/giong-tls.md) crate (rustls, TLS 1.2 and 1.3):
 
 ```toml
-giong-http = { version = "1.6.9", features = ["tls"] }
-giong-tls = "1.6.9"
+giong-http = { version = "1.6.10", features = ["tls"] }
+giong-tls = "1.6.10"
 ```
 
 ```rust,no_run
@@ -145,7 +145,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 Handlers, limits, timeouts and graceful shutdown are the same as for plain HTTP. Each handshake runs in its connection's own task, so a slow client does not hold up accepting new connections; a client that does not speak TLS (a port scan, plain HTTP sent to the wrong port) is closed when the handshake timeout expires. When it closes a connection the server sends `close_notify`, so the client can tell a complete response from a connection that was cut.
 
-To have the kernel encrypt and decrypt the records once rustls has done the handshake (kernel TLS, Linux with the `tls` module), build the acceptor with `.ktls(giong_tls::Ktls::Auto)?`; nothing else changes. When it pays off and when it does not is in [giong-tls's README](https://github.com/giong-run/Giong/blob/v1.6.9/giong-tls/README.md#kernel-tls).
+To have the kernel encrypt and decrypt the records once rustls has done the handshake (kernel TLS, Linux with the `tls` module), build the acceptor with `.ktls(giong_tls::Ktls::Auto)?`; nothing else changes. When it pays off and when it does not is in [giong-tls's README](https://github.com/giong-run/Giong/blob/v1.6.10/giong-tls/README.md#kernel-tls).
 
 To serve over another kind of connection (a different TLS layer, a fake connection in a test), implement the `Transport` trait and call `Server::serve_connection`.
 
@@ -166,7 +166,7 @@ What a handler sees:
 - The response is written as HEADERS and DATA frames. Its headers are sent in lowercase, without those HTTP/2 forbids (`Connection`, `Keep-Alive`, `Transfer-Encoding`, `Upgrade`); a streamed body (`Body::channel`) goes out as DATA frames instead of chunks.
 - A stream the client resets (`RST_STREAM`) drops its handler at once, as a dropped future: whatever it was waiting on is cancelled. A handler that answers before the request body has all arrived has its response sent, then the rest of the body is refused with `RST_STREAM(NO_ERROR)`; the connection stays open.
 - Streamed request bodies (`Handler::stream_body`), `Expect: 100-continue` and trailers (`BodyStream::trailers`, `BodySender::send_trailers`) work as over HTTP/1.1, and a handler can read the request body while it writes the response's (full duplex). Graceful shutdown sends a GOAWAY, and the streams in progress finish within the grace period.
-- Not done: server push, and priorities (the server says so with `SETTINGS_NO_RFC7540_PRIORITIES` and serves streams in turn). Extended CONNECT (WebSockets over HTTP/2) is not supported.
+- Not done: server push, and priorities (the server says so with `SETTINGS_NO_RFC7540_PRIORITIES` and serves streams in turn). Extended CONNECT (WebSocket over HTTP/2, RFC 8441) is not supported yet; WebSocket runs over HTTP/1.1 (see [WebSocket](#websocket)).
 
 ### Limits
 
@@ -205,7 +205,7 @@ Measured with `bench/h2.sh` against axum 0.8 on hyper's HTTP/2 (through `axum-se
 | axum, prior knowledge | 138.9k (126–146k) | 23.0k (22–26k) | 158.0k (152–171k) |
 
 - **3.8 to 4.4 times axum's requests per second on small answers, 2.5 to 3.0 times on 8.5 KiB ones.** The server's core is the limit in every case (97–100% busy), and no request failed. h2load's mean time per request follows: 0.83 ms against 3.63 ms for `json` over HTTPS, 8.1 against 20.5 ms for `users`.
-- Our reading, not profiled: with 10 or 100 streams in flight on a connection, one read brings many requests and one write takes many answers, much as pipelining does over HTTP/1.1, and giong-http turns that batching into requests served as it does for pipelined ones ([giong-web's benchmark](https://github.com/giong-run/Giong/blob/v1.6.9/giong-web/README.md#performance)). hyper gains far less from either.
+- Our reading, not profiled: with 10 or 100 streams in flight on a connection, one read brings many requests and one write takes many answers, much as pipelining does over HTTP/1.1, and giong-http turns that batching into requests served as it does for pipelined ones ([giong-web's benchmark](https://github.com/giong-run/Giong/blob/v1.6.10/giong-web/README.md#performance)). hyper gains far less from either.
 - Not measured yet: several cores, a load generator on another machine, request bodies.
 
 Memory per connection, measured with `bench/hold` over HTTP/2 with prior knowledge: 5,000 connections on one worker thread, the server's resident memory before and after, divided by 5,000. KiB, the same in all rounds within 0.2% (giong-http's row measured again in 1.5.2 with `PARTS=memory MEM_SERVERS=giong-http bench/h2.sh 3`, `bench/results/h2-idle-memory/`):
@@ -217,6 +217,28 @@ Memory per connection, measured with `bench/hold` over HTTP/2 with prior knowled
 
 An idle connection gives its buffers back, so what it keeps is its task, its HPACK tables and its state. An HTTP/2 connection goes on in a task of its own once its preface arrives (or TLS picks `h2`), so it does not also keep the task that read its first bytes, which is as large as an HTTP/1.1 connection's: 2.5 KiB of heap per idle HTTP/2 connection, 6.2 KiB over TLS, and 1.2 KiB per idle HTTP/1.1 one (`bench/instr`'s `idle-h2`, `idle-h2-tls` and `idle-http1`). Results are in `bench/results/h2/`.
 
+## Live connections on deploy
+
+With the `unstable-handoff` feature (Linux, off by default), `Server::handoff_path` hands the
+server's idle HTTP/1.1 connections, plain and TLS 1.3, to the next process of the service when
+it shuts down: the socket and, for TLS, about 100 bytes of record state. Keep-alive clients
+neither connect again nor repeat a TLS handshake. The listening socket is shared the usual way
+(systemd socket activation or a supervisor), and the receiver must run as the same user from
+the same executable, or the one `Server::handoff_allow_exe` names. On a rolling deploy with
+1,000 keep-alive clients at 4,000 requests/s, a new process every 4 s: 0 failed requests and 0
+new connections, against 3,100-5,000 failed requests and 4,400-6,100 new connections when only
+the listening socket is passed on. Design, threat model and limits:
+[docs/design/connection-handoff.md](https://github.com/giong-run/Giong/blob/v1.6.10/docs/design/connection-handoff.md); raw data in
+`bench/results/handoff/`.
+
+```rust,ignore
+// `listener` from giong::net::activated_sockets(); errors GIONG-E0055 to E0058.
+Server::new()
+    .handoff_path("/run/app/handoff.sock")
+    .serve(listener, handler)
+    .await;
+```
+
 ## HTTP/3
 
 The `http3` feature adds HTTP/3 (RFC 9114) on [`giong-quic`](https://giong.run/docs/giong-quic.md), for
@@ -225,8 +247,8 @@ have it. Its API is stable from 1.6.0 on, as the rest of giong-http is
 ([docs/STABILITY.md](https://giong.run/docs/stability.md)); `unstable-http3`, its name before, still works.
 
 ```toml
-giong-http = { version = "1.6.9", features = ["http3", "client"] }
-giong-quic = "1.6.9"
+giong-http = { version = "1.6.10", features = ["http3", "client"] }
+giong-quic = "1.6.10"
 ```
 
 ```rust,ignore
@@ -267,14 +289,74 @@ async fn serve() -> std::io::Result<()> {
   0-RTT, which the example leaves off). `cargo run --release -p giong-http --features
   http3 --example h3` serves it locally (`curl -k --http3-only https://localhost:8443/`).
 - **Not measured yet** end to end; the QUIC layer underneath is in
-  [docs/BENCHMARKS.md](https://github.com/giong-run/Giong/blob/v1.6.9/docs/BENCHMARKS.md#quic).
+  [docs/BENCHMARKS.md](https://github.com/giong-run/Giong/blob/v1.6.10/docs/BENCHMARKS.md#quic).
+
+## WebSocket
+
+The `websocket` feature adds WebSocket (RFC 6455) to the server and, with `client`, to the client, with permessage-deflate (RFC 7692) on [`giong-flate`](https://giong.run/docs/giong-flate.md): no third-party crate.
+
+```toml
+giong-http = { version = "1.6.10", features = ["websocket"] }
+```
+
+```rust,ignore
+use giong_http::websocket::{self, Config};
+
+async fn handler(req: Request) -> Response {
+    match req.path() {
+        "/echo" => websocket::upgrade(&req, &Config::new(), |ws| async move {
+            while let Ok(Some(msg)) = ws.recv().await {
+                if ws.send(msg).await.is_err() {
+                    break;
+                }
+            }
+        }),
+        _ => Response::new(404),
+    }
+}
+```
+
+- `upgrade` checks the handshake (`400`, `426` or `403` with `GIONG-E1125` when it is not one) and answers `101`; the connection then runs `on_open` in a task of its own, and keeps its place under `max_connections`. `is_upgrade(&req)` tells upgrade requests from plain ones on the same path.
+- Without being asked, giong answers pings, pings a peer quiet for half of `idle_timeout` (120 s) and closes it after all of it (`GIONG-E1131`), echoes the peer's close, fails a connection that breaks the protocol with the right close code (1002, 1007, 1009, with `GIONG-E1126` to `E1128`), and sends `1001` when the runtime shuts down. A handler that panics closes its connection with `1011`.
+- Browsers: by default only pages of the same host may open a WebSocket (cross-site WebSocket hijacking); `Config::allow_origin` lists others, `any_origin` allows all.
+- Limits: messages up to `max_message_size` (1 MiB; checked at each frame's head, after decompression too), and `max_queued_bytes` (1 MiB) waiting for a slow peer, past which `queue` refuses (`GIONG-E1133`).
+- Broadcast: `Frame::text(...)` encodes a message once, and `ws.queue(&frame)` on each connection sends those same bytes (a reference count each, no copy; frames from 16 KiB go out with zero-copy sends). `queue` never waits.
+- Batching: when a client sends several messages at once, the answers to all of them leave in one write.
+- Compression: `Compression::Off` (default), `Shared` (no window kept between messages, one compressor per worker, nothing per connection) or `Dedicated` (each side keeps its window: the best ratio, about 330 KiB per connection). Clients that ask for a smaller server window (`server_max_window_bits`) get it.
+- Client: `client.websocket("wss://host/path").config(...).connect().await` over plain TCP or TLS, with the same `WebSocket` type; refusals are `GIONG-E1134` with the server's status.
+- In giong-web, the `websocket` feature re-exports this module; a route answers with `websocket::upgrade(req.http(), ...)`.
+- Not yet: WebSocket over HTTP/2 (RFC 8441) and HTTP/3 (RFC 9220).
+
+### Checked
+
+- [Autobahn TestSuite](https://github.com/crossbario/autobahn-testsuite): every case passes, server and client, with compression `Dedicated` and `Shared` (517 cases each: 514 OK, 3 informational) and `Off` (301 cases, sections 12 and 13 being compression). `giong-http/autobahn/run.sh [mode]` and `run-client.sh [mode]` run it in Docker.
+- A fuzz target for the frame parser (`fuzz/fuzz_targets/websocket.rs`), and 3,000 random frame streams in the tests, fed whole and in random pieces, compressed and not.
+
+### Performance
+
+Against Bun (uWebSockets underneath), fastwebsockets (on hyper), tokio-tungstenite and Go's gorilla/websocket. All are driven by the same load generator, each server on one pinned core (giong with one worker, Tokio current-thread, `GOMAXPROCS=1`), on a 4-vCPU cloud VM; best of 3 rounds. To reproduce: `bench/websocket.sh`; raw data in `bench/results/websocket/`.
+
+| Case | giong | Best other |
+|---|---|---|
+| Echo, 100 connections × 16 messages of 1 KiB in flight | **883k msg/s** | Bun 731k (fastwebsockets 204k) |
+| Echo, 1 connection, 20 B to 16 KiB | 24k to 30k msg/s, p99 59 to 72 µs | the same within 5% (fastwebsockets, tungstenite, Bun) |
+| Echo, 100 connections, 20 B / 1 KiB / 16 KiB | 236k / 171k / 72k msg/s | Bun 258k, fastwebsockets 226k / 102k |
+| Broadcast to 10,000 subscribers, one message at a time | **206k deliveries/s**, p99 78 ms | Bun 203k, p99 76 ms |
+| Broadcast to 1,000 subscribers, one message at a time | 273k deliveries/s | Bun 328k |
+| Broadcast bursts (16 messages in flight) to 1,000 / 10,000 subscribers | 1.93M / 1.30M deliveries/s | Bun 3.46M / 2.52M (fastwebsockets 0.45M / 0.29M) |
+| Memory per idle connection (10,000 open) | 1.25 KB | Bun 0.99 KB, fastwebsockets 5.8 KB, gorilla 19.6 KB, tungstenite 133 KB |
+
+Losses, as measured:
+- Burst broadcast runs at about half of Bun's rate. Each subscriber that has frames waiting costs giong a writer task and a write submitted to the driver. Bun writes to each socket straight from the publishing call.
+- With 100 busy connections and one message each in flight, fastwebsockets is ahead by 1.3x to 1.4x. A `send` that is not batched waits for its write: one turn of the event loop.
+- An idle connection costs about 260 bytes more than Bun's. Most of that is the handler's own task, which giong-http cannot park the way it parks idle HTTP connections, because the handler owns it.
 
 ## Client
 
 The `client` feature adds an HTTP/1.1 and HTTP/2 client, `giong_http::client` (HTTPS included, through giong-tls):
 
 ```toml
-giong-http = { version = "1.6.9", features = ["client"] }
+giong-http = { version = "1.6.10", features = ["client"] }
 ```
 
 ```rust,no_run

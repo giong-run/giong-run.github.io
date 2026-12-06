@@ -1,8 +1,8 @@
 # Dev kit overview
 
-> giong 1.6.9 · https://giong.run/docs/cli/ · source: https://github.com/giong-run/Giong/blob/v1.6.9/giong-cli/README.md
+> giong 1.6.10 · https://giong.run/docs/cli/ · source: https://github.com/giong-run/Giong/blob/v1.6.10/giong-cli/README.md
 
-The `giong` command: start, run, check and ship services on the [Gióng](https://github.com/giong-run/Giong) async runtime. One small binary (the standard library, `serde_json`, and `socket2` on Unix), the same on Linux, macOS and Windows.
+The `giong` command: start, run, check and ship services on the [Gióng](https://github.com/giong-run/Giong) async runtime. One small binary (the standard library, giong-json, and libc on Unix), the same on Linux, macOS and Windows.
 
 ```sh
 curl -fsSL https://giong.run/install.sh | sh                 # Linux, macOS
@@ -53,6 +53,7 @@ giong upgrade    # move the project (and this command) to the newest giong relea
 | [`giong mcp`](https://giong.run/docs/cli/mcp.md) | Every command as a tool for coding agents over MCP, read-only unless allowed. |
 | [`giong upgrade`](https://giong.run/docs/cli/upgrade.md) |  |
 | [`giong cache`](https://giong.run/docs/cli/cache.md) |  |
+| [`giong sandbox check`](https://giong.run/docs/cli/sandbox.md) |  |
 
 ## One shape for every command
 

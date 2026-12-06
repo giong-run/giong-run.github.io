@@ -1,6 +1,6 @@
 # giong dashboard
 
-> giong 1.6.9 · https://giong.run/docs/cli/dashboard/ · source: https://github.com/giong-run/Giong/blob/v1.6.9/giong-cli/README.md#giong-dashboard
+> giong 1.6.10 · https://giong.run/docs/cli/dashboard/ · source: https://github.com/giong-run/Giong/blob/v1.6.10/giong-cli/README.md#giong-dashboard
 
 ```sh
 giong dashboard [--port N] [--mcp ADDRESS] [--base-url URL] [--log FILE]

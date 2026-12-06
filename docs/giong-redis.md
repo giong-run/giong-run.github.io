@@ -1,13 +1,13 @@
 # giong-redis
 
-> giong 1.6.9 · https://giong.run/docs/giong-redis/ · source: https://github.com/giong-run/Giong/blob/v1.6.9/giong-redis/README.md
+> giong 1.6.10 · https://giong.run/docs/giong-redis/ · source: https://github.com/giong-run/Giong/blob/v1.6.10/giong-redis/README.md
 
 A Redis client and connection pool for the [giong](https://giong.run/docs/giong.md) runtime. It speaks RESP3 itself, encrypts with [`giong-tls`](https://giong.run/docs/giong-tls.md), and depends on nothing from the Tokio ecosystem.
 
 ```toml
 [dependencies]
-giong = "1.6.9"
-giong-redis = "1.6.9"
+giong = "1.6.10"
+giong-redis = "1.6.10"
 ```
 
 ```rust,no_run
@@ -83,11 +83,13 @@ fn configs() -> Result<(), Error> {
 }
 ```
 
-A URL is `redis://user:password@host:port/database?param=value`, `rediss://` for TLS, and `redis+unix:///run/redis/redis.sock?db=2` (or `unix://`) for a Unix socket; in code, a host starting with `/` is a socket. `redis://:secret@host` gives a password alone, for `requirepass`. The parameters understood are `db`, `client-name`, `connect-timeout` and `response-timeout` (seconds, as `0.5`), and `cacert` (a PEM file of the authorities to trust, for `rediss://`). Any other parameter is an error, not silently ignored.
+A URL is `redis://user:password@host:port/database?param=value`, `rediss://` for TLS, and `redis+unix:///run/redis/redis.sock?db=2` (or `unix://`) for a Unix socket; in code, a host starting with `/` is a socket. `redis://:secret@host` gives a password alone, for `requirepass`. The parameters understood are `db`, `client-name`, `connect-timeout` and `response-timeout` (seconds, as `0.5`), `cacert` (a PEM file of the authorities to trust, for `rediss://`), and `tls=disable` (see below). Any other parameter is an error, not silently ignored.
 
 A connection logs in, names itself and selects its database once, when it opens (`HELLO 3 AUTH ... SETNAME ...`, then `SELECT`), in one round trip.
 
 **TLS** is used for `rediss://` and when `Config::tls` asks for it: the server's certificate is checked against the certificate authorities installed on the machine, or the ones given (`Tls::Verify(TlsConnector::with_root_pem(..)?)`), and against the host name. There is no setting that skips the check. `redis://` and Unix sockets do not use TLS.
+
+**A password is not sent in clear text to another machine.** With a password, a `redis://` connection to anything but a loopback address or a Unix socket fails as it opens ([E3201](https://giong.run/docs/errors/E3201.md)), since anyone on the path could read the `AUTH`. Use `rediss://`, or, on a network you trust, say so: `?tls=disable` in the URL, `Config::tls(Tls::Disable)` in code.
 
 ## Sharing a connection
 
@@ -248,7 +250,7 @@ Not measured: a server on another machine (network latency, where pipelining mat
 
 ## Not there yet
 
-Redis Cluster (a `MOVED` or `ASK` reply is an error that says so) and Sentinel, client-side caching (`CLIENT TRACKING` can be turned on with `query`, but a `Client` passes over the invalidations it brings), sharded Pub/Sub (`SSUBSCRIBE`), RESP2-only servers (Redis 5 and older), and streaming a large reply in pieces (a reply is collected in full, up to `max_reply_size`). Proxies that do not pass `HELLO 3` on (twemproxy, Envoy's Redis proxy) cannot be used, since the client speaks RESP3 only. An independent review before 1.0 found problems that have since been fixed (see the [changelog](https://github.com/giong-run/Giong/blob/v1.6.9/CHANGELOG.md)); the crate has had no outside security audit.
+Redis Cluster (a `MOVED` or `ASK` reply is an error that says so) and Sentinel, client-side caching (`CLIENT TRACKING` can be turned on with `query`, but a `Client` passes over the invalidations it brings), sharded Pub/Sub (`SSUBSCRIBE`), RESP2-only servers (Redis 5 and older), and streaming a large reply in pieces (a reply is collected in full, up to `max_reply_size`). Proxies that do not pass `HELLO 3` on (twemproxy, Envoy's Redis proxy) cannot be used, since the client speaks RESP3 only. An independent review before 1.0 found problems that have since been fixed (see the [changelog](https://github.com/giong-run/Giong/blob/v1.6.10/CHANGELOG.md)); the crate has had no outside security audit.
 
 ## Tests
 

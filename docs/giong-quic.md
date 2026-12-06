@@ -1,6 +1,6 @@
 # giong-quic
 
-> giong 1.6.9 · https://giong.run/docs/giong-quic/ · source: https://github.com/giong-run/Giong/blob/v1.6.9/giong-quic/README.md
+> giong 1.6.10 · https://giong.run/docs/giong-quic/ · source: https://github.com/giong-run/Giong/blob/v1.6.10/giong-quic/README.md
 
 QUIC (RFC 9000) for the [giong](https://github.com/giong-run/Giong) runtime: endpoints, connections, bidirectional and unidirectional streams, and 0-RTT, with TLS 1.3 from [rustls](https://github.com/rustls/rustls). It carries giong-http's HTTP/3 server (`Server::serve_h3`) and client, behind giong-http's `http3` feature.
 
@@ -36,6 +36,8 @@ fn main() -> std::io::Result<()> {
 Errors are `io::Error`s carrying a giong error code (`GIONG-E3601` to `GIONG-E3605`) that says what happened and how to fix it; see [docs/errors](https://github.com/giong-run/Giong/tree/main/docs/errors).
 
 The engine underneath is quinn-proto. Nothing of it appears in the API, so a native engine built for io_uring can replace it later without a change for users.
+
+The configurations giong-quic builds itself (`ServerConfig::with_single_cert`, `ClientConfig::with_roots` and the others that take certificates) offer X25519MLKEM768 first: the post-quantum key exchange of [giong-tls](https://github.com/giong-run/Giong/tree/main/giong-tls#post-quantum-key-exchange), on the same ML-KEM-768 (a copy of giong-tls' `src/pq`, checked to be identical). A ClientHello then takes two Initial packets. Peers without the group agree on X25519 in the same round trips, `GIONG_TLS_KX=classical` in the environment keeps X25519 first, `GIONG_TLS_KX=post-quantum-only` refuses peers without X25519MLKEM768 (`GIONG-E2016`), and configurations given to `new` keep their own provider. The same configurations verify certificates and handshakes signed with ML-DSA, and sign with an ML-DSA private key given in PKCS#8 ([giong-tls](https://github.com/giong-run/Giong/tree/main/giong-tls#post-quantum-certificates)); `GIONG_TLS_SIG=classical` turns both off.
 
 Linux and macOS, like giong. Minimum Rust version 1.85, above giong's 1.80: the fixed quinn-proto needs it.
 

@@ -1,6 +1,6 @@
 # giong clean
 
-> giong 1.6.9 · https://giong.run/docs/cli/clean/ · source: https://github.com/giong-run/Giong/blob/v1.6.9/giong-cli/README.md#giong-clean
+> giong 1.6.10 · https://giong.run/docs/cli/clean/ · source: https://github.com/giong-run/Giong/blob/v1.6.10/giong-cli/README.md#giong-clean
 
 ```sh
 giong clean [dir...] [--days N] [--all] [--dry-run]
