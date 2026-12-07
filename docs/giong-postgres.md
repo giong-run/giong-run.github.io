@@ -1,13 +1,13 @@
 # giong-postgres
 
-> giong 1.6.11 · https://giong.run/docs/giong-postgres/ · source: https://github.com/giong-run/Giong/blob/v1.6.11/giong-postgres/README.md
+> giong 1.6.12 · https://giong.run/docs/giong-postgres/ · source: https://github.com/giong-run/Giong/blob/v1.6.12/giong-postgres/README.md
 
 A PostgreSQL client and connection pool for the [giong](https://giong.run/docs/giong.md) runtime. It speaks the wire protocol itself (no libpq), encrypts with [`giong-tls`](https://giong.run/docs/giong-tls.md), and depends on nothing from the Tokio ecosystem.
 
 ```toml
 [dependencies]
-giong = "1.6.11"
-giong-postgres = "1.6.11"
+giong = "1.6.12"
+giong-postgres = "1.6.12"
 ```
 
 ```rust,no_run
@@ -274,7 +274,7 @@ while let Some(chunk) = out.chunk().await? {
 - **Bounded memory, both ways.** `send` buffers up to 256 KiB in front of the socket and waits for the socket beyond that (the writer may be writing as much again); `copy_out` keeps at most 256 KiB received, and stops reading from the server until `chunk` takes it, so a slow consumer holds the server back instead of filling memory. `max_result_size` limits each row of `copy_out`, not the whole output.
 - **One way in, checked.** `copy_in` takes one `COPY ... FROM STDIN` statement and `copy_out` one `COPY ... TO STDOUT`; anything else is refused before it is sent (`ErrorKind::Statement`). `copy_in` borrows the client mutably, since any other statement sent during the copy would end it; it first waits for statements already in flight. From a pool, take a connection with `pool.get()`; the pool's own methods refuse `COPY ... FROM STDIN`. `copy_out` takes `&self`: statements other tasks send meanwhile are answered after it.
 - **Errors.** The server checks the data: a bad row fails the copy with `ErrorKind::Db` naming the line, `send` returns it as soon as it arrives, and nothing is copied. Dropping a `CopyIn` without `finish` sends `CopyFail`: nothing is copied, inside a transaction the transaction fails, and the connection stays usable. Dropping a `CopyOut` early reads the rest of the output and throws it away (cancel the statement with `cancel_token()` to stop it sooner).
-- **Speed.** On a 4-vCPU VM with PostgreSQL 16 on three cores (`bench/postgres-copy.sh`, [results](https://github.com/giong-run/Giong/blob/v1.6.11/bench/results/postgres-copy/README.md)), 1000 MiB of text rows load at 69 MiB/s (Bun 1.4.4: 63, psql's `\copy`: 62; the server's backend is the limit for all three) with 0.49 s of client CPU (Bun 1.05 s) and a peak RSS of 4.5 MiB (Bun 36 MiB); 960k rows/s, 3.3 times giong-postgres's own batched `INSERT` of 1000 rows per statement, at half the server CPU per row. `COPY TO STDOUT` reads 114 MiB/s (Bun 124, within the noise of the rounds) with 1.34 s of client CPU (Bun 1.63 s) and 4.3 MiB of RSS (Bun 38 MiB).
+- **Speed.** On a 4-vCPU VM with PostgreSQL 16 on three cores (`bench/postgres-copy.sh`, [results](https://github.com/giong-run/Giong/blob/v1.6.12/bench/results/postgres-copy/README.md)), 1000 MiB of text rows load at 69 MiB/s (Bun 1.4.4: 63, psql's `\copy`: 62; the server's backend is the limit for all three) with 0.49 s of client CPU (Bun 1.05 s) and a peak RSS of 4.5 MiB (Bun 36 MiB); 960k rows/s, 3.3 times giong-postgres's own batched `INSERT` of 1000 rows per statement, at half the server CPU per row. `COPY TO STDOUT` reads 114 MiB/s (Bun 124, within the noise of the rounds) with 1.34 s of client CPU (Bun 1.63 s) and 4.3 MiB of RSS (Bun 38 MiB).
 - **The statement timeout covers the whole copy** (30 s by default): for a long load, `SET statement_timeout` on a connection from `get()`, or `SET LOCAL` in a transaction.
 
 ## Not there yet
