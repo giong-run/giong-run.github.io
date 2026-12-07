@@ -1,6 +1,6 @@
 # giong new
 
-> giong 1.6.12 · https://giong.run/docs/cli/new/ · source: https://github.com/giong-run/Giong/blob/v1.6.12/giong-cli/README.md#giong-new
+> giong 1.6.13 · https://giong.run/docs/cli/new/ · source: https://github.com/giong-run/Giong/blob/v1.6.13/giong-cli/README.md#giong-new
 
 ```sh
 giong new <dir> [--template web|grpc|worker] [--db sqlite|postgres|mysql|none[,redis]] [--tls] [--name NAME] [--no-git] [--no-ai] [--dry-run]
