@@ -1,6 +1,6 @@
 # Best practices
 
-> giong 1.6.14 · https://giong.run/docs/best-practices/ · source: https://github.com/giong-run/Giong/blob/v1.6.14/docs/BEST_PRACTICES.md
+> giong 1.6.15 · https://giong.run/docs/best-practices/ · source: https://github.com/giong-run/Giong/blob/v1.6.15/docs/BEST_PRACTICES.md
 
 How to build a service on giong that is correct the first time, fast without tuning, and
 easy to run. Each rule says why, so that a person or an agent can tell when it applies.
@@ -90,7 +90,7 @@ let hash = giong::spawn_compute(move || expensive(input)).await;
 - Thread-per-core has a cost to know about: a short request waits behind a long one on the
   same core, where Tokio's work stealing would move it. With one request in twenty
   computing for a millisecond, the short requests' p99 on giong was 1.3 to 1.7 times the
-  best runtime's ([benchmark lab](https://github.com/giong-run/Giong/blob/v1.6.14/docs/BENCHMARKS.md#benchmark-lab)). Move heavy computation off
+  best runtime's ([benchmark lab](https://github.com/giong-run/Giong/blob/v1.6.15/docs/BENCHMARKS.md#benchmark-lab)). Move heavy computation off
   the workers.
 - To find a blocked worker, ask the service: giong-mcp's `overview` warns about it and
   names the line that spawned the task ([Observe](#observe-the-running-service)).
@@ -202,7 +202,7 @@ let hash = giong::spawn_compute(move || expensive(input)).await;
 
 ## Choose the giong crate first
 
-For each job, take the first that fits ([Choosing crates](https://github.com/giong-run/Giong/blob/v1.6.14/README.md#choosing-crates)):
+For each job, take the first that fits ([Choosing crates](https://github.com/giong-run/Giong/blob/v1.6.15/README.md#choosing-crates)):
 
 1. **A giong crate**: giong-http (server and client), giong-web, giong-tls, giong-grpc,
    giong-proto, giong-quic, giong-postgres, giong-mysql, giong-redis, `giong::fs`,
@@ -237,7 +237,7 @@ claude mcp add --transport http giong http://127.0.0.1:7777/mcp \
 ## Deploy
 
 - **Production runs on Linux.** macOS and Windows are for developing and testing there:
-  every crate runs, correct but not tuned ([Platforms](https://github.com/giong-run/Giong/blob/v1.6.14/README.md#platforms)).
+  every crate runs, correct but not tuned ([Platforms](https://github.com/giong-run/Giong/blob/v1.6.15/README.md#platforms)).
 - **Containers need no settings**: where io_uring is blocked (Docker's and Kubernetes'
   default seccomp profiles, gVisor), giong runs on epoll and says so once on stderr. Allow
   io_uring for its full speed with the profile in [DEPLOYMENT.md](https://giong.run/docs/deployment.md), and
@@ -247,7 +247,7 @@ claude mcp add --transport http giong http://127.0.0.1:7777/mcp \
 - **One process owns a port.** `bind` refuses a port another process holds, so a service
   started twice fails the second time instead of quietly splitting the traffic. Stop the old
   process before starting the new one, or run the two on different ports behind the load
-  balancer; [DEPLOYMENT.md](https://github.com/giong-run/Giong/blob/v1.6.14/docs/DEPLOYMENT.md#restarting-on-the-same-port) has the other ways and
+  balancer; [DEPLOYMENT.md](https://github.com/giong-run/Giong/blob/v1.6.15/docs/DEPLOYMENT.md#restarting-on-the-same-port) has the other ways and
   what the load balancer should do.
 
 ## Performance
@@ -258,6 +258,15 @@ claude mcp add --transport http giong http://127.0.0.1:7777/mcp \
 - **`Builder::spin_before_park(duration)`** lowers latency at low load (19 µs median
   instead of 28 on one connection) by keeping the worker awake, which costs CPU. Use it on
   dedicated cores for latency-sensitive services, not on shared machines.
+- **`Builder::spin_when_busy(duration)`** spins only after short sleeps, so a busy worker
+  watches for the next burst while an idle one still sleeps at once. It raises throughput
+  when the client side is the bottleneck (pipelined clients on the same machine, where every
+  wake of a sleeping worker costs the client's core) at the price of more server CPU.
+- **`Builder::max_send_delay(duration)`** lowers the tail latency of CPU-heavy handlers
+  (tens of microseconds or more of CPU per request) on io_uring: their responses go to the
+  kernel during a long turn instead of at its end. It costs one system call per `duration`
+  in such turns and wakes the peer more often, a few percent of throughput on those
+  handlers. Leave it off for I/O-bound services; it changes nothing for them.
 - **`Builder::precise_timers(true)`** on macOS makes sleeps and timeouts up to 100 ms end on
   time instead of up to 2 ms late (macOS adds timer slack to batch wake-ups). It costs CPU
   and battery (about a third more CPU in a tight 2 ms sleep loop), so it is off by default;
