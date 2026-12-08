@@ -1,6 +1,6 @@
 # giong ai init
 
-> giong 1.6.13 · https://giong.run/docs/cli/ai/ · source: https://github.com/giong-run/Giong/blob/v1.6.13/giong-cli/README.md#giong-ai-init
+> giong 1.6.14 · https://giong.run/docs/cli/ai/ · source: https://github.com/giong-run/Giong/blob/v1.6.14/giong-cli/README.md#giong-ai-init
 
 ```sh
 giong ai init [--dry-run]

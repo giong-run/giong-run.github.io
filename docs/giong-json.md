@@ -1,6 +1,6 @@
 # giong-json
 
-> giong 1.6.13 · https://giong.run/docs/giong-json/ · source: https://github.com/giong-run/Giong/blob/v1.6.13/giong-json/README.md
+> giong 1.6.14 · https://giong.run/docs/giong-json/ · source: https://github.com/giong-run/Giong/blob/v1.6.14/giong-json/README.md
 
 JSON for [giong](https://github.com/giong-run/Giong): parsing, writing and a `json!` macro,
 in safe Rust (`#![forbid(unsafe_code)]`), with no dependencies by default and serde only
@@ -97,7 +97,7 @@ standard library on random and edge cases.
 ## Errors
 
 Every error has a code, what exactly is wrong, and where, with a page under
-[docs/errors](https://github.com/giong-run/Giong/blob/v1.6.13/docs/errors/README.md#giong-json):
+[docs/errors](https://github.com/giong-run/Giong/blob/v1.6.14/docs/errors/README.md#giong-json):
 
 ```text
 GIONG-E4301: the text is not valid JSON: a comma is followed by no item (line 2, column 11,
@@ -113,7 +113,7 @@ the `serde` feature `Mismatch` and `Unwritable` (`E4309`, `E4310`).
 
 Against serde_json 1.0.154 with `preserve_order` (as giong-cli uses it) and
 `float_roundtrip`, one thread, on the usual documents from serde-rs/json-benchmark
-(`bench/json.sh`, raw data and machine in [bench/results/json](https://github.com/giong-run/Giong/blob/v1.6.13/bench/results/json)):
+(`bench/json.sh`, raw data and machine in [bench/results/json](https://github.com/giong-run/Giong/blob/v1.6.14/bench/results/json)):
 
 | Document | Parse | Write | Heap held by the parsed value |
 |---|---|---|---|

@@ -1,6 +1,6 @@
 # giong record
 
-> giong 1.6.13 · https://giong.run/docs/cli/record/ · source: https://github.com/giong-run/Giong/blob/v1.6.13/giong-cli/README.md#giong-record
+> giong 1.6.14 · https://giong.run/docs/cli/record/ · source: https://github.com/giong-run/Giong/blob/v1.6.14/giong-cli/README.md#giong-record
 
 ```sh
 giong record list [--route TEXT] [--method M] [--status 404|4xx] [--limit N] [--from LOG]

@@ -1,6 +1,6 @@
 # giong doctor
 
-> giong 1.6.13 · https://giong.run/docs/cli/doctor/ · source: https://github.com/giong-run/Giong/blob/v1.6.13/giong-cli/README.md#giong-doctor
+> giong 1.6.14 · https://giong.run/docs/cli/doctor/ · source: https://github.com/giong-run/Giong/blob/v1.6.14/giong-cli/README.md#giong-doctor
 
 ```sh
 giong doctor [--machine] [--offline]
