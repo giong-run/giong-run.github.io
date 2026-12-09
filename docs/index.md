@@ -195,7 +195,7 @@ Every error giong raises starts with a code, says what went wrong and how to fix
 GIONG-E0102: no address found for db.internal. Fix: check the spelling of the name, /etc/hosts, and the DNS servers in /etc/resolv.conf (in a container, the network it is attached to). See https://github.com/giong-run/Giong/blob/v1.6.15/docs/errors/E0102.md
 ```
 
-All 319 codes: https://giong.run/docs/errors.md
+All 321 codes: https://giong.run/docs/errors.md
 
 ## When giong is the wrong choice
 
