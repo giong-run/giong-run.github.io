@@ -1,6 +1,6 @@
 # giong-flate
 
-> giong 1.6.15 · https://giong.run/docs/giong-flate/ · source: https://github.com/giong-run/Giong/blob/v1.6.15/giong-flate/README.md
+> giong 1.6.16 · https://giong.run/docs/giong-flate/ · source: https://github.com/giong-run/Giong/blob/v1.6.16/giong-flate/README.md
 
 deflate ([RFC 1951](https://www.rfc-editor.org/rfc/rfc1951)), zlib
 ([RFC 1950](https://www.rfc-editor.org/rfc/rfc1950)) and gzip
@@ -59,8 +59,8 @@ what is wrong and where:
 
 ## Measured against miniz_oxide
 
-Silesia corpus, one thread, from [`bench/flate.sh`](https://github.com/giong-run/Giong/blob/v1.6.15/bench/flate.sh) (raw data and every
-loss in [bench/results/flate](https://github.com/giong-run/Giong/blob/v1.6.15/bench/results/flate/README.md)):
+Silesia corpus, one thread, from [`bench/flate.sh`](https://github.com/giong-run/Giong/blob/v1.6.16/bench/flate.sh) (raw data and every
+loss in [bench/results/flate](https://github.com/giong-run/Giong/blob/v1.6.16/bench/results/flate/README.md)):
 
 | | giong-flate | miniz_oxide |
 |---|---|---|

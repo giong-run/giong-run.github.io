@@ -1,6 +1,6 @@
 # Error codes
 
-> giong 1.6.15 · https://giong.run/docs/errors/ · source: https://github.com/giong-run/Giong/blob/v1.6.15/docs/errors/README.md
+> giong 1.6.16 · https://giong.run/docs/errors/ · source: https://github.com/giong-run/Giong/blob/v1.6.16/docs/errors/README.md
 
 Every error giong raises itself starts with a code and ends with a link to its page here:
 
@@ -53,6 +53,7 @@ when it is no longer raised.
 | [GIONG-E0024](https://giong.run/docs/errors/E0024.md) | `DeadlineExceeded` | the deadline passed |
 | [GIONG-E0025](https://giong.run/docs/errors/E0025.md) | `ScopeCancelled` | the scope was cancelled |
 | [GIONG-E0026](https://giong.run/docs/errors/E0026.md) | `ScopeAlreadyRunning` | the scope is already running |
+| [GIONG-E0027](https://giong.run/docs/errors/E0027.md) | `WorkerBlocked` | a worker was blocked |
 | [GIONG-E0040](https://giong.run/docs/errors/E0040.md) | `RecordFailed` | the recording could not be written |
 | [GIONG-E0041](https://giong.run/docs/errors/E0041.md) | `RecordingInvalid` | not a recording giong can read |
 | [GIONG-E0042](https://giong.run/docs/errors/E0042.md) | `ReplayDiverged` | the replay diverged from the recording |
@@ -126,6 +127,12 @@ when it is no longer raised.
 | [GIONG-E0204](https://giong.run/docs/errors/E0204.md) | `FileTooLarge` | file too large to read into memory |
 | [GIONG-E0205](https://giong.run/docs/errors/E0205.md) | `OutsideRoot` | the path leads outside the root |
 
+## Metrics
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E0300](https://giong.run/docs/errors/E0300.md) | `MetricsMisuse` | invalid metric name, labels or buckets |
+
 ## giong-durable
 
 | Code | `Code::` | Meaning |
@@ -176,6 +183,7 @@ when it is no longer raised.
 | [GIONG-E1132](https://giong.run/docs/errors/E1132.md) | `WebSocketCompression` | cannot decompress WebSocket message |
 | [GIONG-E1133](https://giong.run/docs/errors/E1133.md) | `WebSocketQueueFull` | WebSocket send queue full |
 | [GIONG-E1134](https://giong.run/docs/errors/E1134.md) | `WebSocketConnect` | WebSocket upgrade refused |
+| [GIONG-E1135](https://giong.run/docs/errors/E1135.md) | `HttpServerOverloaded` | the server is overloaded |
 
 ## giong-web
 
@@ -194,6 +202,12 @@ when it is no longer raised.
 | [GIONG-E1211](https://giong.run/docs/errors/E1211.md) | `WebUnavailable` | a service the handler needs is unavailable |
 | [GIONG-E1212](https://giong.run/docs/errors/E1212.md) | `WebCorsRejected` | cross-origin request refused |
 | [GIONG-E1213](https://giong.run/docs/errors/E1213.md) | `WebConfig` | invalid giong-web setting |
+| [GIONG-E1214](https://giong.run/docs/errors/E1214.md) | `WebBadMultipart` | malformed multipart/form-data body |
+| [GIONG-E1215](https://giong.run/docs/errors/E1215.md) | `WebMultipartTooLarge` | multipart/form-data body over its limits |
+| [GIONG-E1216](https://giong.run/docs/errors/E1216.md) | `WebRateLimited` | too many requests |
+| [GIONG-E1217](https://giong.run/docs/errors/E1217.md) | `WebUnauthorized` | missing or invalid bearer token |
+| [GIONG-E1218](https://giong.run/docs/errors/E1218.md) | `WebRateLimitTableFull` | rate limit table full: requests passed uncounted |
+| [GIONG-E1220](https://giong.run/docs/errors/E1220.md) | `WebJwtKey` | invalid key for checking tokens |
 
 ## giong-mcp
 
@@ -284,6 +298,8 @@ when it is no longer raised.
 | [GIONG-E3209](https://giong.run/docs/errors/E3209.md) | `RedisPoolTimeout` | Redis pool wait timed out |
 | [GIONG-E3210](https://giong.run/docs/errors/E3210.md) | `RedisProtocol` | Redis protocol error |
 | [GIONG-E3211](https://giong.run/docs/errors/E3211.md) | `RedisTimeout` | Redis reply timed out |
+| [GIONG-E3212](https://giong.run/docs/errors/E3212.md) | `RedisCrossSlot` | keys in different cluster slots |
+| [GIONG-E3213](https://giong.run/docs/errors/E3213.md) | `RedisCluster` | Redis Cluster unavailable |
 | [GIONG-E3601](https://giong.run/docs/errors/E3601.md) | `QuicConfig` | invalid QUIC configuration |
 | [GIONG-E3602](https://giong.run/docs/errors/E3602.md) | `QuicConnect` | cannot set up the QUIC connection |
 | [GIONG-E3603](https://giong.run/docs/errors/E3603.md) | `QuicConnectionLost` | the QUIC connection was lost |

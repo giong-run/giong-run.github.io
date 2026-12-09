@@ -1,6 +1,6 @@
 # Best practices
 
-> giong 1.6.15 · https://giong.run/docs/best-practices/ · source: https://github.com/giong-run/Giong/blob/v1.6.15/docs/BEST_PRACTICES.md
+> giong 1.6.16 · https://giong.run/docs/best-practices/ · source: https://github.com/giong-run/Giong/blob/v1.6.16/docs/BEST_PRACTICES.md
 
 How to build a service on giong that is correct the first time, fast without tuning, and
 easy to run. Each rule says why, so that a person or an agent can tell when it applies.
@@ -60,9 +60,11 @@ fn main() -> std::io::Result<()> {
 - **Per worker: `Rc<RefCell<T>>`**, built inside the worker's future. Never hold a
   `borrow_mut()` across an `.await`: another task on the same worker would panic on it.
 - **Across workers: immutable data in an `Arc`, atomics, or channels.** `giong::sync` has
-  `mpsc` (unbounded and bounded) and `oneshot`. Tokio's `sync` module (`Semaphore`,
-  `Notify`, `watch`, `broadcast`) needs no Tokio runtime and works on giong:
-  `tokio = { version = "1", default-features = false, features = ["sync"] }`.
+  `mpsc` (unbounded and bounded), `oneshot`, `broadcast` (every receiver gets every value)
+  and `watch` (the latest value, for configuration and state). For waiting on each other:
+  `Semaphore` to limit how many tasks do something at once, `Notify` to wake tasks without
+  data, and `Mutex` or `RwLock` only for data a task must hold across an `.await`; data
+  touched between awaits only is cheaper behind `std::sync::Mutex`.
 - **Work for another worker** goes through `Handle::spawn_on(worker, || async { .. })`, or
   `Handle::spawn_balanced(|| async { .. })` for the first idle one. A task never moves once
   it has started.
@@ -90,7 +92,7 @@ let hash = giong::spawn_compute(move || expensive(input)).await;
 - Thread-per-core has a cost to know about: a short request waits behind a long one on the
   same core, where Tokio's work stealing would move it. With one request in twenty
   computing for a millisecond, the short requests' p99 on giong was 1.3 to 1.7 times the
-  best runtime's ([benchmark lab](https://github.com/giong-run/Giong/blob/v1.6.15/docs/BENCHMARKS.md#benchmark-lab)). Move heavy computation off
+  best runtime's ([benchmark lab](https://github.com/giong-run/Giong/blob/v1.6.16/docs/BENCHMARKS.md#benchmark-lab)). Move heavy computation off
   the workers.
 - To find a blocked worker, ask the service: giong-mcp's `overview` warns about it and
   names the line that spawned the task ([Observe](#observe-the-running-service)).
@@ -202,7 +204,7 @@ let hash = giong::spawn_compute(move || expensive(input)).await;
 
 ## Choose the giong crate first
 
-For each job, take the first that fits ([Choosing crates](https://github.com/giong-run/Giong/blob/v1.6.15/README.md#choosing-crates)):
+For each job, take the first that fits ([Choosing crates](https://github.com/giong-run/Giong/blob/v1.6.16/README.md#choosing-crates)):
 
 1. **A giong crate**: giong-http (server and client), giong-web, giong-tls, giong-grpc,
    giong-proto, giong-quic, giong-postgres, giong-mysql, giong-redis, `giong::fs`,
@@ -237,7 +239,7 @@ claude mcp add --transport http giong http://127.0.0.1:7777/mcp \
 ## Deploy
 
 - **Production runs on Linux.** macOS and Windows are for developing and testing there:
-  every crate runs, correct but not tuned ([Platforms](https://github.com/giong-run/Giong/blob/v1.6.15/README.md#platforms)).
+  every crate runs, correct but not tuned ([Platforms](https://github.com/giong-run/Giong/blob/v1.6.16/README.md#platforms)).
 - **Containers need no settings**: where io_uring is blocked (Docker's and Kubernetes'
   default seccomp profiles, gVisor), giong runs on epoll and says so once on stderr. Allow
   io_uring for its full speed with the profile in [DEPLOYMENT.md](https://giong.run/docs/deployment.md), and
@@ -247,7 +249,7 @@ claude mcp add --transport http giong http://127.0.0.1:7777/mcp \
 - **One process owns a port.** `bind` refuses a port another process holds, so a service
   started twice fails the second time instead of quietly splitting the traffic. Stop the old
   process before starting the new one, or run the two on different ports behind the load
-  balancer; [DEPLOYMENT.md](https://github.com/giong-run/Giong/blob/v1.6.15/docs/DEPLOYMENT.md#restarting-on-the-same-port) has the other ways and
+  balancer; [DEPLOYMENT.md](https://github.com/giong-run/Giong/blob/v1.6.16/docs/DEPLOYMENT.md#restarting-on-the-same-port) has the other ways and
   what the load balancer should do.
 
 ## Performance

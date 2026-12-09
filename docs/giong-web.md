@@ -1,13 +1,13 @@
 # giong-web
 
-> giong 1.6.15 · https://giong.run/docs/giong-web/ · source: https://github.com/giong-run/Giong/blob/v1.6.15/giong-web/README.md
+> giong 1.6.16 · https://giong.run/docs/giong-web/ · source: https://github.com/giong-run/Giong/blob/v1.6.16/giong-web/README.md
 
 Routing, middleware and JSON for HTTP services on the [giong](https://giong.run/docs/giong.md) runtime, on top of [`giong-http`](https://giong.run/docs/giong-http.md). A handler is a plain `async fn`; every error, yours or the framework's, is answered as a problem+json body with a stable code (the three answers `giong-http` gives before a request reaches the app are the [exception](#errors)). No macros, no Tokio.
 
 ```toml
 [dependencies]
-giong = "1.6.15"
-giong-web = { version = "1.6.15", features = ["serde"] }
+giong = "1.6.16"
+giong-web = { version = "1.6.16", features = ["serde"] }
 serde = { version = "1", features = ["derive"] }
 ```
 
@@ -79,9 +79,9 @@ fn main() -> std::io::Result<()> {
 - **A panic fails one request, not the connection.** A handler or middleware that panics is answered with a `500` (`GIONG-E1210`) whose logged cause is the panic's message, with the request id and the log line of any other error; the connection, and over HTTP/2 every other request on it, carries on. (With `panic = "abort"` the process still stops.)
 - **Typed parameters.** `req.param::<u64>("id")?` and `req.query_param::<u32>("page")?` parse into any `FromStr` type. A value that does not parse is a `400` naming the parameter, the value and the type expected. With `serde`, `req.query::<T>()` reads the whole query string into a struct and `req.json::<T>()` the body; their string fields are `String`, or `Cow<'a, str>` with `#[serde(borrow)]`, never `&str`, which cannot hold an escaped value (giong-web answers that `500` with a cause that says so, rather than blame the client). Both query APIs follow one strict rule: a key that is read appears once, and the whole query string is valid percent-encoding, or the answer is a `400`.
 - **Routing that answers what it can for you.** Patterns with parameters (`/users/{id}`) and a catch-all (`/files/{*path}`). A literal segment wins over a parameter and a parameter over a catch-all, with backtracking, so `/users/me` and `/users/{id}` live side by side. `HEAD` is answered by the `GET` route, `OPTIONS` and `405` with `Allow` for every path, and a `404` for `/users/` asks "did you mean /users?" when that route exists.
-- **Errors that explain themselves.** Every error answer is an [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem+json body with a code an agent or a client can match on, and the request id when there is one. The codes giong-web uses itself (`GIONG-E1201` to `GIONG-E1213`) each have a page with the cause and the fix in [docs/errors](https://giong.run/docs/errors.md).
+- **Errors that explain themselves.** Every error answer is an [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem+json body with a code an agent or a client can match on, and the request id when there is one. The codes giong-web uses itself (`GIONG-E1201` to `GIONG-E1218`) each have a page with the cause and the fix in [docs/errors](https://giong.run/docs/errors.md).
 - **Mistakes in the program fail at startup, not on the first request.** Two routes that would answer the same requests, a pattern that is not valid, or middleware settings that cannot work (any origin with credentials) panic with a code and the line that added them.
-- **Middleware is one `async fn`.** They run in the order added, and those of a nested router only for its routes and the `404`, `405` and preflight answers under its prefix. Included: request ids, JSON-line logs, CORS, gzip and timeouts, and with the `tracing` feature a `tracing` span per request.
+- **Middleware is one `async fn`.** They run in the order added, and those of a nested router only for its routes and the `404`, `405` and preflight answers under its prefix. Included: request ids, JSON-line logs, request metrics for Prometheus, CORS, rate limits, gzip and timeouts, and with the `tracing` feature a `tracing` span per request.
 - **Bodies of any size.** The routes of a router with `stream_bodies(max)` read their request body as it arrives; any handler can write its response body as it is produced. See "Streaming".
 - **Tested without a socket.** `App::handle(request)` answers a `Request` built with `Request::from_bytes`, so routes and middleware are tested with plain unit tests.
 - **Per-worker and lock-free.** The app, its state and its middleware live on one worker. A worker that compresses a large body yields to the others' requests every 64 KiB.
@@ -155,6 +155,7 @@ async fn file(req: Req<State>) -> Result<Response, Error> {
 | 500 | `GIONG-E1210` | the handler failed, or a handler or middleware panicked; the cause is logged, never sent |
 | 503 | `GIONG-E1211` | a database or service the handler needs cannot be reached (giong's connect, timeout and pool errors); `Retry-After: 1`. A statement the database cancelled at its own statement timeout (`GIONG-E3004`) is not among them: it is a `500` |
 | 403 | `GIONG-E1212` | a CORS preflight that `Cors` refused, saying which of origin, method or header |
+| 429 | `GIONG-E1216` | `RateLimit`: the client is over its limit; `Retry-After` says when to come back |
 
 Your own errors take your own codes: `Error::not_found("user_not_found", "no user 42")`, `Error::conflict(..)`, `Error::new(429, "rate_limited", ..).with_header("Retry-After", "30")`. `Error::new` and `with_header` panic on a status outside `400..=599` and on a header value with a control character, which suits literals; a status or a value that comes from elsewhere goes through `Error::from_status` (anything else becomes `502`, the status given logged) and `try_with_header` (`Err` gives the error back without the header). `Error::of(&response)` reads the error back from a response, for middleware and tests. Every error response has `Cache-Control: no-store`.
 
@@ -191,15 +192,17 @@ impl<S: 'static> Middleware<S> for RequireAuth {
 | `RequestId::new()` | gives every request an id (`req.request_id()`) and sends it back in `X-Request-Id` | ids made here; an incoming one is used only with `.trust_incoming(true)` |
 | `Logger::new(Sink::Stdout)` | one JSON line per request: time, method, path, route, status, duration, bytes, request id, peer, worker, and for errors the code, detail and cause | query strings left out (`.include_query(true)`); written by a background thread, never on the worker |
 | `Cors::new()` | answers preflights and adds `Access-Control-Allow-*` for the origins named; on the outermost router or a nested one, before any credentials check (preflights carry none) | no origin allowed until named with `.allow_origin(..)`; methods `GET`, `HEAD`, `POST`; no extra headers |
+| `RateLimit::per_ip(name, n, per)` | answers `429` (`GIONG-E1216`, `Retry-After`) to a client past `n` requests per `per`, and tells every client what it has left in the IETF draft's `RateLimit` field; `per_key(.., \|req\| ..)` counts by an API key or user instead of the address | bursts of `n` (`.burst(..)`); one table per name for the whole process, shared by every worker; at most 100,000 keys (`.max_keys(..)`), past which new keys pass uncounted rather than lock anyone out (`GIONG-E1218` on stderr); behind a proxy, count by the header it sets |
 | `Compression::new()` | gzip for clients that accept it | level 1, bodies from 1 KiB to 16 MiB; text, JSON, JavaScript, XML (SVG too) and WebAssembly |
 | `Timeout::new(d)` | answers `503` (`GIONG-E1209`) when the handler takes longer than `d` | not for routes that stream their request body |
 | `Record::new(Sink::Stdout)` | for development: one `exchange` JSON line per answered request with both sides, headers and bodies (up to 64 KiB each, `.max_body(n)`), so that `giong test record` can turn real requests into tests | secret headers (`Authorization`, `Cookie`, `Set-Cookie`, `X-Api-Key`, and any named like a secret, such as `X-Session-Token`) and query parameters, form fields (urlencoded and multipart) and JSON keys named like secrets (`password`, `token`, `api_key`, `card`, ...) written as `[redacted]`, more with `.redact_header(..)` and `.redact_field(..)`, fewer with `.keep_field(..)`; add it only when you want recordings, such as when `GIONG_RECORD` is set; in a release build only with the `dev` feature (otherwise `Record::new` panics with `GIONG-E1213`) |
+| `Metrics::new(&registry)` | times every request into `http_server_request_duration_seconds` of a `giong::metrics::Registry`, by method, route pattern and status (OpenTelemetry's stable HTTP server metric); serve it with `.get("/metrics", metrics::route(&registry))`, OpenMetrics or the older Prometheus text as the scraper asks | OpenTelemetry's buckets, 5 ms to 10 s (`.buckets(..)`); about 430 instructions per request |
 | `Trace::new()` (feature `tracing`) | runs each request in a `tracing` span with OpenTelemetry's field names (`http.request.method`, `url.path`, `http.route`, `http.response.status_code`, `client.address`) plus `request_id` and `worker`, ended by one event; a `5xx` at `ERROR` with its code and cause | instead of `Logger`, or beside it |
 
 `Compression` compresses with giong-flate, Gióng's own deflate in Rust. It
 takes 12% to 60% less time per body than miniz_oxide, which it replaced, with
 output of the same size or smaller
-([bench/results/web-fast-gzip/giong-flate](https://github.com/giong-run/Giong/blob/v1.6.15/bench/results/web-fast-gzip/giong-flate/README.md)).
+([bench/results/web-fast-gzip/giong-flate](https://github.com/giong-run/Giong/blob/v1.6.16/bench/results/web-fast-gzip/giong-flate/README.md)).
 
 With the `fast-gzip` feature, `Compression` gzips bodies of up to 16 KiB at
 level 1 (the default) with libdeflate, a C library, in one call. That takes
@@ -208,7 +211,7 @@ output is 14% to 36% smaller (same measurement). Measured as a whole service
 against miniz_oxide, before giong-flate replaced it, it was 31% less CPU per
 request and 46% more requests per second on one worker (43.5% on four) for an
 8 KiB JSON response, with the same answers
-([bench/results/web-fast-gzip](https://github.com/giong-run/Giong/blob/v1.6.15/bench/results/web-fast-gzip/README.md)).
+([bench/results/web-fast-gzip](https://github.com/giong-run/Giong/blob/v1.6.16/bench/results/web-fast-gzip/README.md)).
 Larger bodies and other levels keep giong-flate, which yields between 64 KiB
 chunks. The feature needs a C compiler to build, and each worker
 keeps one libdeflate compressor and a 16 KiB output buffer.
@@ -261,6 +264,59 @@ let app = Router::new().get("/events", events).nest("/api", uploads).build(());
 - `?` on a body error answers `413` (`GIONG-E1111`, past `max`) or `400` (`GIONG-E1112` cut short, `GIONG-E1113` malformed). A body announced past `max` gets `413` before the handler runs. `req.json()` on a streaming route is a `500` whose logged cause says to read the stream.
 - `Timeout` does not limit a streaming route, whose handler runs while the body arrives; each piece still has the server's `request_timeout`. Work done once the body is in (a database call, an upstream request) needs its own limit: wrap it in `giong::time::timeout` (the `Timeout` docs show how). `Compression` leaves streamed responses alone, and `Logger` writes `"bytes":null` for them.
 - A streamed response goes out chunked, each piece as soon as it is sent. `send` fails once the client has gone (noticed at the next write), so the producer stops.
+
+## Forms and uploads
+
+`req.multipart()` reads a `multipart/form-data` body one part at a time, and each part's data as it arrives. On a route of a router with `stream_bodies(max)`, the upload comes off the connection as the handler reads it; elsewhere, from the body already received (within the server's `max_body_size`).
+
+```rust,no_run
+use giong_web::{Error, Req, Response};
+
+async fn upload(req: Req) -> Result<Response, Error> {
+    let mut form = req.multipart()?;
+    let mut bytes = 0;
+    while let Some(mut field) = form.next_field().await? {
+        if field.file_name().is_some() {
+            while let Some(chunk) = field.chunk().await? {
+                bytes += chunk.len(); // write it to storage
+            }
+        } else {
+            let _value = field.text().await?;
+        }
+    }
+    Ok(Response::text(format!("{bytes} bytes")))
+}
+```
+
+`field.file_name()` is only the last component of what the client sent (after its last `/` or `\`; empty for `.` and `..`). Limits (`MultipartLimits`, through `req.multipart_with(..)`): 1,000 parts, 1 MiB for a field that is not a file, 8 KiB of header fields per part, files bounded by the route's limit. A malformed form is answered `400` with `GIONG-E1214`, one past a limit `413` with `GIONG-E1215`, one that is not a form `415` with `GIONG-E1208`. A part left unread is skipped by the next `next_field()`.
+
+## Logins with JSON Web Tokens
+
+With the `jwt` feature, `middleware::Jwt` checks the bearer token of every request to the routes it is layered on, and the handler reads the token's claims with `req.claims::<T>()` and `req.subject()`:
+
+```rust,ignore
+use giong_web::jwt::JwtKeys;
+use giong_web::middleware::Jwt;
+use giong_web::{Error, Req, Response, Router};
+
+#[derive(serde::Deserialize)]
+struct Claims {
+    sub: String,
+    scope: String,
+}
+
+async fn orders(req: Req) -> Result<Response, Error> {
+    let claims: Claims = req.claims()?;
+    Ok(Response::text(format!("orders of {} ({})", claims.sub, claims.scope)))
+}
+
+let keys = JwtKeys::new().jwks(&jwks_json)?; // the issuer's JWK Set, or .rsa_pem(..), .ec_pem(..), .ed25519_pem(..), .hmac(..)
+let api = Router::new()
+    .get("/orders", orders)
+    .layer(Jwt::new(keys).issuer("https://auth.example.com/").audience("orders-api"));
+```
+
+The key decides the algorithm, never the token: `EdDSA`, `ES256`, `ES384`, `RS256`/`384`/`512`, `PS256`/`384`/`512` and `HS256`/`384`/`512` are checked with ring (`ES384` with giong-tls's own P-384, 1.3 times as fast as aws-lc), each only with a key made for it, so `alg: none` and HMAC signed with a public key are refused. A token must be at most 8 KiB, carry an `exp` that has not passed, and match the issuer and audience set; `nbf` and `iat` are checked when present, with 60 s of leeway (`.leeway(..)`). A missing or bad token is answered `401` with `GIONG-E1217`, the check that failed in the detail and `WWW-Authenticate: Bearer`. `.optional()` lets requests without a token through, for routes that serve everyone. Keys that cannot be used (RSA under 2,048 bits, a curve not supported, a private key given as the public one) are refused when added, with `GIONG-E1220`. Fetching a JWK Set from the issuer's URL and refreshing it is not built in yet: fetch it with giong-http's client at startup.
 
 ## Testing
 
@@ -317,10 +373,10 @@ With middleware:
 
 - **1.3 times axum on small JSON answers, 1.8 times on the list of users, 1.9 to 2.3 times with middleware.** The routes, the parameters and serde cost giong-web about 5% against giong-http's bare handler on `/json`. giong-http's `/users` is faster because it writes its JSON by hand, without serde or the 200 small strings the handler builds; giong-web and axum run the same handler.
 - **`/compute` is the handler's time,** the same for both within noise (giong-web's range 3.66–4.01k, axum's 3.58–4.07k). Its p99 is higher on giong-web (22.9 against 18.5 ms), as it is on giong-http (24.2 ms). Our guess, not measured: a worker runs every ready request before it reads its sockets again, so when each costs 250 µs of CPU, some wait for a whole batch.
-- **Pipelined requests** (16 per write): axum stays at 18k, as in the [main benchmark](https://github.com/giong-run/Giong/blob/v1.6.15/docs/BENCHMARKS.md#throughput-at-50-connections); we have not looked into why. giong-http reads a pipeline and answers it as a batch.
+- **Pipelined requests** (16 per write): axum stays at 18k, as in the [main benchmark](https://github.com/giong-run/Giong/blob/v1.6.16/docs/BENCHMARKS.md#throughput-at-50-connections); we have not looked into why. giong-http reads a pipeline and answers it as a batch.
 - Resident memory after the run: 6.6 MB for giong-web, 5.2 MB for axum.
 
-HTTPS and a database behind the handlers are measured with the [example REST API](https://github.com/giong-run/Giong/blob/v1.6.15/examples/rest-api/README.md#performance). Not measured yet: several cores, and middleware one at a time. Results are in `bench/results/web/`.
+HTTPS and a database behind the handlers are measured with the [example REST API](https://github.com/giong-run/Giong/blob/v1.6.16/examples/rest-api/README.md#performance). Not measured yet: several cores, and middleware one at a time. Results are in `bench/results/web/`.
 
 ## Features
 
@@ -328,17 +384,18 @@ HTTPS and a database behind the handlers are measured with the [example REST API
 |---|---|
 | `serde` | `req.json::<T>()`, `req.query::<T>()` and `json(status, &value)`, through serde and giong-json (strict: a repeated key, nesting past 128 or a float too large is refused) |
 | `tls` | `Server::serve_tls`, through giong-http: HTTP/2 or HTTP/1.1, as ALPN picks |
-| `websocket` | `giong_web::websocket`, giong-http's WebSocket: a route answers with `websocket::upgrade(req.http(), &config, \|ws\| ...)` (see [its section](https://github.com/giong-run/Giong/blob/v1.6.15/giong-http/README.md#websocket)) |
+| `websocket` | `giong_web::websocket`, giong-http's WebSocket: a route answers with `websocket::upgrade(req.http(), &config, \|ws\| ...)` (see [its section](https://github.com/giong-run/Giong/blob/v1.6.16/giong-http/README.md#websocket)) |
 | `tracing` | `middleware::Trace`, through `tracing` 0.1 |
+| `jwt` | `middleware::Jwt`, `giong_web::jwt::JwtKeys`, `req.claims::<T>()` and `req.subject()`: bearer tokens checked with ring and giong-tls's own P-384 (implies `serde`) |
 
-Apps are served over HTTP/2 as well as HTTP/1.1, with nothing to change: giong-http turns each HTTP/2 stream into the request a handler already knows (see [its HTTP/2 section](https://github.com/giong-run/Giong/blob/v1.6.15/giong-http/README.md#http2)). Over TLS, ALPN picks the protocol; without TLS, a client that knows the server speaks HTTP/2 (prior knowledge) gets it on the same port.
+Apps are served over HTTP/2 as well as HTTP/1.1, with nothing to change: giong-http turns each HTTP/2 stream into the request a handler already knows (see [its HTTP/2 section](https://github.com/giong-run/Giong/blob/v1.6.16/giong-http/README.md#http2)). Over TLS, ALPN picks the protocol; without TLS, a client that knows the server speaks HTTP/2 (prior knowledge) gets it on the same port.
 
 ## Not there yet
 
-Cookies and sessions, forms and multipart bodies, serving static files, and compressions other than gzip. The crate has had no independent security audit.
+Cookies and sessions, serving static files, and compressions other than gzip. The crate has had no independent security audit.
 
 ## Tests
 
-`cargo test -p giong-web --all-features`: 36 tests without a socket, most through `App::handle`: text beating parameters beating catch-alls, `HEAD`, `404` with its hint, `405` and `OPTIONS` with `Allow` (the union of every route that matches the path), parameters that do not parse and a parameter the route lacks, `..`, `.`, NUL and `%2F` refused in parameters, query strings, errors from `?`, state and nested routers, the order middleware run in and which routes they see, the router's own `404`, `405` and `OPTIONS` answers passing through a nested router's middleware, a middleware answering by itself and passing values to the handler, closures, the startup panics for bad and duplicate routes; a panicking handler or middleware answered `500` and logged once; request ids (made, trusted only when asked, sent back), log lines and their fields, long paths cut in them, a line for a request dropped before its response, timeouts, CORS preflights allowed and refused and simple requests, on the outermost router and a nested one, every middleware setting that cannot work, gzip and when not to use it, `HEAD` with the headers of `GET`; JSON bodies in and out, `415`, `400` and `422`, escaped strings and the `500` for a `&str` field that cannot borrow, typed queries, a repeated key and a bad escape refused by both query APIs. 4 tests over real TCP with giong-http's client, over HTTP/1.1 and HTTP/2: gzip on the wire for `GET` and `HEAD`, CORS, `405`, 50 requests on one kept-alive connection; a panic that leaves the connection, and the other HTTP/2 streams, alone. 5 tests of streamed bodies over real TCP: uploads past the server's body limit on a streaming route, `413` with its code for one past the route's limit, a slow upload that the timeout leaves alone, `req.json()` on a streaming route, a streamed response that passes through every middleware untouched. 8 tests of the route list: order, nested prefixes and parameters, catch-alls, streaming limits and middleware counts, the JSON form, the apps alive on a thread (another thread's and dropped ones left out, 10,000 built and dropped apps not kept) and on each worker of a runtime. 14 tests of `Record`: both sides with every secret header redacted, secrets in queries, form bodies and JSON bodies (request and response) redacted, also in bodies that are not UTF-8, binary bodies in base64 that decode back, every byte value and non-UTF-8 header values still giving valid JSON, bodies cut at `max_body` and its limit, custom redaction, `404`s and panics recorded without the panic's message, streamed responses and request bodies marked (over real TCP, the handler still reading the body), no line for a request a timeout further out cancelled; 2 more in a release build without `dev`, where `Record::new` refuses with its code. 3 tests of `Trace` with a recording subscriber: the span's fields, the code and cause of errors, and the event for a request dropped before its response. 59 unit tests, among them 30,000 random route sets matched against a slow reference matcher (which works out `Allow` its own way), 4,000 random requests through every middleware with the checks below, bodies around the 64 KiB compression slice, giong codes found down an error's `source()` chain, a cause said once when an error already shows its source, and the log writer giving back memory and the slot of a thread that ended. 21 documentation examples.
+`cargo test -p giong-web --all-features`: 8 tests of `Jwt` (tokens signed with all 13 algorithm names pass, keys in PEM, PKCS #1 and a JWK Set; refused: no token, `alg: none`, HMAC with an RSA public key, a token claiming another key's algorithm, expired, not yet valid, issued in the future, another issuer or audience, `crit`, an unknown `kid`, encrypted and malformed tokens, one changed byte, claims that do not fit; keys too weak or of the wrong kind; optional logins), 4 tests of `RateLimit` (the `429`, `Retry-After` and both `RateLimit` fields, one count per IPv4 address and per IPv6 /64, keys from a header, requests without a key left alone, two routers and two workers sharing one table) and 4 tests of `Req::multipart` (fields and files from a body received whole, unread parts skipped, every refusal with its status and code, a 5 MB upload on a streaming route past the server's 4 KiB limit) and 36 tests without a socket, most through `App::handle`: text beating parameters beating catch-alls, `HEAD`, `404` with its hint, `405` and `OPTIONS` with `Allow` (the union of every route that matches the path), parameters that do not parse and a parameter the route lacks, `..`, `.`, NUL and `%2F` refused in parameters, query strings, errors from `?`, state and nested routers, the order middleware run in and which routes they see, the router's own `404`, `405` and `OPTIONS` answers passing through a nested router's middleware, a middleware answering by itself and passing values to the handler, closures, the startup panics for bad and duplicate routes; a panicking handler or middleware answered `500` and logged once; request ids (made, trusted only when asked, sent back), log lines and their fields, long paths cut in them, a line for a request dropped before its response, timeouts, CORS preflights allowed and refused and simple requests, on the outermost router and a nested one, every middleware setting that cannot work, gzip and when not to use it, `HEAD` with the headers of `GET`; JSON bodies in and out, `415`, `400` and `422`, escaped strings and the `500` for a `&str` field that cannot borrow, typed queries, a repeated key and a bad escape refused by both query APIs. 4 tests over real TCP with giong-http's client, over HTTP/1.1 and HTTP/2: gzip on the wire for `GET` and `HEAD`, CORS, `405`, 50 requests on one kept-alive connection; a panic that leaves the connection, and the other HTTP/2 streams, alone. 5 tests of streamed bodies over real TCP: uploads past the server's body limit on a streaming route, `413` with its code for one past the route's limit, a slow upload that the timeout leaves alone, `req.json()` on a streaming route, a streamed response that passes through every middleware untouched. 8 tests of the route list: order, nested prefixes and parameters, catch-alls, streaming limits and middleware counts, the JSON form, the apps alive on a thread (another thread's and dropped ones left out, 10,000 built and dropped apps not kept) and on each worker of a runtime. 14 tests of `Record`: both sides with every secret header redacted, secrets in queries, form bodies and JSON bodies (request and response) redacted, also in bodies that are not UTF-8, binary bodies in base64 that decode back, every byte value and non-UTF-8 header values still giving valid JSON, bodies cut at `max_body` and its limit, custom redaction, `404`s and panics recorded without the panic's message, streamed responses and request bodies marked (over real TCP, the handler still reading the body), no line for a request a timeout further out cancelled; 2 more in a release build without `dev`, where `Record::new` refuses with its code. 3 tests of `Trace` with a recording subscriber: the span's fields, the code and cause of errors, and the event for a request dropped before its response. 91 unit tests, among them 30,000 random route sets matched against a slow reference matcher (which works out `Allow` its own way), the rate limiter against a reference model over 60,000 random request times, strict base64url, JWT claims checks and 3,000 random and altered tokens, its full table dropping empty buckets then failing open, 4,000 random requests through every middleware with the checks below, bodies around the 64 KiB compression slice, giong codes found down an error's `source()` chain, a cause said once when an error already shows its source, and the log writer giving back memory and the slot of a thread that ended. 21 documentation examples.
 
-Two fuzz targets in `fuzz/` (`cargo +nightly fuzz run request`, or `routes`): `routes` checks that the route table finds the route a slow reference finds, with the same parameters, or the same `404`, `405` or `OPTIONS` answer; `request` sends any bytes as a request to an app with every middleware and checks that the answer is well formed: a valid status and headers, a problem+json body with a code for every error, gzip only when asked and decoding to what the handler wrote, one log line that is JSON and agrees with the response, and the request id sent back. 5.4 million inputs ran without a failure when the crate was added; CI fuzzes both every night.
+Fuzz targets in `fuzz/` (`cargo +nightly fuzz run request`, or `routes`, `gzip`, `multipart`, `jwt`); `jwt` reads its input as a token, then signs a token carrying it and checks that the token passes and that the same token changed at one byte does not (2.5 million inputs clean when it was added); `multipart` reads its input as a form whole and in pieces of sizes the input picks and checks that both reads give the same parts or the same kind of error (1.9 million inputs clean when it was added). Of the others: `routes` checks that the route table finds the route a slow reference finds, with the same parameters, or the same `404`, `405` or `OPTIONS` answer; `request` sends any bytes as a request to an app with every middleware and checks that the answer is well formed: a valid status and headers, a problem+json body with a code for every error, gzip only when asked and decoding to what the handler wrote, one log line that is JSON and agrees with the response, and the request id sent back. 5.4 million inputs ran without a failure when the crate was added; CI fuzzes both every night.

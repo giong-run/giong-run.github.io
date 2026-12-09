@@ -38,7 +38,7 @@
     <a class="brand" href="/" aria-label="giong, home"><picture><source media="(prefers-color-scheme: light)" srcset="/assets/giong-mark-light.svg"><img src="/assets/giong-mark.svg" alt="" width="28" height="28"></picture><span>giong</span></a>
     <nav class="nav" aria-label="Site"><a href="/docs/" aria-current="page">Docs</a><a href="/crates/">Crates</a><a href="/benchmarks/">Benchmarks</a><a href="/roadmap/">Roadmap</a><a href="/releases/">Releases</a><a href="/docs/agent-skill/">Agent skill</a></nav>
     <div class="hdr-side">
-      <a class="ver" href="/releases/#v1-6-15" title="Release notes for v1.6.15">v1.6.15</a>
+      <a class="ver" href="/releases/#v1-6-16" title="Release notes for v1.6.16">v1.6.16</a>
       <a class="icon-btn" href="https://github.com/giong-run/Giong" aria-label="giong on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
       <a class="icon-btn hide-sm" href="https://x.com/giongrun" aria-label="giong on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.59-6.64 7.59H.47l8.6-9.83L0 1.15h7.59l5.25 6.93Zm-1.29 19.5h2.04L6.49 3.24H4.3Z"/></svg></a>
       <button class="icon-btn theme" type="button" aria-label="Switch between light and dark" hidden>
@@ -77,12 +77,12 @@ assert_eq!(back, body);
 <p>Levels are zlib's: 0 stores, 1 is the fastest, 6 the usual balance, 9 the smallest. Each block is written as dynamic Huffman, fixed Huffman or stored, whichever is smallest.</p></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-1" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="limits-and-errors">Limits and errors</h2>
 <p>Every way to decompress takes a limit on the output, so a small input that expands to gigabytes (a decompression bomb) is refused instead of filling memory. Errors carry a code, what is wrong and where:</p>
 <div class="table-scroll"><table><thead><tr><th>Code</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><a href="/docs/errors/E4201/">GIONG-E4201</a></td><td><code>Damaged</code></td><td>the stream breaks the format</td></tr><tr><td><a href="/docs/errors/E4202/">GIONG-E4202</a></td><td><code>Truncated</code></td><td>the stream ends early</td></tr><tr><td><a href="/docs/errors/E4203/">GIONG-E4203</a></td><td><code>TooLarge</code></td><td>the output would pass the limit</td></tr><tr><td><a href="/docs/errors/E4204/">GIONG-E4204</a></td><td><code>Checksum</code></td><td>the zlib or gzip checksum or length does not match</td></tr><tr><td><a href="/docs/errors/E4205/">GIONG-E4205</a></td><td><code>Header</code></td><td>the zlib or gzip header is not valid</td></tr><tr><td><a href="/docs/errors/E4206/">GIONG-E4206</a></td><td><code>TrailingData</code></td><td>bytes follow the end of the stream</td></tr></tbody></table></div></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-2" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="measured-against-miniz_oxide">Measured against miniz_oxide</h2>
-<p>Silesia corpus, one thread, from <a href="https://github.com/giong-run/Giong/blob/v1.6.15/bench/flate.sh"><code>bench/flate.sh</code></a> (raw data and every loss in <a href="https://github.com/giong-run/Giong/blob/v1.6.15/bench/results/flate/README.md">bench/results/flate</a>):</p>
+<p>Silesia corpus, one thread, from <a href="https://github.com/giong-run/Giong/blob/v1.6.16/bench/flate.sh"><code>bench/flate.sh</code></a> (raw data and every loss in <a href="https://github.com/giong-run/Giong/blob/v1.6.16/bench/results/flate/README.md">bench/results/flate</a>):</p>
 <div class="table-scroll"><table><thead><tr><th></th><th>giong-flate</th><th>miniz_oxide</th></tr></thead><tbody><tr><td>level 1: size, compression speed</td><td><strong>37.2%</strong>, <strong>233 MB/s</strong></td><td>41.3%, 208 MB/s</td></tr><tr><td>level 6: size, compression speed</td><td><strong>31.87%</strong>, <strong>88.6 MB/s</strong></td><td>32.13%, 32.5 MB/s</td></tr><tr><td>level 9: size, compression speed</td><td><strong>31.50%</strong>, <strong>36.0 MB/s</strong></td><td>31.99%, 18.3 MB/s</td></tr><tr><td>decompression, same stream</td><td><strong>909 MB/s</strong></td><td>454 MB/s</td></tr><tr><td>8 KiB JSON body, level 1 / level 6</td><td><strong>10.3 / 39.1 µs</strong></td><td>14.7 / 66.2 µs</td></tr></tbody></table></div>
 <p>It is not the fastest: libdeflate (C) compresses 1.1 to 1.6 times as fast over the corpus, and libdeflate 1.27 decompresses 1.04 to 1.06 times as fast (967 against 909 MB/s on the same stream). Both the decoder and, from level 2, the compressor follow libdeflate's design, in safe Rust (the decoder's fast loop has a BMI2 copy, as libdeflate's does); at levels 6, 8 and 9 the output is within 0.06% of libdeflate's size. Where giong-flate loses to miniz_oxide, per file: mr compresses at 0.87 times its speed at level 1, and x-ray, reymont and xml are up to 1.5% larger at some levels.</p></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-3" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="how-it-is-checked">How it is checked</h2>
 <ul><li>Against miniz_oxide both ways (<code>tests/differential.rs</code>): every level of giong-flate read by miniz_oxide, miniz_oxide's streams read by giong-flate, input and output cut into pieces of every size, and damaged streams that one accepts and the other refuses.</li><li>Two fuzz targets (<code>fuzz/</code>): <code>decode</code> (against miniz_oxide, input in small pieces) and <code>round_trip</code> (every level, read back by both).</li><li>The checksums' vector code against the table code at every length around its block sizes, from every alignment and starting value, and in pieces (<code>checksum</code> tests); under Miri too, compiled for PCLMULQDQ and AVX2 (<code>scripts/check.sh miri</code>).</li></ul></section>
-    <p class="src-note">giong 1.6.15 · from <a href="https://github.com/giong-run/Giong/blob/v1.6.15/giong-flate/README.md">giong-flate/README.md</a> at v1.6.15</p>
-    <script type="text/markdown" id="md-0"><!-- giong 1.6.15, https://giong.run/docs/giong-flate/#use -->
+    <p class="src-note">giong 1.6.16 · from <a href="https://github.com/giong-run/Giong/blob/v1.6.16/giong-flate/README.md">giong-flate/README.md</a> at v1.6.16</p>
+    <script type="text/markdown" id="md-0"><!-- giong 1.6.16, https://giong.run/docs/giong-flate/#use -->
 
 ## Use
 
@@ -109,7 +109,7 @@ let step = d.decompress(&packed[..n], &mut out)?;
 | `Crc32`, `Adler32` | the checksums on their own |
 
 Levels are zlib's: 0 stores, 1 is the fastest, 6 the usual balance, 9 the smallest. Each
-block is written as dynamic Huffman, fixed Huffman or stored, whichever is smallest.</script><script type="text/markdown" id="md-1"><!-- giong 1.6.15, https://giong.run/docs/giong-flate/#limits-and-errors -->
+block is written as dynamic Huffman, fixed Huffman or stored, whichever is smallest.</script><script type="text/markdown" id="md-1"><!-- giong 1.6.16, https://giong.run/docs/giong-flate/#limits-and-errors -->
 
 ## Limits and errors
 
@@ -124,7 +124,7 @@ what is wrong and where:
 | [GIONG-E4203](../docs/errors/E4203.md) | `TooLarge` | the output would pass the limit |
 | [GIONG-E4204](../docs/errors/E4204.md) | `Checksum` | the zlib or gzip checksum or length does not match |
 | [GIONG-E4205](../docs/errors/E4205.md) | `Header` | the zlib or gzip header is not valid |
-| [GIONG-E4206](../docs/errors/E4206.md) | `TrailingData` | bytes follow the end of the stream |</script><script type="text/markdown" id="md-2"><!-- giong 1.6.15, https://giong.run/docs/giong-flate/#measured-against-miniz_oxide -->
+| [GIONG-E4206](../docs/errors/E4206.md) | `TrailingData` | bytes follow the end of the stream |</script><script type="text/markdown" id="md-2"><!-- giong 1.6.16, https://giong.run/docs/giong-flate/#measured-against-miniz_oxide -->
 
 ## Measured against miniz_oxide
 
@@ -145,7 +145,7 @@ MB/s on the same stream). Both the decoder and, from level 2, the compressor fol
 libdeflate's design, in safe Rust (the decoder's fast loop has a BMI2 copy, as
 libdeflate's does); at levels 6, 8 and 9 the output is within 0.06% of libdeflate's size.
 Where giong-flate loses to miniz_oxide, per file: mr compresses at 0.87 times its speed
-at level 1, and x-ray, reymont and xml are up to 1.5% larger at some levels.</script><script type="text/markdown" id="md-3"><!-- giong 1.6.15, https://giong.run/docs/giong-flate/#how-it-is-checked -->
+at level 1, and x-ray, reymont and xml are up to 1.5% larger at some levels.</script><script type="text/markdown" id="md-3"><!-- giong 1.6.16, https://giong.run/docs/giong-flate/#how-it-is-checked -->
 
 ## How it is checked
 
@@ -158,7 +158,7 @@ at level 1, and x-ray, reymont and xml are up to 1.5% larger at some levels.</sc
   sizes, from every alignment and starting value, and in pieces (`checksum` tests); under
   Miri too, compiled for PCLMULQDQ and AVX2 (`scripts/check.sh miri`).</script><script type="text/markdown" id="md-page"># giong-flate
 
-> giong 1.6.15 · https://giong.run/docs/giong-flate/ · source: https://github.com/giong-run/Giong/blob/v1.6.15/giong-flate/README.md
+> giong 1.6.16 · https://giong.run/docs/giong-flate/ · source: https://github.com/giong-run/Giong/blob/v1.6.16/giong-flate/README.md
 
 deflate ([RFC 1951](https://www.rfc-editor.org/rfc/rfc1951)), zlib
 ([RFC 1950](https://www.rfc-editor.org/rfc/rfc1950)) and gzip
@@ -217,8 +217,8 @@ what is wrong and where:
 
 ## Measured against miniz_oxide
 
-Silesia corpus, one thread, from [`bench/flate.sh`](https://github.com/giong-run/Giong/blob/v1.6.15/bench/flate.sh) (raw data and every
-loss in [bench/results/flate](https://github.com/giong-run/Giong/blob/v1.6.15/bench/results/flate/README.md)):
+Silesia corpus, one thread, from [`bench/flate.sh`](https://github.com/giong-run/Giong/blob/v1.6.16/bench/flate.sh) (raw data and every
+loss in [bench/results/flate](https://github.com/giong-run/Giong/blob/v1.6.16/bench/results/flate/README.md)):
 
 | | giong-flate | miniz_oxide |
 |---|---|---|
@@ -246,7 +246,7 @@ at level 1, and x-ray, reymont and xml are up to 1.5% larger at some levels.
 - The checksums' vector code against the table code at every length around its block
   sizes, from every alignment and starting value, and in pieces (`checksum` tests); under
   Miri too, compiled for PCLMULQDQ and AVX2 (`scripts/check.sh miri`).
-</script><script type="text/markdown" id="md-prompt">I am building a Rust service on giong 1.6.15, a thread-per-core async runtime with its own crates for HTTP, TLS, gRPC, databases and more, and no Tokio underneath. Use giong-flate as documented below.
+</script><script type="text/markdown" id="md-prompt">I am building a Rust service on giong 1.6.16, a thread-per-core async runtime with its own crates for HTTP, TLS, gRPC, databases and more, and no Tokio underneath. Use giong-flate as documented below.
 
 Rules for giong code:
 - Start the runtime with giong::Builder::new().shutdown_on_signals(true).build()?.run(|_worker| async { .. }); there are no macros. Build listeners, routers, pools and clients inside each worker's future.
@@ -259,11 +259,11 @@ More facts: https://giong.run/llms.txt. Best practices: https://giong.run/docs/b
 
 My task: <describe what to build or fix>
 
-Documentation of giong-flate, giong 1.6.15 (https://giong.run/docs/giong-flate.md):
+Documentation of giong-flate, giong 1.6.16 (https://giong.run/docs/giong-flate.md):
 
 # giong-flate
 
-> giong 1.6.15 · https://giong.run/docs/giong-flate/ · source: https://github.com/giong-run/Giong/blob/v1.6.15/giong-flate/README.md
+> giong 1.6.16 · https://giong.run/docs/giong-flate/ · source: https://github.com/giong-run/Giong/blob/v1.6.16/giong-flate/README.md
 
 deflate ([RFC 1951](https://www.rfc-editor.org/rfc/rfc1951)), zlib
 ([RFC 1950](https://www.rfc-editor.org/rfc/rfc1950)) and gzip
@@ -322,8 +322,8 @@ what is wrong and where:
 
 ## Measured against miniz_oxide
 
-Silesia corpus, one thread, from [`bench/flate.sh`](https://github.com/giong-run/Giong/blob/v1.6.15/bench/flate.sh) (raw data and every
-loss in [bench/results/flate](https://github.com/giong-run/Giong/blob/v1.6.15/bench/results/flate/README.md)):
+Silesia corpus, one thread, from [`bench/flate.sh`](https://github.com/giong-run/Giong/blob/v1.6.16/bench/flate.sh) (raw data and every
+loss in [bench/results/flate](https://github.com/giong-run/Giong/blob/v1.6.16/bench/results/flate/README.md)):
 
 | | giong-flate | miniz_oxide |
 |---|---|---|
@@ -372,7 +372,7 @@ at level 1, and x-ray, reymont and xml are up to 1.5% larger at some levels.
         <h2>Learn</h2>
         <a href="/docs/">Get started</a>
         <a href="/docs/#examples">Examples</a>
-        <a href="https://docs.rs/giong/1.6.15/giong/">API reference</a>
+        <a href="https://docs.rs/giong/1.6.16/giong/">API reference</a>
         <a href="/docs/#errors">Error codes</a>
         <a href="/docs/best-practices/">Best practices</a><a href="/docs/agent-skill/">Agent skill</a>
         <a href="/llms.txt">llms.txt</a>
