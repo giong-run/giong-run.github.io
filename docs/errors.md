@@ -1,6 +1,6 @@
 # Error codes
 
-> giong 1.6.16 · https://giong.run/docs/errors/ · source: https://github.com/giong-run/Giong/blob/v1.6.16/docs/errors/README.md
+> giong 1.6.17 · https://giong.run/docs/errors/ · source: https://github.com/giong-run/Giong/blob/v1.6.17/docs/errors/README.md
 
 Every error giong raises itself starts with a code and ends with a link to its page here:
 
@@ -70,6 +70,9 @@ when it is no longer raised.
 | [GIONG-E0058](https://giong.run/docs/errors/E0058.md) | `HandoffState` | a connection's hand-over state is not usable |
 | [GIONG-E0080](https://giong.run/docs/errors/E0080.md) | `BudgetFull` | the budget is at its limit |
 | [GIONG-E0081](https://giong.run/docs/errors/E0081.md) | `BudgetTooSmall` | a reservation larger than the budget |
+| [GIONG-E0082](https://giong.run/docs/errors/E0082.md) | `MemoryLimitRefused` | refused near the memory limit |
+| [GIONG-E0083](https://giong.run/docs/errors/E0083.md) | `MemoryLimitCut` | a connection closed to stay under the memory limit |
+| [GIONG-E0084](https://giong.run/docs/errors/E0084.md) | `MemoryLimitUnknown` | no cgroup memory limit to keep |
 | [GIONG-E0600](https://giong.run/docs/errors/E0600.md) | `SandboxProofFailed` | the sandbox's self-proof found an open door |
 | [GIONG-E0601](https://giong.run/docs/errors/E0601.md) | `SandboxNotConfigured` | there is no sandbox to seal |
 
@@ -207,7 +210,9 @@ when it is no longer raised.
 | [GIONG-E1216](https://giong.run/docs/errors/E1216.md) | `WebRateLimited` | too many requests |
 | [GIONG-E1217](https://giong.run/docs/errors/E1217.md) | `WebUnauthorized` | missing or invalid bearer token |
 | [GIONG-E1218](https://giong.run/docs/errors/E1218.md) | `WebRateLimitTableFull` | rate limit table full: requests passed uncounted |
+| [GIONG-E1219](https://giong.run/docs/errors/E1219.md) | `WebOtlpExport` | cannot export traces to the collector |
 | [GIONG-E1220](https://giong.run/docs/errors/E1220.md) | `WebJwtKey` | invalid key for checking tokens |
+| [GIONG-E1221](https://giong.run/docs/errors/E1221.md) | `WebOtlpConfig` | invalid OpenTelemetry setting |
 
 ## giong-mcp
 

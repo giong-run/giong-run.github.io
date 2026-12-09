@@ -1,13 +1,13 @@
 # giong-redis
 
-> giong 1.6.16 · https://giong.run/docs/giong-redis/ · source: https://github.com/giong-run/Giong/blob/v1.6.16/giong-redis/README.md
+> giong 1.6.17 · https://giong.run/docs/giong-redis/ · source: https://github.com/giong-run/Giong/blob/v1.6.17/giong-redis/README.md
 
 A Redis client and connection pool for the [giong](https://giong.run/docs/giong.md) runtime. It speaks RESP3 itself, encrypts with [`giong-tls`](https://giong.run/docs/giong-tls.md), and depends on nothing from the Tokio ecosystem.
 
 ```toml
 [dependencies]
-giong = "1.6.16"
-giong-redis = "1.6.16"
+giong = "1.6.17"
+giong-redis = "1.6.17"
 ```
 
 ```rust,no_run
@@ -319,7 +319,7 @@ Not there yet for clusters: reading from replicas, sharded Pub/Sub (`SSUBSCRIBE`
 
 ## Not there yet
 
-Reading from replicas through Sentinel, client-side caching (`CLIENT TRACKING` can be turned on with `query`, but a `Client` passes over the invalidations it brings), sharded Pub/Sub (`SSUBSCRIBE`), RESP2-only servers (Redis 5 and older), and streaming a large reply in pieces (a reply is collected in full, up to `max_reply_size`). Proxies that do not pass `HELLO 3` on (twemproxy, Envoy's Redis proxy) cannot be used, since the client speaks RESP3 only. An independent review before 1.0 found problems that have since been fixed (see the [changelog](https://github.com/giong-run/Giong/blob/v1.6.16/CHANGELOG.md)); the crate has had no outside security audit.
+Reading from replicas through Sentinel, client-side caching (`CLIENT TRACKING` can be turned on with `query`, but a `Client` passes over the invalidations it brings), sharded Pub/Sub (`SSUBSCRIBE`), RESP2-only servers (Redis 5 and older), and streaming a large reply in pieces (a reply is collected in full, up to `max_reply_size`). Proxies that do not pass `HELLO 3` on (twemproxy, Envoy's Redis proxy) cannot be used, since the client speaks RESP3 only. An independent review before 1.0 found problems that have since been fixed (see the [changelog](https://github.com/giong-run/Giong/blob/v1.6.17/CHANGELOG.md)); the crate has had no outside security audit.
 
 ## Tests
 

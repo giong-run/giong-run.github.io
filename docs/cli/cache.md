@@ -1,6 +1,6 @@
 # giong cache
 
-> giong 1.6.16 · https://giong.run/docs/cli/cache/ · source: https://github.com/giong-run/Giong/blob/v1.6.16/giong-cli/README.md#giong-cache
+> giong 1.6.17 · https://giong.run/docs/cli/cache/ · source: https://github.com/giong-run/Giong/blob/v1.6.17/giong-cli/README.md#giong-cache
 
 ```sh
 giong cache [status]
