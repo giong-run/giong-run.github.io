@@ -133,8 +133,8 @@ Every page is also Markdown, for agents:
 - [giong-flate](https://giong.run/docs/giong-flate.md): deflate, zlib and gzip in safe Rust: compression at levels 0 to 9 and decompression, in steps or at once, with a size limit against decompression bombs.
 - [giong-json](https://giong.run/docs/giong-json.md): JSON values and typed data in safe Rust: strict RFC 8259 and I-JSON reading with limits and coded errors, numbers kept exactly, and serde behind a feature, with no serde_json.
 - [giong-quic](https://giong.run/docs/giong-quic.md): QUIC (RFC 9000) on giong's UDP sockets, one endpoint per worker, with TLS 1.3 from rustls. It carries giong-http's HTTP/3 server and client.
-- [giong-tls](https://giong.run/docs/giong-tls.md): TLS 1.2 and 1.3 for servers and clients on rustls with ring. No OpenSSL.
-- [giong-http](https://giong.run/docs/giong-http.md): A small, strict HTTP/1.1 and HTTP/2 server with one async handler, and a client that speaks both.
+- [giong-tls](https://giong.run/docs/giong-tls.md): TLS 1.2 and 1.3 for servers and clients on rustls' handshake, with its own TLS 1.3 record layer and its own ML-KEM, ML-DSA, X25519 and P-384. No OpenSSL.
+- [giong-http](https://giong.run/docs/giong-http.md): A small, strict HTTP/1.1, HTTP/2 and HTTP/3 server with one async handler, and a client that speaks all three.
 - [giong-grpc](https://giong.run/docs/giong-grpc.md): gRPC servers and clients on giong-http's HTTP/2. Messages are read as giong-proto views without copies.
 - [giong-compat](https://giong.run/docs/giong-compat.md): AsyncRead, AsyncWrite and AsyncBufRead from Tokio and futures-io for giong's streams, so protocol crates that take a stream run on giong with no Tokio runtime.
 
@@ -177,8 +177,8 @@ Every page is also Markdown, for agents:
 - [giong-json](https://docs.rs/giong-json/1.6.17): JSON parsing and writing in safe Rust: strict, with limits and coded errors, and serde behind a feature.
 - [giong-grpc-build](https://docs.rs/giong-grpc-build/1.6.17): Generates giong-proto messages and gRPC services from .proto files at build time.
 - [giong-quic](https://docs.rs/giong-quic/1.6.17): QUIC on giong's own UDP sockets: endpoints, streams and 0-RTT, TLS 1.3 from rustls.
-- [giong-tls](https://docs.rs/giong-tls/1.6.17): TLS 1.2 and 1.3 for servers and clients on rustls. No OpenSSL.
-- [giong-http](https://docs.rs/giong-http/1.6.17): A strict HTTP/1.1 and HTTP/2 server, HTTPS behind a feature, and a pooled client.
+- [giong-tls](https://docs.rs/giong-tls/1.6.17): TLS 1.2 and 1.3 on rustls' handshake, its own record layer, post-quantum key exchange by default. No OpenSSL.
+- [giong-http](https://docs.rs/giong-http/1.6.17): A strict HTTP/1.1, HTTP/2 and HTTP/3 server and client, HTTPS and WebSocket behind features.
 - [giong-grpc](https://docs.rs/giong-grpc/1.6.17): gRPC servers and clients on giong-http's HTTP/2, messages read as giong-proto views.
 - [giong-postgres](https://docs.rs/giong-postgres/1.6.17): PostgreSQL client and pool; statements of every task pipeline together.
 - [giong-mysql](https://docs.rs/giong-mysql/1.6.17): MySQL and MariaDB client and pool, built the same way as giong-postgres.
@@ -203,7 +203,8 @@ All 331 codes: https://giong.run/docs/errors.md
 - **Not Tokio's ecosystem**: Crates that need the Tokio runtime (sqlx, reqwest, tonic's transport) do not run on giong. Crates generic over a Tokio or futures-io stream (h2, tokio-rustls) run through `giong-compat`, at the cost of a copy.
 - **TLS certificates**: Certificates are not reloaded for you. Kernel TLS is off by default: it pays off for large files, not for data in memory.
 - **Running tasks stay put**: New work can go to the least busy worker (`spawn_balanced`, `bind_balanced`), but a task never moves once it has started.
-- **Some gaps**: Names come from `/etc/hosts` and DNS, not mDNS or LDAP. Also missing: Unix datagram sockets, multicast, file locks.
+- **Some gaps**: Names come from `/etc/hosts` and DNS, not mDNS or LDAP. Also missing: multicast, file locks.
+- **Memory limit**: `Builder::memory_limit` (opt-in) reads the cgroup every millisecond near the limit: a burst that takes 1.5 times the limit at once still killed 12 of 18 runs, and during an allocation attack well-behaved clients get about 1% of their rate.
 
 - **Monoio** is the mature choice and runs in production at ByteDance. If you need a runtime proven in production at scale today, use it.
 - **Glommio** is built for storage engines: Direct I/O and priority scheduling are its strengths.

@@ -9,8 +9,8 @@ Every crate's README and the guides as they were released in v1.5.7, for code th
 - [giong-proto](https://giong.run/docs/1.5/giong-proto.md): Protocol Buffers decoded as views over the receive buffer. Strings, bytes, repeated fields and maps borrow from the input; encoding writes message structs whose fields borrow too.
 - [giong-grpc-build](https://giong.run/docs/1.5/giong-grpc-build.md): Generates giong-proto messages and, for each service, a trait, a server and a client from .proto files in build.rs. Parsed in Rust: no protoc to install.
 - [giong-quic](https://giong.run/docs/1.5/giong-quic.md): QUIC (RFC 9000) on giong's UDP sockets, one endpoint per worker, with TLS 1.3 from rustls. It carries giong-http's HTTP/3 server and client.
-- [giong-tls](https://giong.run/docs/1.5/giong-tls.md): TLS 1.2 and 1.3 for servers and clients on rustls with ring. No OpenSSL.
-- [giong-http](https://giong.run/docs/1.5/giong-http.md): A small, strict HTTP/1.1 and HTTP/2 server with one async handler, and a client that speaks both.
+- [giong-tls](https://giong.run/docs/1.5/giong-tls.md): TLS 1.2 and 1.3 for servers and clients on rustls' handshake, with its own TLS 1.3 record layer and its own ML-KEM, ML-DSA, X25519 and P-384. No OpenSSL.
+- [giong-http](https://giong.run/docs/1.5/giong-http.md): A small, strict HTTP/1.1, HTTP/2 and HTTP/3 server with one async handler, and a client that speaks all three.
 - [giong-grpc](https://giong.run/docs/1.5/giong-grpc.md): gRPC servers and clients on giong-http's HTTP/2. Messages are read as giong-proto views without copies.
 - [giong-postgres](https://giong.run/docs/1.5/giong-postgres.md): A PostgreSQL client and pool. The statements of every task pipeline over a few connections.
 - [giong-mysql](https://giong.run/docs/1.5/giong-mysql.md): A client and pool for MySQL 8 and MariaDB 10.6 or newer, built the same way as giong-postgres.
