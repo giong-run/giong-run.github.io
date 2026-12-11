@@ -1,6 +1,6 @@
 # Deployment
 
-> giong 1.6.17 · https://giong.run/docs/deployment/ · source: https://github.com/giong-run/Giong/blob/v1.6.17/docs/DEPLOYMENT.md
+> giong 1.6.18 · https://giong.run/docs/deployment/ · source: https://github.com/giong-run/Giong/blob/v1.6.18/docs/DEPLOYMENT.md
 
 giong is fastest on io_uring, which needs Linux 6.0 or newer (6.1 or newer recommended)
 and the three io_uring system calls: `io_uring_setup`, `io_uring_enter` and
@@ -26,7 +26,7 @@ giong::block_on(async {
 ```
 
 `giong-mcp`'s `overview` shows the same for each worker. The
-[benchmarks](https://github.com/giong-run/Giong/blob/v1.6.17/docs/BENCHMARKS.md#io_uring-against-epoll) have the measured difference.
+[benchmarks](https://github.com/giong-run/Giong/blob/v1.6.18/docs/BENCHMARKS.md#io_uring-against-epoll) have the measured difference.
 
 So a container needs no special settings to run giong. Allow io_uring, as this page shows,
 when you want its speed:
@@ -185,10 +185,56 @@ CI checks the bound: the `slow-uploads` job runs a server with one worker and wi
 a Docker container limited to 128 MiB, sends it hundreds of uploads that stop one byte short
 of their announced length, over HTTP/1.1 and HTTP/2, and fails if the container is
 OOM-killed or a well-behaved client mixed in stops getting answers
-([scripts/slow-uploads.sh](https://github.com/giong-run/Giong/blob/v1.6.17/scripts/slow-uploads.sh)). The same job then runs it in 48 MiB
+([scripts/slow-uploads.sh](https://github.com/giong-run/Giong/blob/v1.6.18/scripts/slow-uploads.sh)). The same job then runs it in 48 MiB
 and opens idle connections until it refuses them, and fails if the container is
 OOM-killed, if the connections it holds stop being served, or if it does not take new ones
-once those close ([scripts/idle-connections.sh](https://github.com/giong-run/Giong/blob/v1.6.17/scripts/idle-connections.sh)).
+once those close ([scripts/idle-connections.sh](https://github.com/giong-run/Giong/blob/v1.6.18/scripts/idle-connections.sh)).
+
+## Staying under the memory limit
+
+The settings above bound what giong-http holds; they do not see what the handlers allocate.
+`Builder::memory_limit` (off by default) watches the whole process instead, without
+counting allocations: a thread of the runtime reads the cgroup's working set (usage less
+inactive page cache, as kubelet counts it) and PSI memory pressure, every 50 ms, every 5 ms
+once half the limit is used and every millisecond within 10% of it, and steps down a ladder:
+
+| Left of the limit | What happens |
+|---|---|
+| 20%, or 10% pressure | workers give back the memory they keep for reuse |
+| 10% | servers pause connections that hold part of a request |
+| 5% | servers refuse new connections and requests: `503` with `Retry-After: 1`, `REFUSED_STREAM`, `H3_REQUEST_REJECTED` ([GIONG-E0082](https://giong.run/docs/errors/E0082.md)) |
+| 2%, and rising | the paused connection holding the most request bytes is closed, at most every 100 ms ([GIONG-E0083](https://giong.run/docs/errors/E0083.md)) |
+
+The thresholds keep twice the largest recent burst of growth in reserve, and a stage steps
+back down one at a time after 100 ms, so refused clients do not all return at once. Each
+change of stage is one JSON line on stderr; `Handle::memory()` and giong-mcp's `overview`
+show the limit, the use, the pressure and the stage.
+
+```rust,no_run
+let rt = giong::Builder::new()
+    .shutdown_on_signals(true)
+    .memory_limit(0) // the cgroup's limit: `docker run --memory`, `resources.limits.memory`
+    .build()?;
+# Ok::<(), std::io::Error>(())
+```
+
+`memory_limit(0)` without a cgroup limit fails at `build()` with
+[GIONG-E0084](https://giong.run/docs/errors/E0084.md); pass a number of bytes there instead, which also counts the
+process's resident memory.
+
+What it does and does not do, measured with attacks on giong-http in 64, 128 and 256 MiB
+containers ([bench/results/memory-limit](https://github.com/giong-run/Giong/blob/v1.6.18/bench/results/memory-limit/README.md)):
+
+- Allocation attacks: 42 of 54 runs survived with the limit, 23 of 54 without; ramps and
+  mixed loads 36 of 36 against 23 of 36. After the attack, 39 of the 42 surviving runs served
+  at least half their normal rate again within a second.
+- Bursts that take 1.5 times the limit at the same instant still killed 12 of 18 runs: the
+  memory is taken faster than a reading every millisecond can see. Bound what one request
+  may allocate.
+- While an allocation attack lasts, well-behaved clients get about 1% of their rate.
+- Floods of slow uploads, slow heads, HTTP/2 frames and connections survived 24 of 24 runs
+  with or without it (the budgets above hold them); in one case, 15,000 idle io_uring
+  connections at 64 MiB, the limit kept 0.27 of the normal rate against 0.65 without.
 
 ## Docker
 
@@ -253,7 +299,7 @@ on a 64-core node gets 2 workers. Tokio and `std::thread::available_parallelism`
 same way.
 
 A fraction is rounded down on purpose. Measured with the `defaults` example, wrk with 64
-connections, io_uring ([raw data](https://github.com/giong-run/Giong/blob/v1.6.17/bench/results/containers/cpu-quota.txt)):
+connections, io_uring ([raw data](https://github.com/giong-run/Giong/blob/v1.6.18/bench/results/containers/cpu-quota.txt)):
 
 | Quota | Workers | Requests/s | p99 |
 | --- | --- | --- | --- |
@@ -271,7 +317,7 @@ give a latency-sensitive service at least one whole CPU.
 
 Kubernetes CPU requests without a limit set no quota: the process sees every CPU of the node,
 and giong starts a worker for each. That costs little memory (about 0.4 MiB per worker under
-load, [raw data](https://github.com/giong-run/Giong/blob/v1.6.17/bench/results/containers/memory-workers.txt)), but the workers share the
+load, [raw data](https://github.com/giong-run/Giong/blob/v1.6.18/bench/results/containers/memory-workers.txt)), but the workers share the
 CPU time the pod gets. Pass the request to the program and use it, for example:
 
 ```yaml
@@ -366,9 +412,9 @@ the `rest-api` example stops in under half a second. Without it, run the contain
 
 ## Container image
 
-[examples/rest-api/Dockerfile](https://github.com/giong-run/Giong/blob/v1.6.17/examples/rest-api/Dockerfile) builds the `rest-api` example
+[examples/rest-api/Dockerfile](https://github.com/giong-run/Giong/blob/v1.6.18/examples/rest-api/Dockerfile) builds the `rest-api` example
 into a 44 MB image (distroless, glibc, no shell, an unprivileged user), and
-[compose.yaml](https://github.com/giong-run/Giong/blob/v1.6.17/examples/rest-api/compose.yaml) runs it with PostgreSQL and Redis, a CPU
+[compose.yaml](https://github.com/giong-run/Giong/blob/v1.6.18/examples/rest-api/compose.yaml) runs it with PostgreSQL and Redis, a CPU
 and a memory limit, and the lines that allow io_uring. Copy them for a service of your own:
 giong needs nothing in the image besides the program.
 
@@ -413,4 +459,4 @@ gVisor's network stack decides whether sockets may share a port when each one bi
 where Linux decides when the next one binds. giong finds out once per process which way
 the system works, and its workers share a port either way. CI runs the tests that bind
 one port from several workers, and a four-worker server, under gVisor
-([scripts/gvisor.sh](https://github.com/giong-run/Giong/blob/v1.6.17/scripts/gvisor.sh)).
+([scripts/gvisor.sh](https://github.com/giong-run/Giong/blob/v1.6.18/scripts/gvisor.sh)).

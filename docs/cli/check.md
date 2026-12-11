@@ -1,12 +1,12 @@
 # giong check
 
-> giong 1.6.17 · https://giong.run/docs/cli/check/ · source: https://github.com/giong-run/Giong/blob/v1.6.17/giong-cli/README.md#giong-check
+> giong 1.6.18 · https://giong.run/docs/cli/check/ · source: https://github.com/giong-run/Giong/blob/v1.6.18/giong-cli/README.md#giong-check
 
 ```sh
 giong check [--no-clippy] [-- cargo arguments]
 ```
 
-Runs `cargo clippy` (or `cargo check`, when clippy is not installed or with `--no-clippy`) on every target of the workspace and adds giong's own checks of the source:
+Runs `cargo clippy` (or `cargo check`, when clippy is not installed or with `--no-clippy`) on every target of the workspace, with cargo's own warnings about the manifests (a dependency the code never uses: `cargo::unused_dependencies`), and adds giong's own checks of the source:
 
 | Code | Finds |
 |---|---|

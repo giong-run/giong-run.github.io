@@ -1,6 +1,6 @@
 # Build with a coding agent
 
-> giong 1.6.17 · https://giong.run/docs/guides/coding-agents/ · source: https://github.com/giong-run/Giong/blob/v1.6.17/docs/guides/coding-agents.md
+> giong 1.6.18 · https://giong.run/docs/guides/coding-agents/ · source: https://github.com/giong-run/Giong/blob/v1.6.18/docs/guides/coding-agents.md
 
 Gióng is made for code that agents write: one obvious way to do each job, errors that say how to fix them, and a `giong` command that answers in JSON. This page is the setup and the loop to give an agent, whether you type every prompt or let it run on its own.
 
@@ -32,8 +32,9 @@ One project has one runner, and the agent drives it with these commands only:
 ```sh
 giong dev --background          # once: builds, serves on 127.0.0.1, returns when it answers
 # ... edit the code: the runner rebuilds on every save and swaps the new build in ...
+giong dev wait --json           # after each edit: returns once the files as they are now serve (exit 0) or failed (exit 1, the error)
 curl http://127.0.0.1:8080/health
-giong dev status --json         # is it up, where, and why not (failure: code, cause, last lines, fix)
+giong dev status --json         # is it up, where, and why not (failure: code, cause, last lines, fix); recent_errors: the last panics, with route and file:line
 giong dev logs --lines 50       # what the service printed
 giong check --json              # compiler, clippy and giong's own checks: run before calling it done
 giong fix                       # applies the fixes that need no judgement
@@ -51,7 +52,11 @@ What the agent must not do while developing: `cargo run`, `cargo build --release
 claude mcp add giong -- giong mcp
 ```
 
-Every command that only reads is a tool: `check`, `doctor`, `explain`, `routes`, `top`, `dev` for `status` and `logs`. Commands that change the project (`fix`, `dev --background`, `dev stop`, ...) are tools only when you start the server with `giong mcp --allow-writes`. Some are never tools, whatever the flag: emptying or removing a database, `clean --all`, reading a secret value, pushing an image.
+Every command that only reads is a tool: `check`, `doctor`, `explain`, `routes`, `top`, `dev` for `status`, `wait` and `logs`. Commands that change the project (`fix`, `dev --background`, `dev stop`, ...) are tools only when you start the server with `giong mcp --allow-writes`. Some are never tools, whatever the flag: emptying or removing a database, `clean --all`, reading a secret value, pushing an image, and `test`, which runs the project's own code (run `giong test` in the shell instead).
+
+The tools take named parameters: `{"code": "GIONG-E5009"}` for `explain`, `{"action": "logs", "lines": 100}` for `dev`, an `action` for `db`, `env`, `record` and `cache`, and each command's flags by name. The older `{"words": [...]}` still works alone.
+
+Each tool's description says what the command does and what the tool may do; `giong <command> --help` has the rest, and a call with arguments the tool does not take is refused with that usage in the error's `data.usage`.
 
 While `giong dev` runs the service, the agent can also ask the service itself, through [giong-mcp](https://giong.run/docs/giong-mcp.md), which task blocks a worker, which line spawned the tasks that keep growing, and how full the pools are. That is faster and more certain than guessing from the code.
 

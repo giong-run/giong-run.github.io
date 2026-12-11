@@ -1,13 +1,13 @@
 # giong-redis
 
-> giong 1.6.17 · https://giong.run/docs/giong-redis/ · source: https://github.com/giong-run/Giong/blob/v1.6.17/giong-redis/README.md
+> giong 1.6.18 · https://giong.run/docs/giong-redis/ · source: https://github.com/giong-run/Giong/blob/v1.6.18/giong-redis/README.md
 
 A Redis client and connection pool for the [giong](https://giong.run/docs/giong.md) runtime. It speaks RESP3 itself, encrypts with [`giong-tls`](https://giong.run/docs/giong-tls.md), and depends on nothing from the Tokio ecosystem.
 
 ```toml
 [dependencies]
-giong = "1.6.17"
-giong-redis = "1.6.17"
+giong = "1.6.18"
+giong-redis = "1.6.18"
 ```
 
 ```rust,no_run
@@ -90,6 +90,14 @@ A URL is `redis://user:password@host:port/database?param=value`, `rediss://` for
 A connection logs in, names itself and selects its database once, when it opens (`HELLO 3 AUTH ... SETNAME ...`, then `SELECT`), in one round trip.
 
 **TLS** is used for `rediss://` and when `Config::tls` asks for it: the server's certificate is checked against the certificate authorities installed on the machine, or the ones given (`Tls::Verify(TlsConnector::with_root_pem(..)?)`), and against the host name. There is no setting that skips the check. `redis://` and Unix sockets do not use TLS.
+
+**Without TLS compiled in.** TLS is the `tls` feature, on by default. A service that reaches Redis only over a Unix socket, on this machine or on a network it trusts can leave it out, and giong-tls, rustls and *ring* are then not compiled:
+
+```toml
+giong-redis = { version = "1.6", default-features = false }
+```
+
+Without it, `Tls::Verify` and `TlsConnector` do not exist, and a `rediss://` URL (or `rediss+sentinel://`) fails with [E3201](https://giong.run/docs/errors/E3201.md) naming the feature. Everything else works as with it, the refusal to send a password in clear text to another machine included.
 
 **A password is not sent in clear text to another machine.** With a password, a `redis://` connection to anything but a loopback address or a Unix socket fails as it opens ([E3201](https://giong.run/docs/errors/E3201.md)), since anyone on the path could read the `AUTH`. Use `rediss://`, or, on a network you trust, say so: `?tls=disable` in the URL, `Config::tls(Tls::Disable)` in code.
 
@@ -319,7 +327,7 @@ Not there yet for clusters: reading from replicas, sharded Pub/Sub (`SSUBSCRIBE`
 
 ## Not there yet
 
-Reading from replicas through Sentinel, client-side caching (`CLIENT TRACKING` can be turned on with `query`, but a `Client` passes over the invalidations it brings), sharded Pub/Sub (`SSUBSCRIBE`), RESP2-only servers (Redis 5 and older), and streaming a large reply in pieces (a reply is collected in full, up to `max_reply_size`). Proxies that do not pass `HELLO 3` on (twemproxy, Envoy's Redis proxy) cannot be used, since the client speaks RESP3 only. An independent review before 1.0 found problems that have since been fixed (see the [changelog](https://github.com/giong-run/Giong/blob/v1.6.17/CHANGELOG.md)); the crate has had no outside security audit.
+Reading from replicas through Sentinel, client-side caching (`CLIENT TRACKING` can be turned on with `query`, but a `Client` passes over the invalidations it brings), sharded Pub/Sub (`SSUBSCRIBE`), RESP2-only servers (Redis 5 and older), and streaming a large reply in pieces (a reply is collected in full, up to `max_reply_size`). Proxies that do not pass `HELLO 3` on (twemproxy, Envoy's Redis proxy) cannot be used, since the client speaks RESP3 only. An independent review before 1.0 found problems that have since been fixed (see the [changelog](https://github.com/giong-run/Giong/blob/v1.6.18/CHANGELOG.md)); the crate has had no outside security audit.
 
 ## Tests
 

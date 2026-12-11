@@ -1,12 +1,12 @@
 # giong dashboard
 
-> giong 1.6.17 · https://giong.run/docs/cli/dashboard/ · source: https://github.com/giong-run/Giong/blob/v1.6.17/giong-cli/README.md#giong-dashboard
+> giong 1.6.18 · https://giong.run/docs/cli/dashboard/ · source: https://github.com/giong-run/Giong/blob/v1.6.18/giong-cli/README.md#giong-dashboard
 
 ```sh
 giong dashboard [--port N] [--mcp ADDRESS] [--base-url URL] [--log FILE]
 ```
 
-One page in the browser for the service `giong dev` runs in this project, on `http://127.0.0.1:7700`:
+One page in the browser for the service `giong dev` runs in this project, on `http://127.0.0.1:7700` (or the first free port of the nine after it; `--port N` takes that port or fails with `GIONG-E5053`):
 
 - the build state and the last compiler error
 - the live request log, with status and time taken, and bodies when `Record` is on; each request can be copied as curl, sent again, or saved as a `giong record` case

@@ -1,6 +1,6 @@
 # Dev kit overview
 
-> giong 1.6.17 · https://giong.run/docs/cli/ · source: https://github.com/giong-run/Giong/blob/v1.6.17/giong-cli/README.md
+> giong 1.6.18 · https://giong.run/docs/cli/ · source: https://github.com/giong-run/Giong/blob/v1.6.18/giong-cli/README.md
 
 The `giong` command: start, run, check and ship services on the [Gióng](https://github.com/giong-run/Giong) async runtime. One small binary (the standard library, giong-json, and libc on Unix), the same on Linux, macOS and Windows.
 
@@ -26,6 +26,7 @@ giong new api    # a users API on SQLite that builds and passes its tests now, n
 giong doctor     # is this machine (and project) ready?
 giong dev --background  # build, run on localhost and rebuild on every save; returns once it serves
 giong dev status        # what runs, where, and how the last build went (logs, stop: the same way)
+giong dev wait          # after an edit: returns once the files as they are now serve, or with the error
 giong check      # compiler errors, clippy and giong's own checks in one report
 giong upgrade    # move the project (and this command) to the newest giong release
 ```
@@ -68,7 +69,7 @@ Every command prints text for people, or one JSON document with `--json` for age
  "data": {"tool": "cargo clippy", "took_ms": 812}}
 ```
 
-The exit status is 0 when nothing is wrong, 1 when a finding is an error, and 2 when the command could not do its job at all (no project here, cargo missing). `giong explain GIONG-E5006` prints the page of any giong error code, of the runtime, every giong crate or this command, without the network. Fields of the JSON document are only ever added, never renamed.
+The exit status is 0 when nothing is wrong, 1 when a finding is an error, and 2 when the command could not do its job at all (no project here, cargo missing). `giong explain GIONG-E5006` prints the page of any giong error code, of the runtime, every giong crate or this command, without the network; a code written without `GIONG-` that giong has no page for, such as the compiler's `E0425`, is explained by `rustc --explain`. Fields of the JSON document are only ever added, never renamed.
 
 ## Error codes
 
