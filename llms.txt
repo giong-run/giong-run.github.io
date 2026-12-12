@@ -90,6 +90,14 @@ Facts that are easy to get wrong:
   starts a detached task that inherits no deadline and no task-local value. For futures that
   borrow local data and must all finish (or all stop at the first error), use
   `let scope = Scope::new(); scope.run(async { scope.spawn(..); .. }).await`.
+- A task's life: calling an `async fn` runs nothing until it is awaited or spawned. An
+  `.await` whose future is ready does not yield, and no budget forces a yield as Tokio's
+  does: a loop that never waits calls `giong::yield_now().await`. Dropping a `JoinHandle`
+  detaches the task; it runs until its worker's main future ends (plus
+  `Builder::shutdown_grace`) and is then dropped. A panic stays in its task: the
+  `JoinHandle` reports it and the worker goes on. Cancelling is dropping the future at an
+  `.await`, with no error delivered, so cleanup goes in `Drop`; only shutdown is announced
+  (`giong::shutdown_signal()`).
 - giong-postgres and giong-mysql: `pool.query(..)` and the other methods on a `Pool`
   share connections between tasks, so they refuse statements that change the session
   (`SET`, `LISTEN`, temporary tables, `USE`). Run those, and transactions, on a
