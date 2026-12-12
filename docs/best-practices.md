@@ -1,6 +1,6 @@
 # Best practices
 
-> giong 1.6.18 · https://giong.run/docs/best-practices/ · source: https://github.com/giong-run/Giong/blob/v1.6.18/docs/BEST_PRACTICES.md
+> giong 1.6.19 · https://giong.run/docs/best-practices/ · source: https://github.com/giong-run/Giong/blob/v1.6.19/docs/BEST_PRACTICES.md
 
 How to build a service on giong that is correct the first time, fast without tuning, and
 easy to run. Each rule says why, so that a person or an agent can tell when it applies.
@@ -92,11 +92,21 @@ let hash = giong::spawn_compute(move || expensive(input)).await;
 - Thread-per-core has a cost to know about: a short request waits behind a long one on the
   same core, where Tokio's work stealing would move it. With one request in twenty
   computing for a millisecond, the short requests' p99 on giong was 1.7 to 1.8 times the
-  best runtime's ([benchmark lab](https://github.com/giong-run/Giong/blob/v1.6.18/docs/BENCHMARKS.md#benchmark-lab)). Move heavy computation off
+  best runtime's ([benchmark lab](https://github.com/giong-run/Giong/blob/v1.6.19/docs/BENCHMARKS.md#benchmark-lab)). Move heavy computation off
   the workers. Where some handlers must compute on the worker, `Builder::short_polls_first(true)`
   polls the tasks whose recent polls were short first: beside CPU-heavy requests on one
   core, short requests' p50 fell from 6.1 ms to 0.80 ms, for 7 to 11% of the heavy
-  requests' rate ([results](https://github.com/giong-run/Giong/blob/v1.6.18/bench/results/short-first/README.md)).
+  requests' rate ([results](https://github.com/giong-run/Giong/blob/v1.6.19/bench/results/short-first/README.md)).
+- A service whose requests go from task to task on one worker (a handler and a pool's
+  connection task, a channel to a worker task) while many other tasks are runnable can
+  turn on `Builder::lifo_slot(true)`: the task a poll wakes is polled right after it,
+  instead of after every task already queued. A round trip between two tasks with 64
+  others runnable took 66% fewer instructions; ten HTTP/2 requests at once on one
+  connection took 1.5% more on io_uring and 9% more on epoll, so leave it off for
+  multiplexed connections. Leave it off also for code that gathers work from many tasks
+  spawned together into one batch, such as a group commit or giong-postgres's
+  `batch_reads`: the gathering task can run before the others have added their work
+  ([results](https://github.com/giong-run/Giong/blob/v1.6.19/bench/results/lifo-slot/README.md)).
 - To find a blocked worker, ask the service: giong-mcp's `overview` warns about it and
   names the line that spawned the task ([Observe](#observe-the-running-service)). To hear
   about stalls that end before anyone looks, turn on
@@ -123,14 +133,14 @@ let hash = giong::spawn_compute(move || expensive(input)).await;
   requests while work waits longer than that, and answers the rest at once with a `503` that
   is safe to retry (`GIONG-E1135`): 79% of capacity answered in time. On a machine that
   stalls now and then it also refuses a few percent at normal load
-  ([results](https://github.com/giong-run/Giong/blob/v1.6.18/bench/results/overload/README.md)).
+  ([results](https://github.com/giong-run/Giong/blob/v1.6.19/bench/results/overload/README.md)).
 - **In a container, stay under its memory limit.** `Builder::memory_limit(0)` keeps the
   process under its cgroup's limit: the workers give back the memory they keep for reuse,
   then giong-http pauses partial requests, refuses new work (`GIONG-E0082`) and closes the
   connection holding the most request bytes (`GIONG-E0083`), instead of the kernel killing
   the process. It cannot see a burst that takes the whole limit within a millisecond; size
   bodies and per-request memory so no single request can
-  ([DEPLOYMENT.md](https://github.com/giong-run/Giong/blob/v1.6.18/docs/DEPLOYMENT.md#staying-under-the-memory-limit)).
+  ([DEPLOYMENT.md](https://github.com/giong-run/Giong/blob/v1.6.19/docs/DEPLOYMENT.md#staying-under-the-memory-limit)).
 - **Facing clients directly, cap each client.** With no load balancer in front, one client
   can open every connection a worker allows, and connections that send nothing hold their
   places for `idle_timeout`. `Server::max_connections_per_ip(256)` and
@@ -226,7 +236,7 @@ let hash = giong::spawn_compute(move || expensive(input)).await;
 
 ## Choose the giong crate first
 
-For each job, take the first that fits ([Choosing crates](https://github.com/giong-run/Giong/blob/v1.6.18/README.md#choosing-crates)):
+For each job, take the first that fits ([Choosing crates](https://github.com/giong-run/Giong/blob/v1.6.19/README.md#choosing-crates)):
 
 1. **A giong crate**: giong-http (server and client), giong-web, giong-tls, giong-grpc,
    giong-proto, giong-quic, giong-postgres, giong-mysql, giong-redis, giong-json,
@@ -267,7 +277,7 @@ claude mcp add --transport http giong http://127.0.0.1:7777/mcp \
 ## Deploy
 
 - **Production runs on Linux.** macOS and Windows are for developing and testing there:
-  every crate runs, correct but not tuned ([Platforms](https://github.com/giong-run/Giong/blob/v1.6.18/README.md#platforms)).
+  every crate runs, correct but not tuned ([Platforms](https://github.com/giong-run/Giong/blob/v1.6.19/README.md#platforms)).
 - **Containers need no settings**: where io_uring is blocked (Docker's and Kubernetes'
   default seccomp profiles, gVisor), giong runs on epoll and says so once on stderr. Allow
   io_uring for its full speed with the profile in [DEPLOYMENT.md](https://giong.run/docs/deployment.md), and
@@ -277,7 +287,7 @@ claude mcp add --transport http giong http://127.0.0.1:7777/mcp \
 - **One process owns a port.** `bind` refuses a port another process holds, so a service
   started twice fails the second time instead of quietly splitting the traffic. Stop the old
   process before starting the new one, or run the two on different ports behind the load
-  balancer; [DEPLOYMENT.md](https://github.com/giong-run/Giong/blob/v1.6.18/docs/DEPLOYMENT.md#restarting-on-the-same-port) has the other ways and
+  balancer; [DEPLOYMENT.md](https://github.com/giong-run/Giong/blob/v1.6.19/docs/DEPLOYMENT.md#restarting-on-the-same-port) has the other ways and
   what the load balancer should do.
 
 ## Performance
