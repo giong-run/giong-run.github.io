@@ -21,6 +21,7 @@
   <url><loc>https://giong.run/docs/giong-mysql/</loc></url>
   <url><loc>https://giong.run/docs/giong-redis/</loc></url>
   <url><loc>https://giong.run/docs/giong-web/</loc></url>
+  <url><loc>https://giong.run/docs/giong-gateway/</loc></url>
   <url><loc>https://giong.run/docs/giong-mcp/</loc></url>
   <url><loc>https://giong.run/docs/giong-compat/</loc></url>
   <url><loc>https://giong.run/docs/cli/</loc></url>
@@ -44,11 +45,13 @@
   <url><loc>https://giong.run/docs/cli/upgrade/</loc></url>
   <url><loc>https://giong.run/docs/cli/cache/</loc></url>
   <url><loc>https://giong.run/docs/cli/sandbox/</loc></url>
+  <url><loc>https://giong.run/docs/cli/serve/</loc></url>
   <url><loc>https://giong.run/docs/guides/coding-agents/</loc></url>
   <url><loc>https://giong.run/docs/guides/safe-defaults/</loc></url>
   <url><loc>https://giong.run/docs/guides/database/</loc></url>
   <url><loc>https://giong.run/docs/guides/testing/</loc></url>
   <url><loc>https://giong.run/docs/guides/ship/</loc></url>
+  <url><loc>https://giong.run/docs/guides/gateway/</loc></url>
   <url><loc>https://giong.run/docs/guides/from-tokio/</loc></url>
   <url><loc>https://giong.run/docs/deployment/</loc></url>
   <url><loc>https://giong.run/docs/stability/</loc></url>
@@ -282,6 +285,22 @@
   <url><loc>https://giong.run/docs/errors/E4308/</loc></url>
   <url><loc>https://giong.run/docs/errors/E4309/</loc></url>
   <url><loc>https://giong.run/docs/errors/E4310/</loc></url>
+  <url><loc>https://giong.run/docs/errors/E4400/</loc></url>
+  <url><loc>https://giong.run/docs/errors/E4401/</loc></url>
+  <url><loc>https://giong.run/docs/errors/E4402/</loc></url>
+  <url><loc>https://giong.run/docs/errors/E4403/</loc></url>
+  <url><loc>https://giong.run/docs/errors/E4404/</loc></url>
+  <url><loc>https://giong.run/docs/errors/E4405/</loc></url>
+  <url><loc>https://giong.run/docs/errors/E4406/</loc></url>
+  <url><loc>https://giong.run/docs/errors/E4407/</loc></url>
+  <url><loc>https://giong.run/docs/errors/E4408/</loc></url>
+  <url><loc>https://giong.run/docs/errors/E4409/</loc></url>
+  <url><loc>https://giong.run/docs/errors/E4410/</loc></url>
+  <url><loc>https://giong.run/docs/errors/E4411/</loc></url>
+  <url><loc>https://giong.run/docs/errors/E4412/</loc></url>
+  <url><loc>https://giong.run/docs/errors/E4413/</loc></url>
+  <url><loc>https://giong.run/docs/errors/E4414/</loc></url>
+  <url><loc>https://giong.run/docs/errors/E4415/</loc></url>
   <url><loc>https://giong.run/docs/errors/E4101/</loc></url>
   <url><loc>https://giong.run/docs/errors/E4102/</loc></url>
   <url><loc>https://giong.run/docs/errors/E4103/</loc></url>
@@ -386,4 +405,5 @@
   <url><loc>https://giong.run/docs/errors/E5096/</loc></url>
   <url><loc>https://giong.run/docs/errors/E5097/</loc></url>
   <url><loc>https://giong.run/docs/errors/E5098/</loc></url>
+  <url><loc>https://giong.run/docs/errors/E5099/</loc></url>
 </urlset>

@@ -1,6 +1,6 @@
 # Error codes
 
-> giong 1.6.22 · https://giong.run/docs/errors/ · source: https://github.com/giong-run/Giong/blob/v1.6.22/docs/errors/README.md
+> giong 1.6.23 · https://giong.run/docs/errors/ · source: https://github.com/giong-run/Giong/blob/v1.6.23/docs/errors/README.md
 
 Every error giong raises itself starts with a code and ends with a link to its page here:
 
@@ -356,6 +356,29 @@ New in giong 1.6: JSON parsing and writing. Its codes are `giong_json::ErrorKind
 | [GIONG-E4309](https://giong.run/docs/errors/E4309.md) | `ErrorKind::Mismatch` | the JSON does not fit the Rust type |
 | [GIONG-E4310](https://giong.run/docs/errors/E4310.md) | `ErrorKind::Unwritable` | the value cannot be written as JSON |
 
+## giong-gateway
+
+New in giong 1.6: the OpenAI- and Anthropic-compatible gateway for local model engines. Its codes are `giong_gateway::ErrorKind`; a client of the gateway sees them in the error it gets and in the `giong-error` header.
+
+| Code | `ErrorKind::` | Meaning |
+|---|---|---|
+| [GIONG-E4400](https://giong.run/docs/errors/E4400.md) | `ErrorKind::Config` | the gateway's configuration is not valid |
+| [GIONG-E4401](https://giong.run/docs/errors/E4401.md) | `ErrorKind::UnknownModel` | the gateway serves no model by this name |
+| [GIONG-E4402](https://giong.run/docs/errors/E4402.md) | `ErrorKind::NoHealthyEngine` | every engine of the model is failing |
+| [GIONG-E4403](https://giong.run/docs/errors/E4403.md) | `ErrorKind::QueueFull` | every engine is busy and the queue is full |
+| [GIONG-E4404](https://giong.run/docs/errors/E4404.md) | `ErrorKind::QueueTimeout` | the request waited too long for an engine |
+| [GIONG-E4405](https://giong.run/docs/errors/E4405.md) | `ErrorKind::RateLimited` | too many requests this minute |
+| [GIONG-E4406](https://giong.run/docs/errors/E4406.md) | `ErrorKind::TokenRateLimited` | too many tokens this minute |
+| [GIONG-E4407](https://giong.run/docs/errors/E4407.md) | `ErrorKind::Unauthorized` | no valid API key |
+| [GIONG-E4408](https://giong.run/docs/errors/E4408.md) | `ErrorKind::BadRequest` | the request is not one the gateway can route |
+| [GIONG-E4409](https://giong.run/docs/errors/E4409.md) | `ErrorKind::Untranslatable` | the request has something the engine's API cannot express |
+| [GIONG-E4410](https://giong.run/docs/errors/E4410.md) | `ErrorKind::EngineFailed` | the engine could not be reached or gave an unusable answer |
+| [GIONG-E4411](https://giong.run/docs/errors/E4411.md) | `ErrorKind::EngineTimeout` | the engine did not answer in time |
+| [GIONG-E4412](https://giong.run/docs/errors/E4412.md) | `ErrorKind::EngineLaunchFailed` | the engine could not be started, or exited |
+| [GIONG-E4413](https://giong.run/docs/errors/E4413.md) | `ErrorKind::EngineNotReady` | the engine started did not become ready in time |
+| [GIONG-E4414](https://giong.run/docs/errors/E4414.md) | `ErrorKind::EngineNotFound` | the engine's command was not found |
+| [GIONG-E4415](https://giong.run/docs/errors/E4415.md) | `ErrorKind::StreamBroken` | the engine's streamed answer broke off |
+
 ## giong-grpc
 
 New in giong 1.1. A call that fails ends with a gRPC status; the statuses giong-grpc raises itself carry one of these codes at the start of their message and in `Status::error_code`.
@@ -473,3 +496,4 @@ The `giong` command reports `GIONG-E5000` to `GIONG-E5099`. Its findings can als
 | [GIONG-E5096](https://giong.run/docs/errors/E5096.md) | `SelfUpdateFailed` | giong upgrade --self could not replace this command |
 | [GIONG-E5097](https://giong.run/docs/errors/E5097.md) | `ReleaseUnknown` | the newest giong release could not be looked up |
 | [GIONG-E5098](https://giong.run/docs/errors/E5098.md) | `ManifestShape` | a giong dependency is written in a form giong upgrade cannot edit |
+| [GIONG-E5099](https://giong.run/docs/errors/E5099.md) | `GatewayMissing` | the giong-gateway command is not installed |

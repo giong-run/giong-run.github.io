@@ -1,6 +1,6 @@
 # giong fix
 
-> giong 1.6.22 · https://giong.run/docs/cli/fix/ · source: https://github.com/giong-run/Giong/blob/v1.6.22/giong-cli/README.md#giong-fix
+> giong 1.6.23 · https://giong.run/docs/cli/fix/ · source: https://github.com/giong-run/Giong/blob/v1.6.23/giong-cli/README.md#giong-fix
 
 ```sh
 giong fix [--dry-run] [--allow-dirty] [-- cargo arguments]

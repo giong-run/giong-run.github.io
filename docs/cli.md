@@ -1,6 +1,6 @@
 # Dev kit overview
 
-> giong 1.6.22 · https://giong.run/docs/cli/ · source: https://github.com/giong-run/Giong/blob/v1.6.22/giong-cli/README.md
+> giong 1.6.23 · https://giong.run/docs/cli/ · source: https://github.com/giong-run/Giong/blob/v1.6.23/giong-cli/README.md
 
 The `giong` command: start, run, check and ship services on the [Gióng](https://github.com/giong-run/Giong) async runtime. One small binary (the standard library, giong-json, and libc on Unix), the same on Linux, macOS and Windows.
 
@@ -55,6 +55,7 @@ giong upgrade    # move the project (and this command) to the newest giong relea
 | [`giong upgrade`](https://giong.run/docs/cli/upgrade.md) |  |
 | [`giong cache`](https://giong.run/docs/cli/cache.md) |  |
 | [`giong sandbox check`](https://giong.run/docs/cli/sandbox.md) |  |
+| [`giong serve and giong gateway`](https://giong.run/docs/cli/serve.md) |  |
 
 ## One shape for every command
 
