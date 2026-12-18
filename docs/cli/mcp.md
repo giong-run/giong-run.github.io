@@ -1,6 +1,6 @@
 # giong mcp
 
-> giong 1.6.23 · https://giong.run/docs/cli/mcp/ · source: https://github.com/giong-run/Giong/blob/v1.6.23/giong-cli/README.md#giong-mcp
+> giong 1.6.24 · https://giong.run/docs/cli/mcp/ · source: https://github.com/giong-run/Giong/blob/v1.6.24/giong-cli/README.md#giong-mcp
 
 ```sh
 claude mcp add giong -- giong mcp

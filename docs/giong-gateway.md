@@ -1,6 +1,6 @@
 # giong-gateway
 
-> giong 1.6.23 · https://giong.run/docs/giong-gateway/ · source: https://github.com/giong-run/Giong/blob/v1.6.23/giong-gateway/README.md
+> giong 1.6.24 · https://giong.run/docs/giong-gateway/ · source: https://github.com/giong-run/Giong/blob/v1.6.24/giong-gateway/README.md
 
 An OpenAI- and Anthropic-compatible gateway for local model engines, on the
 [giong](https://github.com/giong-run/Giong) runtime. It sits in front of llama.cpp's
@@ -138,6 +138,7 @@ real engine's load (seconds to minutes) dwarfs both; the numbers say what the fr
 | `GET /v1/gateway/status` | the slots, queue and health of every model's engines, as JSON |
 | `GET /metrics` | the metrics below, in Prometheus' text format (OpenMetrics when the scraper asks for it) |
 | `GET /health` | `ok` |
+| `GET /v1/receipts/{n}` | signed receipt `n`, as JSON (with `Builder::receipts`) |
 
 ## What it does
 
@@ -197,7 +198,7 @@ real engine's load (seconds to minutes) dwarfs both; the numbers say what the fr
   stops generating and frees its slot.
 - **Errors in the client's API.** OpenAI's `error` object or Anthropic's, with the
   `GIONG-E44xx` code in them and in a `giong-error` header. Each code has a page under
-  [`docs/errors/`](https://github.com/giong-run/Giong/blob/v1.6.23/docs/errors/README.md#giong-gateway) with the cause and the fix.
+  [`docs/errors/`](https://github.com/giong-run/Giong/blob/v1.6.24/docs/errors/README.md#giong-gateway) with the cause and the fix.
 - **API keys of its own.** `Builder::api_key_sha256` (`"api_keys_sha256"` in the file)
   takes the SHA-256 of each key (`printf %s "$KEY" | sha256sum`), so the configuration
   holds no key. With keys, every route but `GET /health` needs one, as
@@ -213,6 +214,31 @@ real engine's load (seconds to minutes) dwarfs both; the numbers say what the fr
   set right from the engine's `usage` when the answer ends. An OpenAI stream carries a
   usage only when the request asks with `"stream_options": {"include_usage": true}`;
   without one the estimate stands.
+- **Signed receipts** (off by default). With `Builder::receipts(Receipts::new(key,
+  log_dir))` (`"receipts": {"key": "receipt-key.pem", "log": "receipts/"}` in the file),
+  every answer an engine gives carries a `giong-receipt: <n>` header. When it ends, its
+  leaf (the SHA-256 of the request and of exactly the bytes the client got, the model, the
+  engine's URL, the status, the tokens in and out, the time) waits for the next batch:
+  once a second the gateway builds a Merkle tree of that second's leaves (RFC 6962's
+  hashing) and signs its root once with ML-DSA-65, Gióng's own post-quantum signature in
+  giong-tls. `GET /v1/receipts/<n>` gives receipt `n` with its path to the root and the
+  signature (the last 100,000 are kept in memory; `GIONG-E4417` otherwise, with
+  `retry-after: 1` while its answer has not ended or its batch is not signed yet); every batch, all its leaves
+  included, is appended to `receipts.jsonl` in the log folder, next to `public-key.pem`.
+  Anyone with the public key checks a receipt offline:
+  `giong-gateway verify-receipt --public-key public-key.pem receipt.json` (exit 0 when it
+  holds, 1 when it does not). The key is an ML-DSA-65 PKCS#8 PEM file
+  (`openssl genpkey -algorithm ML-DSA-65 -out receipt-key.pem`, OpenSSL 3.5 or newer);
+  one that cannot be read is `GIONG-E4416` at build. A receipt proves what this gateway
+  sent and received, signed by its key; it does not prove which weights the engine ran.
+  The answers of the last second before the gateway stops are not signed.
+  A number names one answer for good: receipt and batch numbers go on after a restart,
+  from `numbers.json` in the log folder (65,536 receipt numbers are set aside there at a
+  time, so a restart skips up to that many), and an earlier run's receipts are in the
+  log only. **Who can read them:** any caller the gateway lets in (any API key; without
+  keys, anyone on the loopback address) can read any receipt by its number, and numbers
+  go up one by one. A receipt holds the model, the engine's URL, the status, the tokens,
+  the time and the SHA-256 of another caller's request and answer, never their text.
 - **Metrics** at `GET /metrics` (with the runtime's worker and process families once
   `serve` runs), and the models and engines in giong-mcp's `sources` tool. When API keys
   are set, `/metrics` needs one like every route but `/health`: give the scraper a key
@@ -243,7 +269,7 @@ gateway spends per small request and 17 µs per forwarded piece: under 1%.
 `bench/gateway.sh` measures what the gateway adds on top of calling an engine directly,
 against a mock engine that answers at once, so the numbers are the gateway's own. One
 gateway worker, on a 4-vCPU cloud VM (Xeon 2.1 GHz, Linux 6.18), medians of 5 rounds;
-raw data in [`bench/results/gateway/`](https://github.com/giong-run/Giong/blob/v1.6.23/bench/results/gateway):
+raw data in [`bench/results/gateway/`](https://github.com/giong-run/Giong/blob/v1.6.24/bench/results/gateway):
 
 | | direct | through the gateway |
 |---|---|---|
@@ -263,7 +289,7 @@ busy (about 17 µs of CPU per token forwarded). More workers share the load.
 
 Translation (an Anthropic request for an engine that speaks only OpenAI's API) costs
 more than passthrough, since the body is read whole and written again. Same setup,
-medians of 5 rounds ([`2026-12-14-translation`](https://github.com/giong-run/Giong/blob/v1.6.23/bench/results/gateway/2026-12-14-translation)):
+medians of 5 rounds ([`2026-12-14-translation`](https://github.com/giong-run/Giong/blob/v1.6.24/bench/results/gateway/2026-12-14-translation)):
 
 | | passed through | translated |
 |---|---|---|
@@ -282,6 +308,25 @@ request's key takes 254-258 ns, letting it in and settling its charge 71-72 ns. 
 for `usage` in each streamed event (for the token limit and the metrics) takes 100-106 ns
 for a 139-byte chunk and 430-471 ns for the one event that carries it.
 
+Signed receipts cost nothing when they are off, the default. On, the cost is one SHA-256
+pass over the request and over the answer (about 0.6 µs per KB), plus one ML-DSA-65
+signature a second whatever the load. Same setup, one worker, medians of 5 rounds
+([`2026-12-18-receipts`](https://github.com/giong-run/Giong/blob/v1.6.24/bench/results/gateway/2026-12-18-receipts)):
+
+| | no receipts | receipts |
+|---|---|---|
+| 1,000 req/s, 84-byte request: p50 / p99, CPU each | 126 / 316 µs, 52.7 µs | 127 / 355 µs, 53.7 µs |
+| 1,000 req/s, 31 KB agent request: p50 / p99, CPU each | 179 / 482 µs, 77.6 µs | 205 / 456 µs, 102.5 µs |
+| as fast as it goes, 84-byte request | 47.5k req/s (20.9 µs CPU each) | 44.1k req/s (22.5 µs) |
+| as fast as it goes, 31 KB agent request | 22.1k req/s (44.7 µs CPU each) | 14.1k req/s (70.6 µs) |
+| 100 streams of 50 tokens: CPU per stream | 730 µs | 770 µs |
+
+A worker that does nothing but pass 31 KB requests to an engine that answers at once
+gives 0.64x the requests with receipts on; with small requests, 0.93x. There the batch
+of a second is some 44,000 leaves, hashed, signed and written to the log on a blocking
+thread that shares the worker's one CPU: p99 goes from 0.8 to 1.0 ms and p99.9 from 1.5
+to 5.0 ms. Beside a model reading a 31 KB prompt, 25 µs does not show.
+
 ### Against other gateways
 
 `bench/gateway-competitors.sh` puts LiteLLM's proxy (1.113.5, Python) and Bifrost (Go,
@@ -289,7 +334,7 @@ built from its transports v1.6.11 source) in front of the same mock engine, one 
 a time, each given one CPU: one giong worker, `--num_workers 1` for LiteLLM,
 `GOMAXPROCS=1` for Bifrost. All three scale out with more workers or cores; this compares
 what each does with one. Medians of 3 rounds in rotating order, same VM; raw data in
-[`2026-12-16-competitors`](https://github.com/giong-run/Giong/blob/v1.6.23/bench/results/gateway/2026-12-16-competitors):
+[`2026-12-16-competitors`](https://github.com/giong-run/Giong/blob/v1.6.24/bench/results/gateway/2026-12-16-competitors):
 
 | | direct | giong-gateway | LiteLLM | Bifrost |
 |---|---|---|---|---|
@@ -306,6 +351,57 @@ to 23 streams a second against the 100 the others kept up. Bifrost re-encodes ev
 request it passes on (indented, which is why the mock looks for `"stream": true` with a
 space too).
 
+### Against other gateways, in front of a real engine
+
+Most published gateway numbers come from a mock engine, answers that are not streamed,
+and medians alone. `bench/gateway-public.sh` puts each gateway in front of llama.cpp's
+`llama-server` (commit 96ffc68, CPU build, 8 slots on two vCPUs), with every answer
+streamed and every gap between tokens measured: open-loop Poisson arrivals, a fresh
+200-word prompt per request (no prompt cache helps), 128 tokens per answer, times from
+when each request was due. The gateways: giong-gateway 1.6.23, LiteLLM 1.113.5, Bifrost
+(core v1.7.10), Envoy AI Gateway (`aigw run`, Envoy 1.40.2) and vLLM's Rust router
+0.1.18, each alone on one vCPU with one worker or process. The model is Qwen3 0.6B's
+shape made smaller with random weights (`bench/gateway/make_model.py`; the VM cannot
+reach Hugging Face). Medians of 3 rounds of 90 s in rotating order, 4-vCPU VM, Linux
+6.18; raw data in
+[`2026-12-18-public`](https://github.com/giong-run/Giong/blob/v1.6.24/bench/results/gateway/2026-12-18-public) (the engine's own
+15 MB log is left out).
+
+OpenAI's API, 1 request/s (CPU: the gateway's processes' CPU time over a run divided by
+the thousands of tokens it streamed, median of the rounds, as `summary.md` gives it):
+
+| | first token p50 / p99 | gap between tokens p99 | whole answer p99 | memory | CPU per 1,000 tokens |
+|---|---|---|---|---|---|
+| engine alone | 59.9 / 100.2 ms | 19.7 ms | 2,104.9 ms | | |
+| giong-gateway | 59.9 / 109.4 ms | 16.3 ms | 1,810.5 ms | 4.9 MiB | 48.3 ms |
+| vLLM Router | 60.0 / 105.6 ms | 21.1 ms | 2,100.0 ms | 28.0 MiB | 71.6 ms |
+| Bifrost | 60.0 / 110.8 ms | 19.8 ms | 2,089.4 ms | 137.2 MiB | 146.3 ms |
+| Envoy AI Gateway | 62.0 / 106.5 ms | 19.1 ms | 1,884.0 ms | 289.1 MiB | 292.9 ms |
+| LiteLLM | 72.9 / 116.4 ms | 20.2 ms | 1,982.4 ms | 520.0 MiB | 758.7 ms |
+
+In front of a real engine the gateways' latencies come close: the engine's own time
+(about 60 ms to the first token, 5-20 ms between tokens) is what a client sees, and only
+LiteLLM adds a visible 13 ms to the first token. What sets them apart is what they hold
+and burn: giong-gateway kept 4.9 MiB and used 48.3 ms of CPU per thousand streamed
+tokens, 6 to 106 times less memory and 1.5 to 16 times less CPU than the others. At 2
+requests/s, close to what the engine can serve, the engine's queue decides the tail:
+the first token's p99 went from about 130 ms to over 1,000 ms between rounds for every
+target, the engine alone included, so no gateway's p99 can be told from the noise there
+(giong-gateway's on Anthropic's API was above the engine alone's in all three rounds,
+314-1,535 against 137-1,004 ms, with about 160 answers each, so a p99 is the second
+slowest; the medians are level, 72.0 against 71.4 ms). Every target answered every
+request, without an error.
+
+From starting the command to the first answer: giong-gateway 26 ms, vLLM Router 133 ms,
+Bifrost 260 ms, Envoy AI Gateway 2.2 s, LiteLLM 6.5 s (medians of 5).
+
+One hour at 2 requests/s (7,088 streamed answers): no error; the first token's p99 855
+ms in the first ten minutes and 732 ms in the last (the engine's queue), the gap
+between tokens' p99 70.9 and 67.5 ms; memory 5.1 MiB after the first minute and 5.8 MiB
+at the end, growing in steps (5.1-5.2, 5.4, 5.5-5.6, 5.8 MiB) and flat for the last 20 minutes.
+That growth is not explained yet: a three-hour run is the next step, before calling
+memory flat over time.
+
 ## Routing
 
 `bench/gateway-routing.sh` runs 24 agents on four engines of 4 slots each, through one
@@ -314,7 +410,7 @@ gateway worker. Every agent shares a 24 KiB system prompt; each conversation has
 engines are mocks that "read" the part of a prompt they do not already hold (2.5 ms per
 KiB, one read at a time per engine, a local engine sped up about a hundred times so a run
 takes seconds) and then stream 20 tokens 5 ms apart. Medians of 3 rounds of 30 s, cold
-caches each run; raw data in [`bench/results/gateway/`](https://github.com/giong-run/Giong/blob/v1.6.23/bench/results/gateway):
+caches each run; raw data in [`bench/results/gateway/`](https://github.com/giong-run/Giong/blob/v1.6.24/bench/results/gateway):
 
 | engine keeps 16 prompts (vLLM, SGLang, llama.cpp `--cache-ram`) | cache hit | first token p50 / p90 / p99 | answers |
 |---|---|---|---|
@@ -333,7 +429,7 @@ another before its next turn, so less is left to win.
 
 Routing by prompt has a cost of its own: the gateway hashes every prompt it routes.
 Against a gateway with `Policy::LeastLoaded` on the same CPU, in rotating order
-([`2026-12-15-prefix-cost`](https://github.com/giong-run/Giong/blob/v1.6.23/bench/results/gateway/2026-12-15-prefix-cost), 4
+([`2026-12-15-prefix-cost`](https://github.com/giong-run/Giong/blob/v1.6.24/bench/results/gateway/2026-12-15-prefix-cost), 4
 rounds), a 31-34 KB agent request costs 3.1-4.9 µs more CPU, and one worker answers
 0.92-0.94x as many of them at full speed (18.4k instead of 19.6k req/s); for an 84-byte
 request it measured 0.96x, within the 4% this VM moves between runs. Beside an engine reading the same prompt, this does not
@@ -348,7 +444,7 @@ others, with no prompt cache in play; the other two modes send at once and let t
 engines queue (as llama.cpp's server does), picking the engine with the fewest requests
 (a least-connections balancer) or each in turn. Same VM, one gateway worker, medians of 3
 rounds of 30 s (per-round spread within 1.5 ms at p50 and 2% at p99); raw data in
-[`2026-12-15-late-binding`](https://github.com/giong-run/Giong/blob/v1.6.23/bench/results/gateway/2026-12-15-late-binding):
+[`2026-12-15-late-binding`](https://github.com/giong-run/Giong/blob/v1.6.24/bench/results/gateway/2026-12-15-late-binding):
 
 | | answers | first token p50 | p90 | p99 | whole answer p99 |
 |---|---|---|---|---|---|
@@ -370,7 +466,7 @@ engine, whose queue grows until the agents themselves slow down.
 model is one `bench/gateway/make_model.py` writes: Qwen3 0.6B's shape (28 layers, 1,024
 wide) with random Q8_0 weights and Qwen2's vocabulary. Each token costs what it costs on
 the real model; the words are noise, and `ignore_eos` keeps every answer at its full
-length. Raw data in [`2026-12-16-real-engine`](https://github.com/giong-run/Giong/blob/v1.6.23/bench/results/gateway/2026-12-16-real-engine).
+length. Raw data in [`2026-12-16-real-engine`](https://github.com/giong-run/Giong/blob/v1.6.24/bench/results/gateway/2026-12-16-real-engine).
 
 One engine (3 threads, 1 slot), one gateway worker on the fourth vCPU, 50 answers per
 API and path (5 rounds of 10 in rotating order), each a fresh 200-word prompt and 64
@@ -403,6 +499,27 @@ Keeping a conversation on its engine reads 14-18% fewer prompt tokens per answer
 cuts the first token's p99 by a third, so the same engines give 12-16% more answers. The
 rounds vary: in one, `LeastLoaded` gave 155 answers and a p99 of 5,256 ms.
 
+Longer sessions (`bench/gateway-long-sessions.sh`): the same two engines with 24,576 tokens
+of context per slot, agents of 30 turns, each turn a tool call (the model of random
+weights is steered to one: a chat template and a logit bias, see the script) and a 1 KiB
+result 0.5 to 5 s later, so a conversation reaches about 17,000 tokens. With as many
+agents as slots, 4, medians of 3 rounds
+([`2026-12-18-long-sessions-4agents`](https://github.com/giong-run/Giong/blob/v1.6.24/bench/results/gateway/2026-12-18-long-sessions-4agents)):
+
+| policy | prompt tokens read per answer | first token p50 / p90 / p99 | agent's session p50 |
+|---|---|---|---|
+| `PrefixAffinity` | 562 | 5.5 / 10.2 / 12.2 s | 390 s |
+| `LeastLoaded` | 1,031 | 6.6 / 16.8 / 29.0 s | 456 s |
+| `RoundRobin` | 1,125 | 5.9 / 21.6 / 48.6 s | 512 s |
+
+The gap grows with the session: each turn adds about 550 tokens, close to what
+`PrefixAffinity` reads per answer, while the others read about twice that. With twice as many
+agents as slots (8, one round,
+[`2026-12-18-long-sessions-8agents`](https://github.com/giong-run/Giong/blob/v1.6.24/bench/results/gateway/2026-12-18-long-sessions-8agents))
+routing stops helping: 1,069 tokens per answer for `PrefixAffinity` and `LeastLoaded`,
+1,078 for `RoundRobin`, because the engine gives an agent's slot to another one while the
+first runs its tool, and its prompt is read again whichever engine gets the next turn.
+
 ## An agent's session
 
 `bench/gateway-agent-loop.sh` plays a coding agent: 30 turns, one after another, each
@@ -411,7 +528,7 @@ sending a 12 KiB system prompt, four tool definitions and the whole conversation
 waiting for a streamed answer of 20 events before the next. The engine is the mock,
 answering at once, so the difference is the gateway's. 20 sessions per run, 9 rounds in
 rotating order, same VM; raw data in
-[`2026-12-16-agent-loop`](https://github.com/giong-run/Giong/blob/v1.6.23/bench/results/gateway/2026-12-16-agent-loop):
+[`2026-12-16-agent-loop`](https://github.com/giong-run/Giong/blob/v1.6.24/bench/results/gateway/2026-12-16-agent-loop):
 
 | | session, direct | through the gateway | added per turn | gateway CPU per turn |
 |---|---|---|---|---|
@@ -434,7 +551,7 @@ When a client goes away mid-answer, the gateway drops its request to the engine,
 engine frees the slot. `bench/gateway-cancel.sh` asks llama.cpp (the 0.6B-shaped model,
 one slot) for 4,000 tokens, resets the connection after the first text, and polls the
 engine's `/slots` every millisecond until no slot is busy. 30 requests per API and path,
-raw data in [`2026-12-16-cancel`](https://github.com/giong-run/Giong/blob/v1.6.23/bench/results/gateway/2026-12-16-cancel):
+raw data in [`2026-12-16-cancel`](https://github.com/giong-run/Giong/blob/v1.6.24/bench/results/gateway/2026-12-16-cancel):
 
 | API | slot free after, direct: p50 / p90 / max | through the gateway |
 |---|---|---|

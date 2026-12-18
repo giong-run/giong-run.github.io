@@ -1,6 +1,6 @@
 # Error codes
 
-> giong 1.6.23 · https://giong.run/docs/errors/ · source: https://github.com/giong-run/Giong/blob/v1.6.23/docs/errors/README.md
+> giong 1.6.24 · https://giong.run/docs/errors/ · source: https://github.com/giong-run/Giong/blob/v1.6.24/docs/errors/README.md
 
 Every error giong raises itself starts with a code and ends with a link to its page here:
 
@@ -378,6 +378,8 @@ New in giong 1.6: the OpenAI- and Anthropic-compatible gateway for local model e
 | [GIONG-E4413](https://giong.run/docs/errors/E4413.md) | `ErrorKind::EngineNotReady` | the engine started did not become ready in time |
 | [GIONG-E4414](https://giong.run/docs/errors/E4414.md) | `ErrorKind::EngineNotFound` | the engine's command was not found |
 | [GIONG-E4415](https://giong.run/docs/errors/E4415.md) | `ErrorKind::StreamBroken` | the engine's streamed answer broke off |
+| [GIONG-E4416](https://giong.run/docs/errors/E4416.md) | `ErrorKind::ReceiptsUnavailable` | signed receipts cannot start |
+| [GIONG-E4417](https://giong.run/docs/errors/E4417.md) | `ErrorKind::NoReceipt` | the gateway has no such receipt |
 
 ## giong-grpc
 

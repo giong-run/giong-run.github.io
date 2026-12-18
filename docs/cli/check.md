@@ -1,6 +1,6 @@
 # giong check
 
-> giong 1.6.23 · https://giong.run/docs/cli/check/ · source: https://github.com/giong-run/Giong/blob/v1.6.23/giong-cli/README.md#giong-check
+> giong 1.6.24 · https://giong.run/docs/cli/check/ · source: https://github.com/giong-run/Giong/blob/v1.6.24/giong-cli/README.md#giong-check
 
 ```sh
 giong check [--no-clippy] [-- cargo arguments]
