@@ -1,6 +1,6 @@
 # Serve local models to agents
 
-> giong 1.6.24 · https://giong.run/docs/guides/gateway/ · source: https://github.com/giong-run/Giong/blob/v1.6.24/docs/guides/gateway.md
+> giong 1.6.25 · https://giong.run/docs/guides/gateway/ · source: https://github.com/giong-run/Giong/blob/v1.6.25/docs/guides/gateway.md
 
 giong-gateway puts OpenAI's and Anthropic's APIs in front of the model engines on your machines: llama.cpp's `llama-server`, Ollama, MLX (`mlx_lm.server`), vLLM, SGLang or any OpenAI-compatible server. An agent or SDK changes only its base URL. The gateway does not run models; it queues requests, picks the engine, starts and stops engines, checks keys and limits, and reports what happens. This page goes from one model in one command to several engines on several machines. Every option is in [giong-gateway's README](https://giong.run/docs/giong-gateway.md).
 
@@ -55,6 +55,9 @@ giong gateway --config gateway.json --listen 127.0.0.1:4000
 - **Slots** are how many requests an engine takes at once: llama.cpp's `--parallel`, `OLLAMA_NUM_PARALLEL`, what vLLM batches well. The gateway never sends an engine more. The rest wait in one queue per model and go to the first engine that frees a slot. A full queue is `GIONG-E4403`, a wait longer than `max_wait_ms` is `GIONG-E4404`, both with `Retry-After`.
 - **Routing** keeps an agent's conversation on the engine that read its last turn, whose prompt cache still holds most of the next one (`"policy": "prefix_affinity"`, the default). `least_loaded` and `round_robin` ignore the prompt.
 - **Signed receipts** (`"receipts": {"key": "receipt-key.pem", "log": "receipts/"}`, off by default): every answer carries a `giong-receipt` number; once a second the gateway signs a Merkle root of that second's answers with ML-DSA-65, and `GET /v1/receipts/{n}` gives a receipt that `giong-gateway verify-receipt --public-key receipts/public-key.pem receipt.json` checks offline. Make the key with `openssl genpkey -algorithm ML-DSA-65 -out receipt-key.pem` (OpenSSL 3.5 or newer). Numbers go on after a restart. Any caller the gateway lets in can read any receipt by its number: hashes, tokens, model and engine, never the text.
+- **Fair queue** between API keys (`"queue_order": "fair_by_key"`, off by default): a free slot goes to the waiting key that has been served the fewest tokens (answer tokens count twice), so one busy key cannot keep the others waiting behind its backlog; when the queue is full, the newest waiting request of the key with the most waiting gives way (`GIONG-E4403`) to a key with fewer. Needs `api_keys_sha256`.
+- **Engines' keys** can come from a file (`"api_key_file"`): each worker reads it into its thread's key vault, so the key is neither in the configuration nor on the heap. A request to the engine still carries it, in buffers that are not wiped when freed.
+- **Sealing** (`"seal": true`, Linux, off by default): once it serves, the gateway cannot run a program or open a file by its path; engines it starts go through a small launch helper made before the seal, and receipts and key files keep working through the files it has open. It can still open connections. Give engine URLs by address over `http://`. `GIONG-E4418` when it cannot seal.
 - **Failing engines** are set aside (1 s, doubling up to 30 s) and a request they failed before answering goes to another engine. An engine loading its model (`503 Loading model`) is waited for, not set aside.
 - **Translation.** MLX and plain OpenAI-compatible servers have no Messages API: an Anthropic request for them is translated, tools and streaming included. What Chat Completions cannot express is refused with `GIONG-E4409`, naming it.
 
@@ -124,4 +127,4 @@ Every error the gateway raises comes in the client's API (OpenAI's `error` objec
 
 ## What it costs
 
-On a 4-vCPU cloud VM, one gateway worker adds 0.15 ms at the median and 0.75 ms at p99 to a request at 1,000 requests a second, and uses 4-5 MiB of memory idle. A local model takes tens of milliseconds per token, so this does not show. The numbers, the losses with them, and the scripts that measure them are in [giong-gateway's README](https://github.com/giong-run/Giong/blob/v1.6.24/giong-gateway/README.md#cost).
+On a 4-vCPU cloud VM, one gateway worker adds 0.15 ms at the median and 0.75 ms at p99 to a request at 1,000 requests a second, and uses 4-5 MiB of memory idle. A local model takes tens of milliseconds per token, so this does not show. The numbers, the losses with them, and the scripts that measure them are in [giong-gateway's README](https://github.com/giong-run/Giong/blob/v1.6.25/giong-gateway/README.md#cost).

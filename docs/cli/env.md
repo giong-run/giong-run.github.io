@@ -1,6 +1,6 @@
 # giong env
 
-> giong 1.6.24 · https://giong.run/docs/cli/env/ · source: https://github.com/giong-run/Giong/blob/v1.6.24/giong-cli/README.md#giong-env
+> giong 1.6.25 · https://giong.run/docs/cli/env/ · source: https://github.com/giong-run/Giong/blob/v1.6.25/giong-cli/README.md#giong-env
 
 ```sh
 giong env [show|check|init|get <KEY>]

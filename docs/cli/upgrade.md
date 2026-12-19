@@ -1,6 +1,6 @@
 # giong upgrade
 
-> giong 1.6.24 · https://giong.run/docs/cli/upgrade/ · source: https://github.com/giong-run/Giong/blob/v1.6.24/giong-cli/README.md#giong-upgrade
+> giong 1.6.25 · https://giong.run/docs/cli/upgrade/ · source: https://github.com/giong-run/Giong/blob/v1.6.25/giong-cli/README.md#giong-upgrade
 
 ```sh
 giong upgrade [--to 1.5.0] [--dry-run] [--offline]

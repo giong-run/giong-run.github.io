@@ -1,6 +1,6 @@
 # Agent skill
 
-> giong 1.6.24 · https://giong.run/docs/agent-skill/ · source: https://github.com/giong-run/Giong/blob/v1.6.24/skills/giong/SKILL.md
+> giong 1.6.25 · https://giong.run/docs/agent-skill/ · source: https://github.com/giong-run/Giong/blob/v1.6.25/skills/giong/SKILL.md
 
 giong is a thread-per-core async runtime for Rust: one worker per core, each with its own
 io_uring ring (epoll where io_uring is blocked; kqueue on macOS; I/O completion ports on
