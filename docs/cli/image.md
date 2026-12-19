@@ -1,6 +1,6 @@
 # giong image
 
-> giong 1.6.25 · https://giong.run/docs/cli/image/ · source: https://github.com/giong-run/Giong/blob/v1.6.25/giong-cli/README.md#giong-image
+> giong 1.6.26 · https://giong.run/docs/cli/image/ · source: https://github.com/giong-run/Giong/blob/v1.6.26/giong-cli/README.md#giong-image
 
 ```sh
 giong image [--tag name:tag] [--add static,migrations] [--load] [--push ghcr.io/owner/name:tag]

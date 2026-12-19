@@ -1,6 +1,6 @@
 # giong routes and giong openapi
 
-> giong 1.6.25 · https://giong.run/docs/cli/routes/ · source: https://github.com/giong-run/Giong/blob/v1.6.25/giong-cli/README.md#giong-routes-and-giong-openapi
+> giong 1.6.26 · https://giong.run/docs/cli/routes/ · source: https://github.com/giong-run/Giong/blob/v1.6.26/giong-cli/README.md#giong-routes-and-giong-openapi
 
 ```sh
 giong routes [--mcp ADDRESS] [--base-url URL]
