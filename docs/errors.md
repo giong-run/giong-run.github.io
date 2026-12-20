@@ -1,6 +1,6 @@
 # Error codes
 
-> giong 1.6.28 · https://giong.run/docs/errors/ · source: https://github.com/giong-run/Giong/blob/v1.6.28/docs/errors/README.md
+> giong 1.6.29 · https://giong.run/docs/errors/ · source: https://github.com/giong-run/Giong/blob/v1.6.29/docs/errors/README.md
 
 Every error giong raises itself starts with a code and ends with a link to its page here:
 
@@ -381,6 +381,7 @@ New in giong 1.6: the OpenAI- and Anthropic-compatible gateway for local model e
 | [GIONG-E4416](https://giong.run/docs/errors/E4416.md) | `ErrorKind::ReceiptsUnavailable` | signed receipts cannot start |
 | [GIONG-E4417](https://giong.run/docs/errors/E4417.md) | `ErrorKind::NoReceipt` | the gateway has no such receipt |
 | [GIONG-E4418](https://giong.run/docs/errors/E4418.md) | `ErrorKind::SealFailed` | the gateway's process could not be sealed |
+| [GIONG-E4419](https://giong.run/docs/errors/E4419.md) | `ErrorKind::UpstreamKeyRefused` | the provider refused the backend's API key |
 | [GIONG-E4420](https://giong.run/docs/errors/E4420.md) | `ErrorKind::PoolUnreadable` | the endpoint picker cannot read its inference pool |
 | [GIONG-E4421](https://giong.run/docs/errors/E4421.md) | `ErrorKind::KubernetesApiFailed` | the endpoint picker cannot use the Kubernetes API |
 | [GIONG-E4422](https://giong.run/docs/errors/E4422.md) | `ErrorKind::InvalidProxyMessage` | the proxy sent the endpoint picker an invalid message |

@@ -1,6 +1,6 @@
 # Serve local models to agents
 
-> giong 1.6.28 · https://giong.run/docs/guides/gateway/ · source: https://github.com/giong-run/Giong/blob/v1.6.28/docs/guides/gateway.md
+> giong 1.6.29 · https://giong.run/docs/guides/gateway/ · source: https://github.com/giong-run/Giong/blob/v1.6.29/docs/guides/gateway.md
 
 giong-gateway puts OpenAI's and Anthropic's APIs in front of the model engines on your machines: llama.cpp's `llama-server`, Ollama, MLX (`mlx_lm.server`), vLLM, SGLang or any OpenAI-compatible server. An agent or SDK changes only its base URL. The gateway does not run models; it queues requests, picks the engine, starts and stops engines, checks keys and limits, and reports what happens. This page goes from one model in one command to several engines on several machines. Every option is in [giong-gateway's README](https://giong.run/docs/giong-gateway.md).
 
@@ -57,6 +57,7 @@ giong gateway --config gateway.json --listen 127.0.0.1:4000
 - **Signed receipts** (`"receipts": {"key": "receipt-key.pem", "log": "receipts/"}`, off by default): every answer carries a `giong-receipt` number; once a second the gateway signs a Merkle root of that second's answers with ML-DSA-65, and `GET /v1/receipts/{n}` gives a receipt that `giong-gateway verify-receipt --public-key receipts/public-key.pem receipt.json` checks offline. Make the key with `openssl genpkey -algorithm ML-DSA-65 -out receipt-key.pem` (OpenSSL 3.5 or newer). Numbers go on after a restart. Any caller the gateway lets in can read any receipt by its number: hashes, tokens, model and engine, never the text.
 - **Fair queue** between API keys (`"queue_order": "fair_by_key"`, off by default): a free slot goes to the waiting key that has been served the fewest tokens (answer tokens count twice), so one busy key cannot keep the others waiting behind its backlog; when the queue is full, the newest waiting request of the key with the most waiting gives way (`GIONG-E4403`) to a key with fewer. Needs `api_keys_sha256`.
 - **Engines' keys** can come from a file (`"api_key_file"`): each worker reads it into its thread's key vault, so the key is neither in the configuration nor on the heap. A request to the engine still carries it, in buffers that are not wiped when freed.
+- **OpenAI's and Anthropic's own APIs** can be backends too (`"engine": "openai"` or `"anthropic"`, the provider's `https://` URL, the key in `"api_key_file"`, the provider's model name in `"engine_model"`, and `"slots"` for how many requests the gateway may have there at once). Each gets the key in the header it reads. A provider that refuses the key is `GIONG-E4419`, never its own answer, and the request goes to another backend of the model; a key written anew into the same file is read after a refusal. `"cache_hints": true` (off by default) marks requests for the provider's prompt cache when the client did not: the one case where the gateway changes a body. For Anthropic it marks what it has seen repeat (a system prompt from its second request, a conversation from its second turn), since a cache write costs 1.25 times the input price: a prompt sent only once costs the same, one sent exactly twice costs more. Not together with `"seal"`.
 - **Sealing** (`"seal": true`, Linux, off by default): once it serves, the gateway cannot run a program or open a file by its path; engines it starts go through a small launch helper made before the seal, and receipts and key files keep working through the files it has open. It can still open connections. Give engine URLs by address over `http://`. `GIONG-E4418` when it cannot seal.
 - **Failing engines** are set aside (1 s, doubling up to 30 s) and a request they failed before answering goes to another engine. An engine loading its model (`503 Loading model`) is waited for, not set aside.
 - **Translation.** MLX and plain OpenAI-compatible servers have no Messages API: an Anthropic request for them is translated, tools and streaming included. What Chat Completions cannot express is refused with `GIONG-E4409`, naming it.
@@ -112,7 +113,7 @@ It tells the proxy which pod gets each request: the one holding the conversation
 cache, else by the prompt's start, never a pod with more than its share. Its service
 account needs `get` and `watch` on `inferencepools` and `list` and `watch` on `pods`.
 Flags, what it does when pods and the pool change, and what it was tested against:
-[giong-gateway's README](https://github.com/giong-run/Giong/blob/v1.6.28/giong-gateway/README.md#in-kubernetes-an-endpoint-picker).
+[giong-gateway's README](https://github.com/giong-run/Giong/blob/v1.6.29/giong-gateway/README.md#in-kubernetes-an-endpoint-picker).
 A pool it cannot read is [E4420](https://giong.run/docs/errors/E4420.md), an API server it cannot use
 [E4421](https://giong.run/docs/errors/E4421.md), a proxy that sends what the protocol does not allow
 [E4422](https://giong.run/docs/errors/E4422.md).
@@ -146,4 +147,4 @@ Every error the gateway raises comes in the client's API (OpenAI's `error` objec
 
 ## What it costs
 
-On a 4-vCPU cloud VM, one gateway worker adds 0.15 ms at the median and 0.75 ms at p99 to a request at 1,000 requests a second, and uses 4-5 MiB of memory idle. A local model takes tens of milliseconds per token, so this does not show. The numbers, the losses with them, and the scripts that measure them are in [giong-gateway's README](https://github.com/giong-run/Giong/blob/v1.6.28/giong-gateway/README.md#cost).
+On a 4-vCPU cloud VM, one gateway worker adds 0.15 ms at the median and 0.75 ms at p99 to a request at 1,000 requests a second, and uses 4-5 MiB of memory idle. A local model takes tens of milliseconds per token, so this does not show. The numbers, the losses with them, and the scripts that measure them are in [giong-gateway's README](https://github.com/giong-run/Giong/blob/v1.6.29/giong-gateway/README.md#cost).
