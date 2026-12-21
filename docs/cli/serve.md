@@ -1,6 +1,6 @@
 # giong serve and giong gateway
 
-> giong 1.6.30 · https://giong.run/docs/cli/serve/ · source: https://github.com/giong-run/Giong/blob/v1.6.30/giong-cli/README.md#giong-serve-and-giong-gateway
+> giong 1.6.31 · https://giong.run/docs/cli/serve/ · source: https://github.com/giong-run/Giong/blob/v1.6.31/giong-cli/README.md#giong-serve-and-giong-gateway
 
 ```sh
 giong serve <model> [--engine llama.cpp|ollama|mlx|vllm|sglang] [--port 4000]

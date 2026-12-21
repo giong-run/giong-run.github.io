@@ -1,6 +1,6 @@
 # giong sandbox check
 
-> giong 1.6.30 · https://giong.run/docs/cli/sandbox/ · source: https://github.com/giong-run/Giong/blob/v1.6.30/giong-cli/README.md#giong-sandbox-check
+> giong 1.6.31 · https://giong.run/docs/cli/sandbox/ · source: https://github.com/giong-run/Giong/blob/v1.6.31/giong-cli/README.md#giong-sandbox-check
 
 ```text
 GIONG_EFFECTS_LEARN=effects.learned cargo test
