@@ -1,6 +1,6 @@
 # Serve local models to agents
 
-> giong 1.6.29 · https://giong.run/docs/guides/gateway/ · source: https://github.com/giong-run/Giong/blob/v1.6.29/docs/guides/gateway.md
+> giong 1.6.30 · https://giong.run/docs/guides/gateway/ · source: https://github.com/giong-run/Giong/blob/v1.6.30/docs/guides/gateway.md
 
 giong-gateway puts OpenAI's and Anthropic's APIs in front of the model engines on your machines: llama.cpp's `llama-server`, Ollama, MLX (`mlx_lm.server`), vLLM, SGLang or any OpenAI-compatible server. An agent or SDK changes only its base URL. The gateway does not run models; it queues requests, picks the engine, starts and stops engines, checks keys and limits, and reports what happens. This page goes from one model in one command to several engines on several machines. Every option is in [giong-gateway's README](https://giong.run/docs/giong-gateway.md).
 
@@ -113,7 +113,7 @@ It tells the proxy which pod gets each request: the one holding the conversation
 cache, else by the prompt's start, never a pod with more than its share. Its service
 account needs `get` and `watch` on `inferencepools` and `list` and `watch` on `pods`.
 Flags, what it does when pods and the pool change, and what it was tested against:
-[giong-gateway's README](https://github.com/giong-run/Giong/blob/v1.6.29/giong-gateway/README.md#in-kubernetes-an-endpoint-picker).
+[giong-gateway's README](https://github.com/giong-run/Giong/blob/v1.6.30/giong-gateway/README.md#in-kubernetes-an-endpoint-picker).
 A pool it cannot read is [E4420](https://giong.run/docs/errors/E4420.md), an API server it cannot use
 [E4421](https://giong.run/docs/errors/E4421.md), a proxy that sends what the protocol does not allow
 [E4422](https://giong.run/docs/errors/E4422.md).
@@ -147,4 +147,4 @@ Every error the gateway raises comes in the client's API (OpenAI's `error` objec
 
 ## What it costs
 
-On a 4-vCPU cloud VM, one gateway worker adds 0.15 ms at the median and 0.75 ms at p99 to a request at 1,000 requests a second, and uses 4-5 MiB of memory idle. A local model takes tens of milliseconds per token, so this does not show. The numbers, the losses with them, and the scripts that measure them are in [giong-gateway's README](https://github.com/giong-run/Giong/blob/v1.6.29/giong-gateway/README.md#cost).
+On a 4-vCPU cloud VM, one gateway worker adds 0.15 ms at the median and 0.75 ms at p99 to a request at 1,000 requests a second, and uses 4-5 MiB of memory idle. A local model takes tens of milliseconds per token, so this does not show. The numbers, the losses with them, and the scripts that measure them are in [giong-gateway's README](https://github.com/giong-run/Giong/blob/v1.6.30/giong-gateway/README.md#cost).
