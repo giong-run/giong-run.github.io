@@ -1,6 +1,6 @@
 # Dev kit overview
 
-> giong 1.6.31 · https://giong.run/docs/cli/ · source: https://github.com/giong-run/Giong/blob/v1.6.31/giong-cli/README.md
+> giong 1.6.32 · https://giong.run/docs/cli/ · source: https://github.com/giong-run/Giong/blob/v1.6.32/giong-cli/README.md
 
 The `giong` command: start, run, check and ship services on the [Gióng](https://github.com/giong-run/Giong) async runtime. One small binary (the standard library, giong-json, and libc on Unix), the same on Linux, macOS and Windows.
 
