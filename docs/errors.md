@@ -1,6 +1,6 @@
 # Error codes
 
-> giong 1.6.34 · https://giong.run/docs/errors/ · source: https://github.com/giong-run/Giong/blob/v1.6.34/docs/errors/README.md
+> giong 1.6.35 · https://giong.run/docs/errors/ · source: https://github.com/giong-run/Giong/blob/v1.6.35/docs/errors/README.md
 
 Every error giong raises itself starts with a code and ends with a link to its page here:
 
@@ -385,6 +385,9 @@ New in giong 1.6: the OpenAI- and Anthropic-compatible gateway for local model e
 | [GIONG-E4420](https://giong.run/docs/errors/E4420.md) | `ErrorKind::PoolUnreadable` | the endpoint picker cannot read its inference pool |
 | [GIONG-E4421](https://giong.run/docs/errors/E4421.md) | `ErrorKind::KubernetesApiFailed` | the endpoint picker cannot use the Kubernetes API |
 | [GIONG-E4422](https://giong.run/docs/errors/E4422.md) | `ErrorKind::InvalidProxyMessage` | the proxy sent the endpoint picker an invalid message |
+| [GIONG-E4423](https://giong.run/docs/errors/E4423.md) | `ErrorKind::JobLogUnavailable` | the folder of a run of jobs cannot be used |
+| [GIONG-E4424](https://giong.run/docs/errors/E4424.md) | `ErrorKind::JobChanged` | a job with this ID is in the run with other content |
+| [GIONG-E4425](https://giong.run/docs/errors/E4425.md) | `ErrorKind::BatchRefused` | the provider refused a whole batch of jobs |
 
 ## giong-grpc
 

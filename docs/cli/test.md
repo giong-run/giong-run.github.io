@@ -1,6 +1,6 @@
 # giong test
 
-> giong 1.6.34 · https://giong.run/docs/cli/test/ · source: https://github.com/giong-run/Giong/blob/v1.6.34/giong-cli/README.md#giong-test
+> giong 1.6.35 · https://giong.run/docs/cli/test/ · source: https://github.com/giong-run/Giong/blob/v1.6.35/giong-cli/README.md#giong-test
 
 ```sh
 giong test [--quick] [--nextest] [--timeout SECS] [-- cargo test arguments]
