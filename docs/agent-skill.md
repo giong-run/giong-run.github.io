@@ -1,6 +1,6 @@
 # Agent skill
 
-> giong 1.6.36 · https://giong.run/docs/agent-skill/ · source: https://github.com/giong-run/Giong/blob/v1.6.36/skills/giong/SKILL.md
+> giong 1.6.37 · https://giong.run/docs/agent-skill/ · source: https://github.com/giong-run/Giong/blob/v1.6.37/skills/giong/SKILL.md
 
 giong is a thread-per-core async runtime for Rust: one worker per core, each with its own
 io_uring ring (epoll where io_uring is blocked; kqueue on macOS; I/O completion ports on
@@ -79,6 +79,7 @@ Take the first that fits:
 | MySQL, MariaDB | `giong-mysql` | sqlx, mysql_async |
 | Redis | `giong-redis` | redis-rs, fred |
 | Files, timers, names | `giong::fs`, `giong::time`, `giong::net::lookup_host` | `tokio::fs`, `tokio::time` |
+| One address in front of local models and paid APIs | `giong-gateway`, `giong serve <model>` | LiteLLM |
 | Looking inside a running service | `giong-mcp` | |
 
 Crates that need no runtime (serde, rustls, `futures::join!`/`select!`) work as they are.
@@ -134,7 +135,7 @@ fn main() -> std::io::Result<()> {
 }
 ```
 
-`cargo add giong giong-web serde --features serde/derive`, then `giong dev --background`
+`cargo add giong giong-web serde --features serde/derive,giong-web/serde`, then `giong dev --background`
 (see Local development below; `cargo run` without the giong command).
 
 ## The giong command
@@ -201,18 +202,20 @@ claude mcp add --transport http giong http://127.0.0.1:7777/mcp --header "Author
 
 Tools: `overview` (memory, descriptors, each worker, warnings such as a blocked worker with
 the line that spawned the task), `workers`, `tasks` (live tasks by spawn line: a count that
-keeps growing is a leak), `sources` (database pools) and `profile` (where the time goes).
+keeps growing is a leak), `sources` (database pools), `profile` (where the workers spend their
+time), `slow_requests` (why each route is slow) and, with giong-web, `routes`.
 Log `giong::driver_choice()` at start-up to see which driver each worker got and why.
 
 ## Platforms and deployment
 
 - Production: Linux. io_uring needs 6.0+ and the three io_uring system calls; otherwise
-  epoll, by itself. macOS (kqueue) is for development. Windows (1.4+): the `giong` crate
-  only, no Unix sockets.
+  epoll, by itself. macOS (kqueue) and Windows (I/O completion ports) run every crate,
+  correct but not tuned: for developing, and for services that have to run there. Unix
+  sockets on Windows need Windows 10 version 1803 or later.
 - Docker works with no settings (epoll under the default seccomp profile). For io_uring,
   use the seccomp profile from `references/deployment.md`; `GIONG_DRIVER=io_uring` refuses
   to start without it. Workers follow the container's CPU quota.
-- Rust 1.80+, 1.85 for giong-quic and giong-http's `http3`.
+- Rust 1.80+, 1.85 for giong-quic and giong-http's `http3`, 1.89 for giong-gateway's `jobs`.
 
 ## Before finishing a change
 

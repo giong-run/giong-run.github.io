@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Limits · giong</title>
+<meta name="description" content="What giong does not do, what costs something, and where another runtime is the better choice.">
+<link rel="canonical" href="https://giong.run/docs/limits/">
+<meta name="theme-color" content="#07080A">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="giong">
+<meta property="og:title" content="Limits · giong">
+<meta property="og:description" content="What giong does not do, what costs something, and where another runtime is the better choice.">
+<meta property="og:url" content="https://giong.run/docs/limits/">
+<meta property="og:image" content="https://giong.run/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="The iron horse of giong's logo, its mane of nine segments alight: the Rust runtime built for the agent era">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@giongrun">
+<meta name="twitter:title" content="Limits · giong">
+<meta name="twitter:description" content="What giong does not do, what costs something, and where another runtime is the better choice.">
+<meta name="twitter:image" content="https://giong.run/assets/social-preview.png">
+<meta name="author" content="thekivashyn">
+<link rel="alternate" type="application/atom+xml" title="giong releases" href="https://github.com/giong-run/Giong/releases.atom">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Limits · giong","description":"What giong does not do, what costs something, and where another runtime is the better choice.","url":"https://giong.run/docs/limits/"}]}</script>
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/giong-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/giong-icon-180.png">
+<link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/be-vietnam-pro-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<script>(function(d){d.classList.add("js");try{var t=localStorage.getItem("giong-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}})(document.documentElement)</script>
+</head>
+<body class="page-docs-limits">
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr is-sticky">
+  <div class="wrap hdr-in">
+    <a class="brand" href="/" aria-label="giong, home"><svg class="mark" viewBox="112 172 800 760" aria-hidden="true"><path class="m" d="M227.6 806.7A371 371 0 0 1 172.3 727.2L245.2 689.5A289 289 0 0 0 288.2 751.5Z"/><path class="m" d="M162.8 707.3A371 371 0 0 1 135.5 614.4L216.5 601.7A289 289 0 0 0 237.8 674.1Z"/><path class="m" d="M132.7 592.6A371 371 0 0 1 136.1 495.8L217.0 509.3A289 289 0 0 0 214.3 584.7Z"/><path class="m" d="M140.4 474.2A371 371 0 0 1 174.1 383.4L246.6 421.8A289 289 0 0 0 220.3 492.5Z"/><path class="m" d="M185.0 364.3A371 371 0 0 1 245.7 288.8L302.3 348.1A289 289 0 0 0 255.1 406.9Z"/><path class="m" d="M262.0 274.1A371 371 0 0 1 343.5 221.6L378.5 295.7A289 289 0 0 0 315.1 336.6Z"/><path class="m" d="M363.6 212.8A371 371 0 0 1 457.4 188.7L467.3 270.1A289 289 0 0 0 394.2 288.9Z"/><path class="m" d="M479.4 186.7A371 371 0 0 1 576.0 193.4L559.6 273.8A289 289 0 0 0 484.4 268.5Z"/><path class="m" d="M597.4 198.5A371 371 0 0 1 686.9 235.4L646.1 306.5A289 289 0 0 0 576.3 277.7Z"/><path class="h" fill-rule="evenodd" d="M736 235 739 368 801 443V467L893 604 864 674H783L724 615 622 591 593 565 591 515Q572 547 565 583C640 653 706 748 731 836H330C299 790 292 745 304 697 322 622 396 531 491 463 448 466 405 478 366 495 440 405 540 345 652 342ZM701 428 729 468 773 479 770 460Z"/></svg><span>giong</span></a>
+    <nav class="nav" aria-label="Site"><a href="/docs/" aria-current="page">Docs</a><a href="/crates/">Crates</a><a href="/benchmarks/">Benchmarks</a><a href="/roadmap/">Roadmap</a><a href="/releases/">Releases</a><a href="/docs/agent-skill/">Agent skill</a></nav>
+    <div class="hdr-side">
+      <a class="ver" href="/releases/#v1-6-37" title="Release notes for v1.6.37">v1.6.37</a>
+      <a class="icon-btn" href="https://github.com/giong-run/Giong" aria-label="giong on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+      <a class="icon-btn hide-sm" href="https://x.com/giongrun" aria-label="giong on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.59-6.64 7.59H.47l8.6-9.83L0 1.15h7.59l5.25 6.93Zm-1.29 19.5h2.04L6.49 3.24H4.3Z"/></svg></a>
+      <button class="icon-btn theme" type="button" aria-label="Switch between light and dark" hidden>
+        <span class="if-dark"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></span><span class="if-light"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z"/></svg></span></button>
+      <details class="menu">
+        <summary class="icon-btn" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav class="menu-panel" aria-label="Site">
+          <a href="/docs/" aria-current="page">Docs</a><a href="/crates/">Crates</a><a href="/benchmarks/">Benchmarks</a><a href="/roadmap/">Roadmap</a><a href="/releases/">Releases</a><a href="/docs/agent-skill/">Agent skill</a>
+          <span class="menu-social"><a href="https://github.com/giong-run/Giong">GitHub</a><a href="https://x.com/giongrun">X</a></span>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main">
+<div class="wrap docs-layout">
+  <nav class="side" aria-label="Documentation"><details class="side-menu" open><script>if (matchMedia("(max-width: 860px)").matches) document.currentScript.parentNode.open = false</script><summary>Documentation</summary><div class="side-links"><div class="side-group"><p>Start</p><a href="/docs/">Get started</a><a href="/docs/best-practices/">Best practices</a><a href="/docs/agent-skill/">Agent skill</a></div><div class="side-group"><p>Dev kit</p><a href="/docs/cli/">Dev kit overview</a></div><div class="side-group"><p>Guides</p><a href="/docs/guides/choosing-crates/">Choose a crate for the job</a><a href="/docs/guides/coding-agents/">Build with a coding agent</a><a href="/docs/guides/safe-defaults/">Safe defaults of the dev kit</a><a href="/docs/guides/database/">Use a database</a><a href="/docs/guides/testing/">Test a service</a><a href="/docs/guides/ship/">Ship a service</a><a href="/docs/guides/gateway/">Serve local models to agents</a><a href="/docs/guides/from-tokio/">Coming from Tokio</a></div><div class="side-group"><p>Runtime</p><a href="/docs/giong/">giong</a><a href="/docs/api/">The API at a glance</a><a href="/docs/architecture/">Architecture</a></div><div class="side-group"><p>Protocols</p><a href="/docs/giong-http/">giong-http</a><a href="/docs/giong-tls/">giong-tls</a><a href="/docs/giong-proto/">giong-proto</a><a href="/docs/giong-quic/">giong-quic</a><a href="/docs/giong-grpc/">giong-grpc</a><a href="/docs/giong-json/">giong-json</a><a href="/docs/giong-flate/">giong-flate</a><a href="/docs/giong-compat/">giong-compat</a></div><div class="side-group"><p>Clients</p><a href="/docs/giong-postgres/">giong-postgres</a><a href="/docs/giong-mysql/">giong-mysql</a><a href="/docs/giong-redis/">giong-redis</a></div><div class="side-group"><p>Framework</p><a href="/docs/giong-web/">giong-web</a></div><div class="side-group"><p>Tooling</p><a href="/docs/giong-grpc-build/">giong-grpc-build</a><a href="/docs/giong-mcp/">giong-mcp</a><a href="/docs/giong-gateway/">giong-gateway</a></div><div class="side-group"><p>Operate</p><a href="/docs/deployment/">Deployment</a><a href="/docs/stability/">Stability</a><a href="/docs/testing-and-safety/">How giong is tested</a><a href="/docs/limits/" aria-current=page>Limits</a><a href="/docs/benchmark-tables/">Benchmark tables</a><a href="/docs/errors/">Error codes</a></div></div></details></nav>
+  <article class="doc-page prose">
+    <header class="doc-head"><p class="crumb">Operate</p><h1>Limits</h1><p class="lede">What giong does not do, what costs something, and where another runtime is the better choice.</p>
+      <div class="doc-bar"><details class="ver-menu"><summary title="Documentation version">giong 1.6</summary><nav class="ver-list" aria-label="Documentation versions"><a href="/docs/limits/" aria-current=true><b>1.6</b><span>newest</span></a><a href="/docs/1.5/"><b>1.5</b></a><a href="/docs/1.4/"><b>1.4</b></a><a href="/docs/1.3/"><b>1.3</b></a><a href="/docs/1.2/"><b>1.2</b></a><a href="/docs/1.1/"><b>1.1</b></a><a href="/docs/1.0/"><b>1.0</b></a></nav></details><div class="doc-actions"><button class="act" type="button" data-md="md-page" data-done="copied" title="Copy this page as Markdown, for a coding agent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy for agent</span></button><button class="act" type="button" data-md="md-prompt" data-done="copied" title="Copy a ready prompt with the rules and this page"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8Z"/></svg><span>Copy prompt</span></button><a class="act" href="/docs/limits.md" title="This page as plain Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>.md</span></a></div></div></header>
+    <div class="md-intro"><p>What giong does not do, what costs something, and where another runtime is the better choice. Where giong loses a benchmark is in <a href="/docs/benchmark-tables/">the benchmark tables</a>, next to where it wins.</p></div><section class="md-sec"><button class="sec-copy" type="button" data-md="md-0" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="maturity">Maturity</h2>
+<ul><li><strong>One production user so far</strong>: its author's own service. The API has been frozen since 1.0 (<a href="/docs/stability/">what that covers</a>), and <a href="/docs/testing-and-safety/">every change is tested hard</a>, but measure your own workload before you switch.</li><li><strong>No independent audit.</strong> giong-tls takes the handshake and the certificate checks from rustls; its TLS 1.3 record layer and its ML-KEM, ML-DSA, X25519 and P-384 are its own, and no independent cryptographer has read them. The project's own <a href="https://github.com/giong-run/Giong/blob/v1.6.37/docs/reviews/2026-11-giong-tls.md">review of giong-tls</a> of November 2026 is older than that code.</li></ul></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-1" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="platforms">Platforms</h2>
+<ul><li><strong>Linux is where giong is fast.</strong> On epoll, where io_uring is blocked or the kernel is older than 6.0, it is as fast as other epoll runtimes, not faster.</li><li><strong>macOS is for development.</strong> Every crate, correct and tested on every change, not tuned: files run on a pool of blocking threads, CPU pinning is skipped, kernel TLS and UDP segmentation offloads are Linux only, and the listen backlog is macOS's 128.</li><li><strong>Windows is correct, not tuned.</strong> Every crate builds and passes its tests, but no speed is claimed. Kernel TLS is Linux's; processor groups beyond 64 CPUs are not used; Unix sockets need Windows 10 version 1803 or later; the UDP offloads for QUIC are used where the running Windows has them. MySQL and MariaDB offer named pipes rather than Unix sockets there, which giong-mysql does not speak: it connects over TCP.</li></ul></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-2" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="the-tokio-ecosystem">The Tokio ecosystem</h2>
+<p>Crates that need the Tokio runtime itself (its reactor, timers or <code>tokio::spawn</code>, as in sqlx, reqwest or tonic's <code>transport</code>) do not run on giong. Crates that are generic over the stream and driven by you (h2, tokio-rustls, hyper's connection API, tokio-util's codecs) run through <a href="/docs/giong-compat/"><code>giong-compat</code></a>, at the cost of a copy. Crates that only use <code>std::future</code> run as they are. <a href="/docs/guides/choosing-crates/">Choose a crate for the job</a> has the giong crate for each.</p></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-3" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="scheduling-and-overload">Scheduling and overload</h2>
+<ul><li><strong>A started task does not move.</strong> Balancing happens where work starts: <code>Handle::spawn_balanced</code> goes to the first idle worker, and listeners bound with <code>TcpListener::bind_balanced</code> hand new connections to less busy workers (by counts of tasks, or with <code>Builder::balance_by_cpu_time</code> by recent CPU time). A connection already being served stays on its worker, however busy that worker gets. The exception is opt-in and on Linux: with giong-http's <code>rescue</code> feature and <code>Server::rescue_after</code>, an idle worker answers the HTTP/1.1 requests waiting for a worker held up in one handler, at a cost of 14 to 20% of the peak throughput on io_uring, depending on how often it looks (<a href="https://github.com/giong-run/Giong/blob/v1.6.37/bench/results/rescue/README.md">results</a>).</li><li><strong>Graceful draining is opt-in.</strong> By default, when a worker's main future returns, the remaining connections are dropped. Set <code>.shutdown_grace(..)</code> and use <code>until_shutdown</code> in the connection loop (<code>giong-http</code> does). Connections still in the kernel's accept queue when the listener closes are refused; have the load balancer stop sending first.</li><li><strong>Budgets charge what they can see.</strong> A <code>giong::budget::Budget</code> counts reserved memory and task futures, not every allocation of the tenant's code. It does not charge time on the workers (heavy work belongs on the compute lane, which it shares fairly), work spawned on another worker, the blocking lane, or <code>giong-http</code>'s per-worker request byte budget.</li><li><strong>The memory limit sees memory, not requests.</strong> <code>Builder::memory_limit</code> reads the cgroup every millisecond near the limit, so memory taken faster than that (24 requests that each take a share of 1.5 times the limit at the same instant) still kills the process in 12 of 18 runs. While an allocation attack lasts, well-behaved clients get about 1% of their rate, refused with <code>GIONG-E0082</code> until memory comes back. In one case measured (64 MiB, io_uring, 15,000 idle connections) a connection flood kept 0.27 of the normal rate with the limit against 0.65 without. Without a cgroup limit, <code>memory_limit(0)</code> fails with <code>GIONG-E0084</code>; give it a number of bytes instead (<a href="https://github.com/giong-run/Giong/blob/v1.6.37/bench/results/memory-limit/README.md">results</a>).</li><li><strong>Overload control can refuse when nothing is overloaded.</strong> <code>Server::max_queue_delay</code> takes a stall of the machine for a queue: at 80% load on a cloud VM that loses about 20 ms of CPU now and then, <code>max_queue_delay(20 ms)</code> refused 2.9% of requests on io_uring and 7.7% on epoll, in exchange for a p99 of 17 ms instead of 38 and 25 instead of 67. Over capacity it kept 79 to 84% of requests in time where every server measured without control answered none in time (<a href="https://github.com/giong-run/Giong/blob/v1.6.37/bench/results/overload/README.md">results</a>).</li></ul></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-4" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="names-files-and-sockets">Names, files and sockets</h2>
+<ul><li><strong>Names come from files and DNS only.</strong> <code>connect</code> and <code>lookup_host</code> resolve without blocking, from <code>/etc/hosts</code> and the DNS servers in <code>/etc/resolv.conf</code>; other Name Service Switch sources (mDNS, LDAP) are not used. <code>bind</code> takes IP addresses only, so it never waits on a lookup.</li><li><strong>Reading a directory is a direct system call</strong> on the worker (io_uring cannot read directories): quick on a local disk, a network round trip on NFS.</li><li><strong>On the epoll driver files run on a pool of blocking threads</strong>, and an operation that is cancelled while it runs finishes there.</li><li><strong>Zero-copy send covers only bytes that cannot change</strong> (<code>&amp;'static</code>, <code>Rc&lt;[u8]&gt;</code>, <code>Arc&lt;[u8]&gt;</code>); a <code>Vec</code> is copied.</li><li><strong>Not there</strong>: multicast, <code>set_len</code>, file locks, <code>O_DIRECT</code> with registered buffers. Fixed files would save 0.6% of a request and are not used; nor is <code>SQPOLL</code>, which cost more CPU than it saved on bare metal.</li></ul></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-5" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="outside-the-1x-promise">Outside the 1.x promise</h2>
+<p>These are behind features named <code>unstable-*</code> and may still change:</p>
+<ul><li><strong>Record and replay</strong> (<code>unstable-record</code>) replays one worker at a time. Work sent to it from another thread (<code>Handle::spawn_on</code>, <code>spawn_balanced</code>) stops a replay with <code>GIONG-E0043</code>; code that reads <code>std::time::Instant::now</code>, shares memory with other threads or makes its own system calls can make a replay differ, which it reports. Not on Windows yet.</li><li><strong>The UDP offloads</strong> (<code>unstable-udp-offload</code>).</li><li><strong>giong's own QUIC engine</strong> (<code>unstable-native-quic</code> with <code>GIONG_QUIC_ENGINE=native</code>). giong-quic runs on quinn-proto's engine by default. The native one passes h3spec (86 of 86) and more interop cases than quinn-proto's (169 against 151), and becomes part of the promise when it becomes the default.</li></ul></section>
+    <p class="src-note">giong 1.6.37 · from <a href="https://github.com/giong-run/Giong/blob/v1.6.37/docs/LIMITS.md">docs/LIMITS.md</a> at v1.6.37</p>
+    <script type="text/markdown" id="md-0"><!-- giong 1.6.37, https://giong.run/docs/limits/#maturity -->
+
+## Maturity
+
+- **One production user so far**: its author's own service. The API has been frozen since 1.0 ([what that covers](STABILITY.md)), and [every change is tested hard](TESTING.md), but measure your own workload before you switch.
+- **No independent audit.** giong-tls takes the handshake and the certificate checks from rustls; its TLS 1.3 record layer and its ML-KEM, ML-DSA, X25519 and P-384 are its own, and no independent cryptographer has read them. The project's own [review of giong-tls](reviews/2026-11-giong-tls.md) of November 2026 is older than that code.</script><script type="text/markdown" id="md-1"><!-- giong 1.6.37, https://giong.run/docs/limits/#platforms -->
+
+## Platforms
+
+- **Linux is where giong is fast.** On epoll, where io_uring is blocked or the kernel is older than 6.0, it is as fast as other epoll runtimes, not faster.
+- **macOS is for development.** Every crate, correct and tested on every change, not tuned: files run on a pool of blocking threads, CPU pinning is skipped, kernel TLS and UDP segmentation offloads are Linux only, and the listen backlog is macOS's 128.
+- **Windows is correct, not tuned.** Every crate builds and passes its tests, but no speed is claimed. Kernel TLS is Linux's; processor groups beyond 64 CPUs are not used; Unix sockets need Windows 10 version 1803 or later; the UDP offloads for QUIC are used where the running Windows has them. MySQL and MariaDB offer named pipes rather than Unix sockets there, which giong-mysql does not speak: it connects over TCP.</script><script type="text/markdown" id="md-2"><!-- giong 1.6.37, https://giong.run/docs/limits/#the-tokio-ecosystem -->
+
+## The Tokio ecosystem
+
+Crates that need the Tokio runtime itself (its reactor, timers or `tokio::spawn`, as in sqlx, reqwest or tonic's `transport`) do not run on giong. Crates that are generic over the stream and driven by you (h2, tokio-rustls, hyper's connection API, tokio-util's codecs) run through [`giong-compat`](../giong-compat/README.md), at the cost of a copy. Crates that only use `std::future` run as they are. [Choose a crate for the job](guides/choosing-crates.md) has the giong crate for each.</script><script type="text/markdown" id="md-3"><!-- giong 1.6.37, https://giong.run/docs/limits/#scheduling-and-overload -->
+
+## Scheduling and overload
+
+- **A started task does not move.** Balancing happens where work starts: `Handle::spawn_balanced` goes to the first idle worker, and listeners bound with `TcpListener::bind_balanced` hand new connections to less busy workers (by counts of tasks, or with `Builder::balance_by_cpu_time` by recent CPU time). A connection already being served stays on its worker, however busy that worker gets. The exception is opt-in and on Linux: with giong-http's `rescue` feature and `Server::rescue_after`, an idle worker answers the HTTP/1.1 requests waiting for a worker held up in one handler, at a cost of 14 to 20% of the peak throughput on io_uring, depending on how often it looks ([results](../bench/results/rescue/README.md)).
+- **Graceful draining is opt-in.** By default, when a worker's main future returns, the remaining connections are dropped. Set `.shutdown_grace(..)` and use `until_shutdown` in the connection loop (`giong-http` does). Connections still in the kernel's accept queue when the listener closes are refused; have the load balancer stop sending first.
+- **Budgets charge what they can see.** A `giong::budget::Budget` counts reserved memory and task futures, not every allocation of the tenant's code. It does not charge time on the workers (heavy work belongs on the compute lane, which it shares fairly), work spawned on another worker, the blocking lane, or `giong-http`'s per-worker request byte budget.
+- **The memory limit sees memory, not requests.** `Builder::memory_limit` reads the cgroup every millisecond near the limit, so memory taken faster than that (24 requests that each take a share of 1.5 times the limit at the same instant) still kills the process in 12 of 18 runs. While an allocation attack lasts, well-behaved clients get about 1% of their rate, refused with `GIONG-E0082` until memory comes back. In one case measured (64 MiB, io_uring, 15,000 idle connections) a connection flood kept 0.27 of the normal rate with the limit against 0.65 without. Without a cgroup limit, `memory_limit(0)` fails with `GIONG-E0084`; give it a number of bytes instead ([results](../bench/results/memory-limit/README.md)).
+- **Overload control can refuse when nothing is overloaded.** `Server::max_queue_delay` takes a stall of the machine for a queue: at 80% load on a cloud VM that loses about 20 ms of CPU now and then, `max_queue_delay(20 ms)` refused 2.9% of requests on io_uring and 7.7% on epoll, in exchange for a p99 of 17 ms instead of 38 and 25 instead of 67. Over capacity it kept 79 to 84% of requests in time where every server measured without control answered none in time ([results](../bench/results/overload/README.md)).</script><script type="text/markdown" id="md-4"><!-- giong 1.6.37, https://giong.run/docs/limits/#names-files-and-sockets -->
+
+## Names, files and sockets
+
+- **Names come from files and DNS only.** `connect` and `lookup_host` resolve without blocking, from `/etc/hosts` and the DNS servers in `/etc/resolv.conf`; other Name Service Switch sources (mDNS, LDAP) are not used. `bind` takes IP addresses only, so it never waits on a lookup.
+- **Reading a directory is a direct system call** on the worker (io_uring cannot read directories): quick on a local disk, a network round trip on NFS.
+- **On the epoll driver files run on a pool of blocking threads**, and an operation that is cancelled while it runs finishes there.
+- **Zero-copy send covers only bytes that cannot change** (`&'static`, `Rc<[u8]>`, `Arc<[u8]>`); a `Vec` is copied.
+- **Not there**: multicast, `set_len`, file locks, `O_DIRECT` with registered buffers. Fixed files would save 0.6% of a request and are not used; nor is `SQPOLL`, which cost more CPU than it saved on bare metal.</script><script type="text/markdown" id="md-5"><!-- giong 1.6.37, https://giong.run/docs/limits/#outside-the-1x-promise -->
+
+## Outside the 1.x promise
+
+These are behind features named `unstable-*` and may still change:
+
+- **Record and replay** (`unstable-record`) replays one worker at a time. Work sent to it from another thread (`Handle::spawn_on`, `spawn_balanced`) stops a replay with `GIONG-E0043`; code that reads `std::time::Instant::now`, shares memory with other threads or makes its own system calls can make a replay differ, which it reports. Not on Windows yet.
+- **The UDP offloads** (`unstable-udp-offload`).
+- **giong's own QUIC engine** (`unstable-native-quic` with `GIONG_QUIC_ENGINE=native`). giong-quic runs on quinn-proto's engine by default. The native one passes h3spec (86 of 86) and more interop cases than quinn-proto's (169 against 151), and becomes part of the promise when it becomes the default.</script><script type="text/markdown" id="md-page"># Limits
+
+> giong 1.6.37 · https://giong.run/docs/limits/ · source: https://github.com/giong-run/Giong/blob/v1.6.37/docs/LIMITS.md
+
+What giong does not do, what costs something, and where another runtime is the better choice. Where giong loses a benchmark is in [the benchmark tables](https://giong.run/docs/benchmark-tables.md), next to where it wins.
+
+## Maturity
+
+- **One production user so far**: its author's own service. The API has been frozen since 1.0 ([what that covers](https://giong.run/docs/stability.md)), and [every change is tested hard](https://giong.run/docs/testing-and-safety.md), but measure your own workload before you switch.
+- **No independent audit.** giong-tls takes the handshake and the certificate checks from rustls; its TLS 1.3 record layer and its ML-KEM, ML-DSA, X25519 and P-384 are its own, and no independent cryptographer has read them. The project's own [review of giong-tls](https://github.com/giong-run/Giong/blob/v1.6.37/docs/reviews/2026-11-giong-tls.md) of November 2026 is older than that code.
+
+## Platforms
+
+- **Linux is where giong is fast.** On epoll, where io_uring is blocked or the kernel is older than 6.0, it is as fast as other epoll runtimes, not faster.
+- **macOS is for development.** Every crate, correct and tested on every change, not tuned: files run on a pool of blocking threads, CPU pinning is skipped, kernel TLS and UDP segmentation offloads are Linux only, and the listen backlog is macOS's 128.
+- **Windows is correct, not tuned.** Every crate builds and passes its tests, but no speed is claimed. Kernel TLS is Linux's; processor groups beyond 64 CPUs are not used; Unix sockets need Windows 10 version 1803 or later; the UDP offloads for QUIC are used where the running Windows has them. MySQL and MariaDB offer named pipes rather than Unix sockets there, which giong-mysql does not speak: it connects over TCP.
+
+## The Tokio ecosystem
+
+Crates that need the Tokio runtime itself (its reactor, timers or `tokio::spawn`, as in sqlx, reqwest or tonic's `transport`) do not run on giong. Crates that are generic over the stream and driven by you (h2, tokio-rustls, hyper's connection API, tokio-util's codecs) run through [`giong-compat`](https://giong.run/docs/giong-compat.md), at the cost of a copy. Crates that only use `std::future` run as they are. [Choose a crate for the job](https://giong.run/docs/guides/choosing-crates.md) has the giong crate for each.
+
+## Scheduling and overload
+
+- **A started task does not move.** Balancing happens where work starts: `Handle::spawn_balanced` goes to the first idle worker, and listeners bound with `TcpListener::bind_balanced` hand new connections to less busy workers (by counts of tasks, or with `Builder::balance_by_cpu_time` by recent CPU time). A connection already being served stays on its worker, however busy that worker gets. The exception is opt-in and on Linux: with giong-http's `rescue` feature and `Server::rescue_after`, an idle worker answers the HTTP/1.1 requests waiting for a worker held up in one handler, at a cost of 14 to 20% of the peak throughput on io_uring, depending on how often it looks ([results](https://github.com/giong-run/Giong/blob/v1.6.37/bench/results/rescue/README.md)).
+- **Graceful draining is opt-in.** By default, when a worker's main future returns, the remaining connections are dropped. Set `.shutdown_grace(..)` and use `until_shutdown` in the connection loop (`giong-http` does). Connections still in the kernel's accept queue when the listener closes are refused; have the load balancer stop sending first.
+- **Budgets charge what they can see.** A `giong::budget::Budget` counts reserved memory and task futures, not every allocation of the tenant's code. It does not charge time on the workers (heavy work belongs on the compute lane, which it shares fairly), work spawned on another worker, the blocking lane, or `giong-http`'s per-worker request byte budget.
+- **The memory limit sees memory, not requests.** `Builder::memory_limit` reads the cgroup every millisecond near the limit, so memory taken faster than that (24 requests that each take a share of 1.5 times the limit at the same instant) still kills the process in 12 of 18 runs. While an allocation attack lasts, well-behaved clients get about 1% of their rate, refused with `GIONG-E0082` until memory comes back. In one case measured (64 MiB, io_uring, 15,000 idle connections) a connection flood kept 0.27 of the normal rate with the limit against 0.65 without. Without a cgroup limit, `memory_limit(0)` fails with `GIONG-E0084`; give it a number of bytes instead ([results](https://github.com/giong-run/Giong/blob/v1.6.37/bench/results/memory-limit/README.md)).
+- **Overload control can refuse when nothing is overloaded.** `Server::max_queue_delay` takes a stall of the machine for a queue: at 80% load on a cloud VM that loses about 20 ms of CPU now and then, `max_queue_delay(20 ms)` refused 2.9% of requests on io_uring and 7.7% on epoll, in exchange for a p99 of 17 ms instead of 38 and 25 instead of 67. Over capacity it kept 79 to 84% of requests in time where every server measured without control answered none in time ([results](https://github.com/giong-run/Giong/blob/v1.6.37/bench/results/overload/README.md)).
+
+## Names, files and sockets
+
+- **Names come from files and DNS only.** `connect` and `lookup_host` resolve without blocking, from `/etc/hosts` and the DNS servers in `/etc/resolv.conf`; other Name Service Switch sources (mDNS, LDAP) are not used. `bind` takes IP addresses only, so it never waits on a lookup.
+- **Reading a directory is a direct system call** on the worker (io_uring cannot read directories): quick on a local disk, a network round trip on NFS.
+- **On the epoll driver files run on a pool of blocking threads**, and an operation that is cancelled while it runs finishes there.
+- **Zero-copy send covers only bytes that cannot change** (`&'static`, `Rc<[u8]>`, `Arc<[u8]>`); a `Vec` is copied.
+- **Not there**: multicast, `set_len`, file locks, `O_DIRECT` with registered buffers. Fixed files would save 0.6% of a request and are not used; nor is `SQPOLL`, which cost more CPU than it saved on bare metal.
+
+## Outside the 1.x promise
+
+These are behind features named `unstable-*` and may still change:
+
+- **Record and replay** (`unstable-record`) replays one worker at a time. Work sent to it from another thread (`Handle::spawn_on`, `spawn_balanced`) stops a replay with `GIONG-E0043`; code that reads `std::time::Instant::now`, shares memory with other threads or makes its own system calls can make a replay differ, which it reports. Not on Windows yet.
+- **The UDP offloads** (`unstable-udp-offload`).
+- **giong's own QUIC engine** (`unstable-native-quic` with `GIONG_QUIC_ENGINE=native`). giong-quic runs on quinn-proto's engine by default. The native one passes h3spec (86 of 86) and more interop cases than quinn-proto's (169 against 151), and becomes part of the promise when it becomes the default.
+</script><script type="text/markdown" id="md-prompt">I am building a Rust service on giong 1.6.37, a thread-per-core async runtime with its own crates for HTTP, TLS, gRPC, databases and more, and no Tokio underneath. Use Limits as documented below.
+
+Rules for giong code:
+- Start the runtime with giong::Builder::new().shutdown_on_signals(true).build()?.run(|_worker| async { .. }); there are no macros. Build listeners, routers, pools and clients inside each worker's future.
+- Never block a worker: no std::fs, std::net or std::thread::sleep; use giong::fs, giong::net and giong::time. Blocking calls go in giong::spawn_blocking(f).await, CPU-heavy work in giong::spawn_compute(f).await.
+- Futures need not be Send. Per-worker state is Rc<RefCell<T>>, never borrowed across an .await.
+- Bind IP addresses ("0.0.0.0:8080"), never host names.
+- Match errors with giong::error::code(&err); every GIONG-Exxxx code has a page that says how to fix it.
+- Use the giong crate for each job (giong-http, giong-web, giong-postgres, giong-redis, ...). Crates that need the Tokio runtime (sqlx, reqwest, tonic's transport) panic on a giong worker.
+More facts: https://giong.run/llms.txt. Best practices: https://giong.run/docs/best-practices.md
+
+My task: <describe what to build or fix>
+
+Documentation of Limits, giong 1.6.37 (https://giong.run/docs/limits.md):
+
+# Limits
+
+> giong 1.6.37 · https://giong.run/docs/limits/ · source: https://github.com/giong-run/Giong/blob/v1.6.37/docs/LIMITS.md
+
+What giong does not do, what costs something, and where another runtime is the better choice. Where giong loses a benchmark is in [the benchmark tables](https://giong.run/docs/benchmark-tables.md), next to where it wins.
+
+## Maturity
+
+- **One production user so far**: its author's own service. The API has been frozen since 1.0 ([what that covers](https://giong.run/docs/stability.md)), and [every change is tested hard](https://giong.run/docs/testing-and-safety.md), but measure your own workload before you switch.
+- **No independent audit.** giong-tls takes the handshake and the certificate checks from rustls; its TLS 1.3 record layer and its ML-KEM, ML-DSA, X25519 and P-384 are its own, and no independent cryptographer has read them. The project's own [review of giong-tls](https://github.com/giong-run/Giong/blob/v1.6.37/docs/reviews/2026-11-giong-tls.md) of November 2026 is older than that code.
+
+## Platforms
+
+- **Linux is where giong is fast.** On epoll, where io_uring is blocked or the kernel is older than 6.0, it is as fast as other epoll runtimes, not faster.
+- **macOS is for development.** Every crate, correct and tested on every change, not tuned: files run on a pool of blocking threads, CPU pinning is skipped, kernel TLS and UDP segmentation offloads are Linux only, and the listen backlog is macOS's 128.
+- **Windows is correct, not tuned.** Every crate builds and passes its tests, but no speed is claimed. Kernel TLS is Linux's; processor groups beyond 64 CPUs are not used; Unix sockets need Windows 10 version 1803 or later; the UDP offloads for QUIC are used where the running Windows has them. MySQL and MariaDB offer named pipes rather than Unix sockets there, which giong-mysql does not speak: it connects over TCP.
+
+## The Tokio ecosystem
+
+Crates that need the Tokio runtime itself (its reactor, timers or `tokio::spawn`, as in sqlx, reqwest or tonic's `transport`) do not run on giong. Crates that are generic over the stream and driven by you (h2, tokio-rustls, hyper's connection API, tokio-util's codecs) run through [`giong-compat`](https://giong.run/docs/giong-compat.md), at the cost of a copy. Crates that only use `std::future` run as they are. [Choose a crate for the job](https://giong.run/docs/guides/choosing-crates.md) has the giong crate for each.
+
+## Scheduling and overload
+
+- **A started task does not move.** Balancing happens where work starts: `Handle::spawn_balanced` goes to the first idle worker, and listeners bound with `TcpListener::bind_balanced` hand new connections to less busy workers (by counts of tasks, or with `Builder::balance_by_cpu_time` by recent CPU time). A connection already being served stays on its worker, however busy that worker gets. The exception is opt-in and on Linux: with giong-http's `rescue` feature and `Server::rescue_after`, an idle worker answers the HTTP/1.1 requests waiting for a worker held up in one handler, at a cost of 14 to 20% of the peak throughput on io_uring, depending on how often it looks ([results](https://github.com/giong-run/Giong/blob/v1.6.37/bench/results/rescue/README.md)).
+- **Graceful draining is opt-in.** By default, when a worker's main future returns, the remaining connections are dropped. Set `.shutdown_grace(..)` and use `until_shutdown` in the connection loop (`giong-http` does). Connections still in the kernel's accept queue when the listener closes are refused; have the load balancer stop sending first.
+- **Budgets charge what they can see.** A `giong::budget::Budget` counts reserved memory and task futures, not every allocation of the tenant's code. It does not charge time on the workers (heavy work belongs on the compute lane, which it shares fairly), work spawned on another worker, the blocking lane, or `giong-http`'s per-worker request byte budget.
+- **The memory limit sees memory, not requests.** `Builder::memory_limit` reads the cgroup every millisecond near the limit, so memory taken faster than that (24 requests that each take a share of 1.5 times the limit at the same instant) still kills the process in 12 of 18 runs. While an allocation attack lasts, well-behaved clients get about 1% of their rate, refused with `GIONG-E0082` until memory comes back. In one case measured (64 MiB, io_uring, 15,000 idle connections) a connection flood kept 0.27 of the normal rate with the limit against 0.65 without. Without a cgroup limit, `memory_limit(0)` fails with `GIONG-E0084`; give it a number of bytes instead ([results](https://github.com/giong-run/Giong/blob/v1.6.37/bench/results/memory-limit/README.md)).
+- **Overload control can refuse when nothing is overloaded.** `Server::max_queue_delay` takes a stall of the machine for a queue: at 80% load on a cloud VM that loses about 20 ms of CPU now and then, `max_queue_delay(20 ms)` refused 2.9% of requests on io_uring and 7.7% on epoll, in exchange for a p99 of 17 ms instead of 38 and 25 instead of 67. Over capacity it kept 79 to 84% of requests in time where every server measured without control answered none in time ([results](https://github.com/giong-run/Giong/blob/v1.6.37/bench/results/overload/README.md)).
+
+## Names, files and sockets
+
+- **Names come from files and DNS only.** `connect` and `lookup_host` resolve without blocking, from `/etc/hosts` and the DNS servers in `/etc/resolv.conf`; other Name Service Switch sources (mDNS, LDAP) are not used. `bind` takes IP addresses only, so it never waits on a lookup.
+- **Reading a directory is a direct system call** on the worker (io_uring cannot read directories): quick on a local disk, a network round trip on NFS.
+- **On the epoll driver files run on a pool of blocking threads**, and an operation that is cancelled while it runs finishes there.
+- **Zero-copy send covers only bytes that cannot change** (`&'static`, `Rc<[u8]>`, `Arc<[u8]>`); a `Vec` is copied.
+- **Not there**: multicast, `set_len`, file locks, `O_DIRECT` with registered buffers. Fixed files would save 0.6% of a request and are not used; nor is `SQPOLL`, which cost more CPU than it saved on bare metal.
+
+## Outside the 1.x promise
+
+These are behind features named `unstable-*` and may still change:
+
+- **Record and replay** (`unstable-record`) replays one worker at a time. Work sent to it from another thread (`Handle::spawn_on`, `spawn_balanced`) stops a replay with `GIONG-E0043`; code that reads `std::time::Instant::now`, shares memory with other threads or makes its own system calls can make a replay differ, which it reports. Not on Windows yet.
+- **The UDP offloads** (`unstable-udp-offload`).
+- **giong's own QUIC engine** (`unstable-native-quic` with `GIONG_QUIC_ENGINE=native`). giong-quic runs on quinn-proto's engine by default. The native one passes h3spec (86 of 86) and more interop cases than quinn-proto's (169 against 151), and becomes part of the promise when it becomes the default.
+</script>
+  </article>
+  <nav class="toc doc-toc" aria-label="On this page"><p>On this page</p><div class="toc-links"><a href="#maturity">Maturity</a><a href="#platforms">Platforms</a><a href="#the-tokio-ecosystem">The Tokio ecosystem</a><a href="#scheduling-and-overload">Scheduling and overload</a><a href="#names-files-and-sockets">Names, files and sockets</a><a href="#outside-the-1x-promise">Outside the 1.x promise</a></div></nav>
+</div>
+</main>
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr-grid">
+      <div class="ftr-brand">
+        <a class="brand" href="/" aria-label="giong, home"><svg class="mark" viewBox="112 172 800 760" aria-hidden="true"><path class="m" d="M227.6 806.7A371 371 0 0 1 172.3 727.2L245.2 689.5A289 289 0 0 0 288.2 751.5Z"/><path class="m" d="M162.8 707.3A371 371 0 0 1 135.5 614.4L216.5 601.7A289 289 0 0 0 237.8 674.1Z"/><path class="m" d="M132.7 592.6A371 371 0 0 1 136.1 495.8L217.0 509.3A289 289 0 0 0 214.3 584.7Z"/><path class="m" d="M140.4 474.2A371 371 0 0 1 174.1 383.4L246.6 421.8A289 289 0 0 0 220.3 492.5Z"/><path class="m" d="M185.0 364.3A371 371 0 0 1 245.7 288.8L302.3 348.1A289 289 0 0 0 255.1 406.9Z"/><path class="m" d="M262.0 274.1A371 371 0 0 1 343.5 221.6L378.5 295.7A289 289 0 0 0 315.1 336.6Z"/><path class="m" d="M363.6 212.8A371 371 0 0 1 457.4 188.7L467.3 270.1A289 289 0 0 0 394.2 288.9Z"/><path class="m" d="M479.4 186.7A371 371 0 0 1 576.0 193.4L559.6 273.8A289 289 0 0 0 484.4 268.5Z"/><path class="m" d="M597.4 198.5A371 371 0 0 1 686.9 235.4L646.1 306.5A289 289 0 0 0 576.3 277.7Z"/><path class="h" fill-rule="evenodd" d="M736 235 739 368 801 443V467L893 604 864 674H783L724 615 622 591 593 565 591 515Q572 547 565 583C640 653 706 748 731 836H330C299 790 292 745 304 697 322 622 396 531 491 463 448 466 405 478 366 495 440 405 540 345 652 342ZM701 428 729 468 773 479 770 460Z"/></svg><span>giong</span></a>
+        <p>The thread-per-core Rust runtime on io_uring, made for the code agents write.</p>
+        <p class="ftr-social">
+          <a class="icon-btn" href="https://github.com/giong-run/Giong" aria-label="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+          <a class="icon-btn" href="https://x.com/giongrun" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.59-6.64 7.59H.47l8.6-9.83L0 1.15h7.59l5.25 6.93Zm-1.29 19.5h2.04L6.49 3.24H4.3Z"/></svg></a>
+          <a class="icon-btn" href="https://github.com/giong-run/Giong/releases.atom" aria-label="Release feed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3a16 16 0 0 1 16 16h-3A13 13 0 0 0 5 6Zm0 6a10 10 0 0 1 10 10h-3a7 7 0 0 0-7-7Zm1.5 6.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/></svg></a>
+        </p>
+      </div>
+      <nav class="ftr-col" aria-label="Learn">
+        <h2>Learn</h2>
+        <a href="/docs/">Get started</a>
+        <a href="/docs/#examples">Examples</a>
+        <a href="https://docs.rs/giong/1.6.37/giong/">API reference</a>
+        <a href="/docs/#errors">Error codes</a>
+        <a href="/docs/best-practices/">Best practices</a><a href="/docs/agent-skill/">Agent skill</a>
+        <a href="/llms.txt">llms.txt</a>
+      </nav>
+      <nav class="ftr-col" aria-label="Project">
+        <h2>Project</h2>
+        <a href="/crates/">Crates</a>
+        <a href="/benchmarks/">Benchmarks</a>
+        <a href="/roadmap/">Roadmap</a>
+        <a href="/releases/">Releases</a>
+      </nav>
+      <nav class="ftr-col" aria-label="Community">
+        <h2>Community</h2>
+        <a href="https://github.com/giong-run/Giong">GitHub</a>
+        <a href="https://x.com/giongrun">X · @giongrun</a>
+        <a href="https://github.com/giong-run/Giong/issues">Issues</a>
+        <a href="https://github.com/giong-run/Giong/blob/main/CONTRIBUTING.md">Contributing</a>
+        <a href="https://github.com/giong-run/Giong/security/advisories/new">Report a vulnerability</a>
+      </nav>
+    </div>
+    <div class="ftr-base">
+      <span>© 2026 <a href="https://github.com/thekivashyn">thekivashyn</a> and the giong contributors. MIT or Apache-2.0.</span>
+    </div>
+  </div>
+</footer>
+<script src="/main.js" defer></script>
+</body>
+</html>

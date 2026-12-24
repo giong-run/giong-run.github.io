@@ -1,6 +1,6 @@
 # giong top
 
-> giong 1.6.36 · https://giong.run/docs/cli/top/ · source: https://github.com/giong-run/Giong/blob/v1.6.36/giong-cli/README.md#giong-top
+> giong 1.6.37 · https://giong.run/docs/cli/top/ · source: https://github.com/giong-run/Giong/blob/v1.6.37/giong-cli/README.md#giong-top
 
 ```sh
 giong top [--interval 1000] [--once] [--profile <ms>] [--tasks 20]

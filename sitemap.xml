@@ -46,6 +46,7 @@
   <url><loc>https://giong.run/docs/giong-flate/</loc></url>
   <url><loc>https://giong.run/docs/giong-gateway/</loc></url>
   <url><loc>https://giong.run/docs/giong-compat/</loc></url>
+  <url><loc>https://giong.run/docs/guides/choosing-crates/</loc></url>
   <url><loc>https://giong.run/docs/guides/coding-agents/</loc></url>
   <url><loc>https://giong.run/docs/guides/safe-defaults/</loc></url>
   <url><loc>https://giong.run/docs/guides/database/</loc></url>
@@ -53,8 +54,12 @@
   <url><loc>https://giong.run/docs/guides/ship/</loc></url>
   <url><loc>https://giong.run/docs/guides/gateway/</loc></url>
   <url><loc>https://giong.run/docs/guides/from-tokio/</loc></url>
+  <url><loc>https://giong.run/docs/api/</loc></url>
+  <url><loc>https://giong.run/docs/architecture/</loc></url>
   <url><loc>https://giong.run/docs/deployment/</loc></url>
   <url><loc>https://giong.run/docs/stability/</loc></url>
+  <url><loc>https://giong.run/docs/testing-and-safety/</loc></url>
+  <url><loc>https://giong.run/docs/limits/</loc></url>
   <url><loc>https://giong.run/docs/benchmark-tables/</loc></url>
   <url><loc>https://giong.run/docs/errors/</loc></url>
   <url><loc>https://giong.run/docs/errors/E0001/</loc></url>

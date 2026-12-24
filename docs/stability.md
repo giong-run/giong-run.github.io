@@ -1,6 +1,6 @@
 # Stability
 
-> giong 1.6.36 · https://giong.run/docs/stability/ · source: https://github.com/giong-run/Giong/blob/v1.6.36/docs/STABILITY.md
+> giong 1.6.37 · https://giong.run/docs/stability/ · source: https://github.com/giong-run/Giong/blob/v1.6.37/docs/STABILITY.md
 
 From 1.0.0 on, giong keeps major version 1 for a long time and grows through 1.x minor
 releases. Code that builds and behaves correctly on 1.N builds and behaves the same way on
@@ -8,14 +8,15 @@ every later 1.x. This page says exactly what that promise covers, what it does n
 the parts that have to move (the Rust version, the Linux kernel, the crates giong depends
 on) move without breaking it.
 
-`scripts/semver.sh` (cargo-semver-checks, run on every pull request) enforces the Rust API
-part; the rest is kept by review.
+`scripts/semver.sh` (cargo-semver-checks, run on every change before it merges) enforces the
+Rust API part; the rest is kept by review.
 
 ## What the promise covers
 
-Ten published crates: `giong`, `giong-http`, `giong-tls`, `giong-postgres`,
-`giong-mysql`, `giong-redis`, `giong-web`, `giong-mcp`, `giong-compat` and, from 1.6.0,
-`giong-quic`, with giong-http's `http3` feature (HTTP/3) that is built on it.
+Every published library crate: `giong`, `giong-http` (its `http3` feature too), `giong-web`,
+`giong-tls`, `giong-quic`, `giong-grpc`, `giong-grpc-build`, `giong-proto`, `giong-postgres`,
+`giong-mysql`, `giong-redis`, `giong-json`, `giong-flate`, `giong-gateway`, `giong-mcp` and
+`giong-compat`. `scripts/semver.sh` checks each of them.
 
 - **The Rust API**: every public item that shows in the documentation, with its
   signature, its trait implementations and its auto traits. Whether a type is `Send` or
@@ -98,22 +99,22 @@ stable API uses only these, all at a major version they have promised to keep:
 | `futures-io` (the I/O traits) | `giong-compat`, feature `futures-io` | 0.3 |
 | `rustls-pki-types` (`CertificateDer`, `PrivateKeyDer`) | `giong-tls`, `giong-quic` | 1.x |
 | `bytes` (`Bytes`, from `RecvStream::read`) | `giong-quic` | 1.x |
-| `serde` (`Serialize`, `Deserialize` bounds) | `giong-web`, feature `serde` | 1.x |
+| `serde` (`Serialize`, `Deserialize` bounds) | `giong-web` and `giong-json`, feature `serde` | 1.x |
 
 If one of them ever publishes a new major version, giong adds support for it under a new
 feature and keeps the old one; nothing is taken away in 1.x. Every other dependency
-(`io-uring`, `libc`, `socket2`, `rustls`, `quinn-proto`, `ring`, `miniz_oxide`,
-`serde_json`, `tracing`, `webpki-roots`) is private: giong can move to its next version in a minor release without
+(`libc`, `windows-sys`, `rustls`, `webpki`, `webpki-roots`, `ring`, `quinn-proto`, `tracing`,
+`prost`, `prost-types`, `libdeflater`) is private: giong can move to its next version in a minor release without
 anyone noticing. rustls in particular is kept out of `giong-tls`'s stable API for this
 reason; its types are reachable only through the `unstable-rustls` feature. The same holds
 for `giong-quic`, whose engine underneath (quinn-proto) never appears in its API either.
 
 ## Rust version (MSRV)
 
-The libraries build with **Rust 1.80** and newer, checked by the `msrv` CI job. The
-exception is giong-quic, and with it giong-http's `http3` feature, which need
-**Rust 1.85**: the QUIC engine underneath, quinn-proto, needs it from the version that fixes
-a remote memory exhaustion (GHSA-4w2j-m93h-cj5j) on. The `allocator-api` feature of giong,
+The libraries build with **Rust 1.80** and newer, checked by the `msrv` CI job, with three
+exceptions. giong-quic, and with it giong-http's `http3` feature, need **Rust 1.85**: the QUIC engine underneath, quinn-proto, needs it from the version that fixes
+a remote memory exhaustion (GHSA-4w2j-m93h-cj5j) on. giong-gateway's `jobs` feature needs
+**Rust 1.89**, for `std`'s file locks. The `allocator-api` feature of giong,
 giong-postgres and giong-mysql (`giong::arena::Arena` and the clients' `query_in`) needs
 **Rust 1.100**, the first release with a stable `Allocator` trait; it is off by default and
 raises nobody's minimum who does not turn it on.
@@ -225,7 +226,7 @@ connection it closes), `Server::max_connections_per_ip` (`429` with `E1124`) and
 
 Breaking changes are refused between releases (`scripts/semver.sh`), so the few the API
 review left for 1.0 were made together by one release pull request, that of 1.0.0-rc.1
-(see [RELEASING.md](https://github.com/giong-run/Giong/blob/v1.6.36/docs/RELEASING.md)). Nothing used giong in production yet, so no deprecated
+(see [RELEASING.md](https://github.com/giong-run/Giong/blob/v1.6.37/docs/RELEASING.md)). Nothing used giong in production yet, so no deprecated
 alias was kept: old names went outright. This list was that pull request's checklist, and
 every item of it is done:
 
@@ -236,9 +237,9 @@ every item of it is done:
   constructors), `TlsConnector::with_roots` (`with_root_pem`);
 - `giong::sync::mpsc::Sender` and `Receiver` go to the bounded channel, and
   `BoundedSender` and `BoundedReceiver` are removed (the API freeze record,
-  [reviews/2026-11-api-freeze.md](https://github.com/giong-run/Giong/blob/v1.6.36/docs/reviews/2026-11-api-freeze.md)); the unbounded halves
+  [reviews/2026-11-api-freeze.md](https://github.com/giong-run/Giong/blob/v1.6.37/docs/reviews/2026-11-api-freeze.md)); the unbounded halves
   stay `UnboundedSender` and `UnboundedReceiver`;
-- the tests of the old names go with them, and the README's test counts drop to match;
+- the tests of the old names go with them;
 - the texts that describe keeping aliases (the freeze record, RELEASING.md, the
   *Deprecated* section of CHANGELOG.md) say what was done instead;
 - `giong_mcp::FromEnv` becomes `#[non_exhaustive]`, like every other enum that is not

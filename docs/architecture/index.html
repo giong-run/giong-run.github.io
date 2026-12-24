@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Architecture · giong</title>
+<meta name="description" content="How a worker, its ring and its buffers work, what the epoll, kqueue and IOCP drivers do instead, and how the design compares with Monoio&#x27;s and Glommio&#x27;s.">
+<link rel="canonical" href="https://giong.run/docs/architecture/">
+<meta name="theme-color" content="#07080A">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="giong">
+<meta property="og:title" content="Architecture · giong">
+<meta property="og:description" content="How a worker, its ring and its buffers work, what the epoll, kqueue and IOCP drivers do instead, and how the design compares with Monoio&#x27;s and Glommio&#x27;s.">
+<meta property="og:url" content="https://giong.run/docs/architecture/">
+<meta property="og:image" content="https://giong.run/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="The iron horse of giong's logo, its mane of nine segments alight: the Rust runtime built for the agent era">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@giongrun">
+<meta name="twitter:title" content="Architecture · giong">
+<meta name="twitter:description" content="How a worker, its ring and its buffers work, what the epoll, kqueue and IOCP drivers do instead, and how the design compares with Monoio&#x27;s and Glommio&#x27;s.">
+<meta name="twitter:image" content="https://giong.run/assets/social-preview.png">
+<meta name="author" content="thekivashyn">
+<link rel="alternate" type="application/atom+xml" title="giong releases" href="https://github.com/giong-run/Giong/releases.atom">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Architecture · giong","description":"How a worker, its ring and its buffers work, what the epoll, kqueue and IOCP drivers do instead, and how the design compares with Monoio's and Glommio's.","url":"https://giong.run/docs/architecture/"}]}</script>
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/giong-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/giong-icon-180.png">
+<link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/be-vietnam-pro-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<script>(function(d){d.classList.add("js");try{var t=localStorage.getItem("giong-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}})(document.documentElement)</script>
+</head>
+<body class="page-docs-architecture">
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr is-sticky">
+  <div class="wrap hdr-in">
+    <a class="brand" href="/" aria-label="giong, home"><svg class="mark" viewBox="112 172 800 760" aria-hidden="true"><path class="m" d="M227.6 806.7A371 371 0 0 1 172.3 727.2L245.2 689.5A289 289 0 0 0 288.2 751.5Z"/><path class="m" d="M162.8 707.3A371 371 0 0 1 135.5 614.4L216.5 601.7A289 289 0 0 0 237.8 674.1Z"/><path class="m" d="M132.7 592.6A371 371 0 0 1 136.1 495.8L217.0 509.3A289 289 0 0 0 214.3 584.7Z"/><path class="m" d="M140.4 474.2A371 371 0 0 1 174.1 383.4L246.6 421.8A289 289 0 0 0 220.3 492.5Z"/><path class="m" d="M185.0 364.3A371 371 0 0 1 245.7 288.8L302.3 348.1A289 289 0 0 0 255.1 406.9Z"/><path class="m" d="M262.0 274.1A371 371 0 0 1 343.5 221.6L378.5 295.7A289 289 0 0 0 315.1 336.6Z"/><path class="m" d="M363.6 212.8A371 371 0 0 1 457.4 188.7L467.3 270.1A289 289 0 0 0 394.2 288.9Z"/><path class="m" d="M479.4 186.7A371 371 0 0 1 576.0 193.4L559.6 273.8A289 289 0 0 0 484.4 268.5Z"/><path class="m" d="M597.4 198.5A371 371 0 0 1 686.9 235.4L646.1 306.5A289 289 0 0 0 576.3 277.7Z"/><path class="h" fill-rule="evenodd" d="M736 235 739 368 801 443V467L893 604 864 674H783L724 615 622 591 593 565 591 515Q572 547 565 583C640 653 706 748 731 836H330C299 790 292 745 304 697 322 622 396 531 491 463 448 466 405 478 366 495 440 405 540 345 652 342ZM701 428 729 468 773 479 770 460Z"/></svg><span>giong</span></a>
+    <nav class="nav" aria-label="Site"><a href="/docs/" aria-current="page">Docs</a><a href="/crates/">Crates</a><a href="/benchmarks/">Benchmarks</a><a href="/roadmap/">Roadmap</a><a href="/releases/">Releases</a><a href="/docs/agent-skill/">Agent skill</a></nav>
+    <div class="hdr-side">
+      <a class="ver" href="/releases/#v1-6-37" title="Release notes for v1.6.37">v1.6.37</a>
+      <a class="icon-btn" href="https://github.com/giong-run/Giong" aria-label="giong on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+      <a class="icon-btn hide-sm" href="https://x.com/giongrun" aria-label="giong on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.59-6.64 7.59H.47l8.6-9.83L0 1.15h7.59l5.25 6.93Zm-1.29 19.5h2.04L6.49 3.24H4.3Z"/></svg></a>
+      <button class="icon-btn theme" type="button" aria-label="Switch between light and dark" hidden>
+        <span class="if-dark"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></span><span class="if-light"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z"/></svg></span></button>
+      <details class="menu">
+        <summary class="icon-btn" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav class="menu-panel" aria-label="Site">
+          <a href="/docs/" aria-current="page">Docs</a><a href="/crates/">Crates</a><a href="/benchmarks/">Benchmarks</a><a href="/roadmap/">Roadmap</a><a href="/releases/">Releases</a><a href="/docs/agent-skill/">Agent skill</a>
+          <span class="menu-social"><a href="https://github.com/giong-run/Giong">GitHub</a><a href="https://x.com/giongrun">X</a></span>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main">
+<div class="wrap docs-layout">
+  <nav class="side" aria-label="Documentation"><details class="side-menu" open><script>if (matchMedia("(max-width: 860px)").matches) document.currentScript.parentNode.open = false</script><summary>Documentation</summary><div class="side-links"><div class="side-group"><p>Start</p><a href="/docs/">Get started</a><a href="/docs/best-practices/">Best practices</a><a href="/docs/agent-skill/">Agent skill</a></div><div class="side-group"><p>Dev kit</p><a href="/docs/cli/">Dev kit overview</a></div><div class="side-group"><p>Guides</p><a href="/docs/guides/choosing-crates/">Choose a crate for the job</a><a href="/docs/guides/coding-agents/">Build with a coding agent</a><a href="/docs/guides/safe-defaults/">Safe defaults of the dev kit</a><a href="/docs/guides/database/">Use a database</a><a href="/docs/guides/testing/">Test a service</a><a href="/docs/guides/ship/">Ship a service</a><a href="/docs/guides/gateway/">Serve local models to agents</a><a href="/docs/guides/from-tokio/">Coming from Tokio</a></div><div class="side-group"><p>Runtime</p><a href="/docs/giong/">giong</a><a href="/docs/api/">The API at a glance</a><a href="/docs/architecture/" aria-current=page>Architecture</a></div><div class="side-group"><p>Protocols</p><a href="/docs/giong-http/">giong-http</a><a href="/docs/giong-tls/">giong-tls</a><a href="/docs/giong-proto/">giong-proto</a><a href="/docs/giong-quic/">giong-quic</a><a href="/docs/giong-grpc/">giong-grpc</a><a href="/docs/giong-json/">giong-json</a><a href="/docs/giong-flate/">giong-flate</a><a href="/docs/giong-compat/">giong-compat</a></div><div class="side-group"><p>Clients</p><a href="/docs/giong-postgres/">giong-postgres</a><a href="/docs/giong-mysql/">giong-mysql</a><a href="/docs/giong-redis/">giong-redis</a></div><div class="side-group"><p>Framework</p><a href="/docs/giong-web/">giong-web</a></div><div class="side-group"><p>Tooling</p><a href="/docs/giong-grpc-build/">giong-grpc-build</a><a href="/docs/giong-mcp/">giong-mcp</a><a href="/docs/giong-gateway/">giong-gateway</a></div><div class="side-group"><p>Operate</p><a href="/docs/deployment/">Deployment</a><a href="/docs/stability/">Stability</a><a href="/docs/testing-and-safety/">How giong is tested</a><a href="/docs/limits/">Limits</a><a href="/docs/benchmark-tables/">Benchmark tables</a><a href="/docs/errors/">Error codes</a></div></div></details></nav>
+  <article class="doc-page prose">
+    <header class="doc-head"><p class="crumb">Runtime</p><h1>Architecture</h1><p class="lede">How a worker, its ring and its buffers work, what the epoll, kqueue and IOCP drivers do instead, and how the design compares with Monoio's and Glommio's.</p>
+      <div class="doc-bar"><details class="ver-menu"><summary title="Documentation version">giong 1.6</summary><nav class="ver-list" aria-label="Documentation versions"><a href="/docs/architecture/" aria-current=true><b>1.6</b><span>newest</span></a><a href="/docs/1.5/"><b>1.5</b></a><a href="/docs/1.4/"><b>1.4</b></a><a href="/docs/1.3/"><b>1.3</b></a><a href="/docs/1.2/"><b>1.2</b></a><a href="/docs/1.1/"><b>1.1</b></a><a href="/docs/1.0/"><b>1.0</b></a></nav></details><div class="doc-actions"><button class="act" type="button" data-md="md-page" data-done="copied" title="Copy this page as Markdown, for a coding agent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy for agent</span></button><button class="act" type="button" data-md="md-prompt" data-done="copied" title="Copy a ready prompt with the rules and this page"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8Z"/></svg><span>Copy prompt</span></button><a class="act" href="/docs/architecture.md" title="This page as plain Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>.md</span></a></div></div></header>
+    <div class="md-intro"><p>How a worker, its ring and its buffers work, what the drivers do where there is no io_uring, and how the design compares with the other thread-per-core runtimes. To find a file, see the <a href="https://github.com/giong-run/Giong/blob/v1.6.37/docs/agents/code-map.md">code map</a>; for what each design choice is worth, <a href="/docs/benchmark-tables/">the benchmark tables</a>.</p></div><section class="md-sec"><button class="sec-copy" type="button" data-md="md-0" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="one-worker-one-core">One worker, one core</h2>
+<pre class="code" tabindex="0"><code class="lang-text">        worker 0                 worker 1                 worker N
+ ┌────────────────────┐   ┌────────────────────┐   ┌────────────────────┐
+ │ tasks (!Send)      │   │                    │   │                    │
+ │ run queue          │   │        ...         │   │        ...         │
+ │ timer wheel        │   │                    │   │                    │
+ │ receive buffers    │   │                    │   │                    │
+ │ its own io_uring   │   │                    │   │                    │
+ └─────────┬──────────┘   └─────────┬──────────┘   └─────────┬──────────┘
+           │   eventfd + injector (only when another thread wakes a task)  │
+           └──────────────────────────┴────────────────────────────────────┘</code></pre>
+<p>Each worker is a thread pinned to one core that owns everything it touches. Its loop:</p>
+<pre class="code" tabindex="0"><code class="lang-text">run the tasks that are ready  →  io_uring_enter (submit everything, collect everything)  →  fire timers  →  repeat</code></pre>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th>Part</th><th>How</th><th>Why</th></tr></thead><tbody><tr><td><strong>Threads</strong></td><td>Thread-per-core, shared-nothing. A task never changes thread.</td><td>Futures need not be <code>Send</code>; <code>Rc</code> and <code>RefCell</code> just work. No locks on the hot path.</td></tr><tr><td><strong>Wakers</strong></td><td>A waker does not own its task; it holds a slot number and a handle to the worker. Same thread: push onto the local queue. Other thread: injector plus eventfd.</td><td>Wakers must be <code>Send + Sync</code> although tasks are not. This gets there without <code>unsafe</code>.</td></tr><tr><td><strong>I/O</strong></td><td>Everything a tick produces enters the kernel in one <code>io_uring_enter</code>, with <code>DEFER_TASKRUN</code> and <code>SINGLE_ISSUER</code>, through the thread's registered ring descriptor (5.18+).</td><td>The fewest system calls possible; completions are processed only when the worker asks.</td></tr><tr><td><strong>Accept and receive</strong></td><td>Multishot accept; multishot receive with a provided buffer ring, for TCP, Unix sockets and UDP (<code>recvmsg</code>). On Linux 6.12+ streams fill each buffer piece by piece (<code>IOU_PBUF_RING_INC</code>). A saturated worker arms stream receives single-shot instead, as its readers ask.</td><td>One submission for the life of a listener, connection or socket. The kernel picks a buffer only when data arrives, so the buffer is warm in cache and idle connections hold none; connections that send a little share a buffer. On a saturated worker the data is already there when the reader asks, and a single-shot receive completes as it is submitted: 12% more requests per second on one core (<code>bench/results/adaptive-recv</code>).</td></tr><tr><td><strong>Writes and files</strong></td><td>Ownership passing: <code>write_all(buf)</code> returns <code>(result, buf)</code>. TCP sends of 16 KiB and more from bytes that cannot change (<code>&amp;'static</code>, <code>Rc&lt;[u8]&gt;</code>, <code>Arc&lt;[u8]&gt;</code>) go out without a copy on 6.2+ (<code>SEND_ZC</code>), and the write still returns as soon as they are queued. File operations are ordinary entries in the same ring.</td><td>The kernel keeps a pointer to the buffer until it is done; this API makes that sound in Rust. Files need no pool of blocking threads.</td></tr><tr><td><strong>Cancellation</strong></td><td>When a future is dropped mid-flight, its buffer moves to the driver, a cancel is sent, and the memory is freed only when the kernel confirms.</td><td>Avoids use-after-free, the classic bug of completion-based runtimes.</td></tr><tr><td><strong>Idle connections</strong></td><td>An idle HTTP/1.1 connection gives up its task after a second. On io_uring it then waits with a poll request instead of a receive, and so does any stream that has waited 15 to 30 seconds.</td><td>Waiting costs almost nothing: 190 bytes of the process for an idle HTTP/1.1 connection.</td></tr><tr><td><strong>Backpressure</strong></td><td>A reader more than an eighth of the pool behind has its multishot receive paused (TCP then slows the sender), and its backlog copied off the pool while the pool runs low. A dry pool reclaims buffers that hold data left unread for a whole turn of the event loop. An accept backlog over 1,024 pauses the accept.</td><td>One stalled connection cannot starve the rest, and a busy one that keeps up is never copied.</td></tr><tr><td><strong>Timers</strong></td><td>A hierarchical timing wheel in user space (six levels of 64 slots, 1 ms ticks), with each timer's exact deadline: the worker sleeps until the earliest one.</td><td>Arming and cancelling are O(1) and make no system call. Nearly every timer is an I/O timeout that is cancelled before it fires.</td></tr><tr><td><strong>Latency dial</strong></td><td>Optionally busy-poll the ring for a while before sleeping.</td><td>A sleeping thread must be woken by an interrupt and rescheduled, which costs tens of microseconds, more in a virtual machine.</td></tr><tr><td><strong>Panics</strong></td><td>A panic in a task is caught and reported through its <code>JoinHandle</code>.</td><td>One bad connection does not take down the worker.</td></tr><tr><td><strong>Shutdown</strong></td><td>With a grace period, a worker keeps running its tasks after its main future returns, until they finish or the period ends. Then: cancel everything, wait for the kernel to confirm, free. If confirmation does not come, leak on purpose.</td><td>Requests in progress are answered. Memory safety matters more than a few megabytes at exit.</td></tr><tr><td><strong>Old kernels</strong></td><td>Three ring setups, tried in order: <code>DEFER_TASKRUN</code> (6.1+), <code>COOP_TASKRUN</code> (6.0), no flags.</td><td>The same code runs on 6.0; the two fallbacks are tested on every change by forcing them.</td></tr><tr><td><strong>No io_uring</strong></td><td>An epoll driver behind the same operations, chosen when the ring cannot be set up.</td><td>Containers and sandboxes that block io_uring still run giong (see <a href="#drivers">Drivers</a>).</td></tr></tbody></table></div></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-1" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="drivers">Drivers</h2>
+<p>Each worker runs on one I/O driver, behind the same API. Linux has two:</p>
+<ul><li><strong>io_uring</strong>, the default, which everything above describes. It needs Linux 6.0 or newer and the three io_uring system calls.</li><li><strong>epoll</strong>, chosen without being told where io_uring cannot be set up: a Docker container with the default seccomp profile, Kubernetes with <code>RuntimeDefault</code>, gVisor, the <code>kernel.io_uring_disabled</code> sysctl, or a kernel older than 6.0 (tested on 5.15). <a href="/docs/deployment/">docs/DEPLOYMENT.md</a> shows how to allow io_uring where it is blocked.</li></ul>
+<p><code>Builder::driver(DriverKind::IoUring)</code>, or <code>GIONG_DRIVER=io_uring</code>, makes the runtime fail to start where io_uring is missing (<a href="/docs/errors/E0001/">GIONG-E0001</a>) instead of falling back; <code>DriverKind::Epoll</code>, or <code>GIONG_DRIVER=epoll</code>, chooses epoll anywhere. A fallback is said once on stderr, with the reason, and <code>giong::driver_choice()</code> tells which driver a worker got, who chose it and why. Kernel bugs that would cost io_uring are worked around: Ubuntu 24.04's 6.8 kernels from 6.8.0-135 on refuse correctly formed buffer rings, and giong registers its ring the way they accept (<a href="/docs/deployment/#ubuntu-2404">DEPLOYMENT.md</a>). The whole test suite runs on both drivers, and in CI also inside a Docker container with the default profile and on six real kernels from 5.15 to 6.18; CI fails if giong would not choose io_uring where it should.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th></th><th>io_uring</th><th>epoll</th></tr></thead><tbody><tr><td>A socket read or write</td><td>queued, and handed to the kernel with the rest of the tick in one <code>io_uring_enter</code></td><td>tried at once with a non-blocking system call; on <code>EAGAIN</code> the task waits until the socket is ready</td></tr><tr><td>Accept and receive</td><td>multishot, into a buffer the kernel picks</td><td>tried when the socket becomes readable, into the same pool of buffers</td></tr><tr><td>Registering a socket</td><td>nothing to register</td><td>once, edge-triggered, when it is first used</td></tr><tr><td>Waiting</td><td><code>io_uring_enter</code></td><td><code>epoll_pwait2</code></td></tr><tr><td>Files</td><td>entries in the same ring</td><td>a pool of blocking threads; pipes and sockets opened as files use readiness</td></tr><tr><td>Cancelling a file read or write</td><td>the kernel cancels it</td><td>one already running on a thread finishes there, and its buffer is freed then</td></tr><tr><td>A task whose I/O never waits</td><td>yields at the end of the tick</td><td>yields after 128 operations, so it cannot starve the others</td></tr></tbody></table></div>
+<p>On epoll giong is an epoll runtime like the others and as fast as they are (two system calls per request, the same requests per second as raw Tokio); what sets it apart comes from io_uring, such as 70% more requests per second on 8 KB responses. The measured table is under <a href="/docs/benchmark-tables/#io_uring-against-epoll">io_uring against epoll</a>.</p>
+<p>The other systems have one driver each, chosen by default (<code>DriverKind</code> is <code>non_exhaustive</code>; asking for a driver the system does not have fails with <a href="/docs/errors/E0004/">GIONG-E0004</a>, or with <a href="/docs/errors/E0001/">GIONG-E0001</a> when it is io_uring):</p>
+<ul><li><strong>kqueue on macOS</strong> (<code>DriverKind::Kqueue</code>): the readiness loop of the epoll driver, files on the pool of blocking threads, a wake-up through <code>EVFILT_USER</code>. The workers of an address share one socket bound without <code>SO_REUSEPORT</code>, so no other process can take the port.</li><li><strong>I/O completion ports on Windows</strong> (<code>DriverKind::Iocp</code>, <code>GIONG_DRIVER=iocp</code>): operations complete the way they do on io_uring, so buffers are handed over and handed back the same way. Multishot accept is <code>AcceptEx</code> into a socket made ahead; an idle connection waits with a zero-byte receive and holds no buffer; a dropped operation is cancelled with <code>CancelIoEx</code> and its buffer kept until the kernel lets go of it. Windows has no <code>SO_REUSEPORT</code>, so the workers of an address share one socket: connections are handed to them in turn, datagrams by a hash of the sender's address.</li></ul></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-2" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="compared-with-monoio-and-glommio">Compared with Monoio and Glommio</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th></th><th>giong</th><th>Monoio 0.2.4</th><th>Glommio 0.9.0</th></tr></thead><tbody><tr><td>Platforms</td><td>Linux: io_uring on ≥ 6.0, an epoll driver elsewhere (tested on 5.15); macOS (kqueue); Windows (IOCP)</td><td>Linux ≥ 5.6, with an epoll/kqueue fallback (runs on macOS)</td><td>Linux ≥ 5.8, needs a raised memlock limit</td></tr><tr><td>Receiving</td><td>multishot, kernel-provided buffers</td><td>one submission per read, caller's buffer</td><td>direct <code>recv</code>, io_uring to wait</td></tr><tr><td>Accepting</td><td>multishot</td><td>one submission per accept</td><td>one submission per accept</td></tr><tr><td>Buffer API</td><td>ownership passing</td><td>ownership passing</td><td>borrowed (<code>AsyncRead</code> / <code>AsyncWrite</code>)</td></tr><tr><td>Timeout around a read</td><td>loses no data</td><td>needs the separate <code>cancelable_*</code> API</td><td>not checked</td></tr><tr><td>Ring defaults</td><td><code>DEFER_TASKRUN</code> on</td><td>no flags; pass your own builder</td><td>not checked</td></tr><tr><td>Busy-poll option</td><td>yes</td><td>no</td><td>yes</td></tr><tr><td>Multi-core</td><td>built-in builder with graceful draining and signals</td><td><code>#[monoio::main(threads = N)]</code></td><td>executor pools placed by CPU topology</td></tr><tr><td>Scheduling</td><td>FIFO; on request short polls first, a slot for the task just woken, new work on the least busy worker</td><td>FIFO</td><td>weighted queues with latency classes</td></tr><tr><td>I/O</td><td>TCP, UDP, Unix sockets, files</td><td>TCP, UDP, Unix sockets, files</td><td>TCP, UDP, Unix sockets, Direct I/O files</td></tr><tr><td>Ecosystem</td><td>its own HTTP/1.1, HTTP/2 and HTTP/3 server and client, WebSocket, gRPC, web framework, TLS for both sides (kernel TLS, post-quantum key exchange), DNS, JSON, gzip, PostgreSQL, MySQL and Redis clients, locks and channels, metrics; Tokio's I/O traits for crates such as h2</td><td>TLS, HTTP, codecs, Tokio compatibility layer</td><td>channels, semaphores, rate control</td></tr></tbody></table></div>
+<p>Monoio is the mature choice and runs in production at ByteDance; if you need Tokio-compatible crates today, use it. Glommio is built for storage engines: Direct I/O and priority scheduling are its strengths, not HTTP. giong's case is the receive path (multishot with provided buffers, cancel safe without a second API), good defaults, the latency dial, its own crates for a whole service instead of a compatibility layer, and an API with one way to do each thing. It is younger than both, and one service runs on it so far. How the three measure against each other is in <a href="/docs/benchmark-tables/#benchmark-lab">the benchmark lab</a>.</p></section>
+    <p class="src-note">giong 1.6.37 · from <a href="https://github.com/giong-run/Giong/blob/v1.6.37/docs/ARCHITECTURE.md">docs/ARCHITECTURE.md</a> at v1.6.37</p>
+    <script type="text/markdown" id="md-0"><!-- giong 1.6.37, https://giong.run/docs/architecture/#one-worker-one-core -->
+
+## One worker, one core
+
+```text
+        worker 0                 worker 1                 worker N
+ ┌────────────────────┐   ┌────────────────────┐   ┌────────────────────┐
+ │ tasks (!Send)      │   │                    │   │                    │
+ │ run queue          │   │        ...         │   │        ...         │
+ │ timer wheel        │   │                    │   │                    │
+ │ receive buffers    │   │                    │   │                    │
+ │ its own io_uring   │   │                    │   │                    │
+ └─────────┬──────────┘   └─────────┬──────────┘   └─────────┬──────────┘
+           │   eventfd + injector (only when another thread wakes a task)  │
+           └──────────────────────────┴────────────────────────────────────┘
+```
+
+Each worker is a thread pinned to one core that owns everything it touches. Its loop:
+
+```text
+run the tasks that are ready  →  io_uring_enter (submit everything, collect everything)  →  fire timers  →  repeat
+```
+
+| Part | How | Why |
+|---|---|---|
+| **Threads** | Thread-per-core, shared-nothing. A task never changes thread. | Futures need not be `Send`; `Rc` and `RefCell` just work. No locks on the hot path. |
+| **Wakers** | A waker does not own its task; it holds a slot number and a handle to the worker. Same thread: push onto the local queue. Other thread: injector plus eventfd. | Wakers must be `Send + Sync` although tasks are not. This gets there without `unsafe`. |
+| **I/O** | Everything a tick produces enters the kernel in one `io_uring_enter`, with `DEFER_TASKRUN` and `SINGLE_ISSUER`, through the thread's registered ring descriptor (5.18+). | The fewest system calls possible; completions are processed only when the worker asks. |
+| **Accept and receive** | Multishot accept; multishot receive with a provided buffer ring, for TCP, Unix sockets and UDP (`recvmsg`). On Linux 6.12+ streams fill each buffer piece by piece (`IOU_PBUF_RING_INC`). A saturated worker arms stream receives single-shot instead, as its readers ask. | One submission for the life of a listener, connection or socket. The kernel picks a buffer only when data arrives, so the buffer is warm in cache and idle connections hold none; connections that send a little share a buffer. On a saturated worker the data is already there when the reader asks, and a single-shot receive completes as it is submitted: 12% more requests per second on one core (`bench/results/adaptive-recv`). |
+| **Writes and files** | Ownership passing: `write_all(buf)` returns `(result, buf)`. TCP sends of 16 KiB and more from bytes that cannot change (`&'static`, `Rc<[u8]>`, `Arc<[u8]>`) go out without a copy on 6.2+ (`SEND_ZC`), and the write still returns as soon as they are queued. File operations are ordinary entries in the same ring. | The kernel keeps a pointer to the buffer until it is done; this API makes that sound in Rust. Files need no pool of blocking threads. |
+| **Cancellation** | When a future is dropped mid-flight, its buffer moves to the driver, a cancel is sent, and the memory is freed only when the kernel confirms. | Avoids use-after-free, the classic bug of completion-based runtimes. |
+| **Idle connections** | An idle HTTP/1.1 connection gives up its task after a second. On io_uring it then waits with a poll request instead of a receive, and so does any stream that has waited 15 to 30 seconds. | Waiting costs almost nothing: 190 bytes of the process for an idle HTTP/1.1 connection. |
+| **Backpressure** | A reader more than an eighth of the pool behind has its multishot receive paused (TCP then slows the sender), and its backlog copied off the pool while the pool runs low. A dry pool reclaims buffers that hold data left unread for a whole turn of the event loop. An accept backlog over 1,024 pauses the accept. | One stalled connection cannot starve the rest, and a busy one that keeps up is never copied. |
+| **Timers** | A hierarchical timing wheel in user space (six levels of 64 slots, 1 ms ticks), with each timer's exact deadline: the worker sleeps until the earliest one. | Arming and cancelling are O(1) and make no system call. Nearly every timer is an I/O timeout that is cancelled before it fires. |
+| **Latency dial** | Optionally busy-poll the ring for a while before sleeping. | A sleeping thread must be woken by an interrupt and rescheduled, which costs tens of microseconds, more in a virtual machine. |
+| **Panics** | A panic in a task is caught and reported through its `JoinHandle`. | One bad connection does not take down the worker. |
+| **Shutdown** | With a grace period, a worker keeps running its tasks after its main future returns, until they finish or the period ends. Then: cancel everything, wait for the kernel to confirm, free. If confirmation does not come, leak on purpose. | Requests in progress are answered. Memory safety matters more than a few megabytes at exit. |
+| **Old kernels** | Three ring setups, tried in order: `DEFER_TASKRUN` (6.1+), `COOP_TASKRUN` (6.0), no flags. | The same code runs on 6.0; the two fallbacks are tested on every change by forcing them. |
+| **No io_uring** | An epoll driver behind the same operations, chosen when the ring cannot be set up. | Containers and sandboxes that block io_uring still run giong (see [Drivers](#drivers)). |</script><script type="text/markdown" id="md-1"><!-- giong 1.6.37, https://giong.run/docs/architecture/#drivers -->
+
+## Drivers
+
+Each worker runs on one I/O driver, behind the same API. Linux has two:
+
+- **io_uring**, the default, which everything above describes. It needs Linux 6.0 or newer
+  and the three io_uring system calls.
+- **epoll**, chosen without being told where io_uring cannot be set up: a Docker container
+  with the default seccomp profile, Kubernetes with `RuntimeDefault`, gVisor, the
+  `kernel.io_uring_disabled` sysctl, or a kernel older than 6.0 (tested on 5.15).
+  [docs/DEPLOYMENT.md](DEPLOYMENT.md) shows how to allow io_uring where it is blocked.
+
+`Builder::driver(DriverKind::IoUring)`, or `GIONG_DRIVER=io_uring`, makes the runtime fail
+to start where io_uring is missing ([GIONG-E0001](errors/E0001.md)) instead of falling
+back; `DriverKind::Epoll`, or `GIONG_DRIVER=epoll`, chooses epoll anywhere. A fallback
+is said once on stderr, with the reason, and `giong::driver_choice()` tells which driver
+a worker got, who chose it and why. Kernel bugs that would cost io_uring are worked
+around: Ubuntu 24.04's 6.8 kernels from 6.8.0-135 on refuse correctly formed buffer rings,
+and giong registers its ring the way they accept ([DEPLOYMENT.md](DEPLOYMENT.md#ubuntu-2404)).
+The whole test suite runs on both drivers, and in CI also inside a Docker container with
+the default profile and on six real kernels from 5.15 to 6.18; CI fails if giong would not
+choose io_uring where it should.
+
+| | io_uring | epoll |
+|---|---|---|
+| A socket read or write | queued, and handed to the kernel with the rest of the tick in one `io_uring_enter` | tried at once with a non-blocking system call; on `EAGAIN` the task waits until the socket is ready |
+| Accept and receive | multishot, into a buffer the kernel picks | tried when the socket becomes readable, into the same pool of buffers |
+| Registering a socket | nothing to register | once, edge-triggered, when it is first used |
+| Waiting | `io_uring_enter` | `epoll_pwait2` |
+| Files | entries in the same ring | a pool of blocking threads; pipes and sockets opened as files use readiness |
+| Cancelling a file read or write | the kernel cancels it | one already running on a thread finishes there, and its buffer is freed then |
+| A task whose I/O never waits | yields at the end of the tick | yields after 128 operations, so it cannot starve the others |
+
+On epoll giong is an epoll runtime like the others and as fast as they are (two system
+calls per request, the same requests per second as raw Tokio); what sets it apart comes
+from io_uring, such as 70% more requests per second on 8 KB responses. The measured table
+is under [io_uring against epoll](BENCHMARKS.md#io_uring-against-epoll).
+
+The other systems have one driver each, chosen by default (`DriverKind` is
+`non_exhaustive`; asking for a driver the system does not have fails with
+[GIONG-E0004](errors/E0004.md), or with [GIONG-E0001](errors/E0001.md) when it is io_uring):
+
+- **kqueue on macOS** (`DriverKind::Kqueue`): the readiness loop of the epoll driver, files
+  on the pool of blocking threads, a wake-up through `EVFILT_USER`. The workers of an
+  address share one socket bound without `SO_REUSEPORT`, so no other process can take the
+  port.
+- **I/O completion ports on Windows** (`DriverKind::Iocp`, `GIONG_DRIVER=iocp`): operations
+  complete the way they do on io_uring, so buffers are handed over and handed back the same
+  way. Multishot accept is `AcceptEx` into a socket made ahead; an idle connection waits
+  with a zero-byte receive and holds no buffer; a dropped operation is cancelled with
+  `CancelIoEx` and its buffer kept until the kernel lets go of it. Windows has no
+  `SO_REUSEPORT`, so the workers of an address share one socket: connections are handed to
+  them in turn, datagrams by a hash of the sender's address.</script><script type="text/markdown" id="md-2"><!-- giong 1.6.37, https://giong.run/docs/architecture/#compared-with-monoio-and-glommio -->
+
+## Compared with Monoio and Glommio
+
+|  | giong | Monoio 0.2.4 | Glommio 0.9.0 |
+|---|---|---|---|
+| Platforms | Linux: io_uring on ≥ 6.0, an epoll driver elsewhere (tested on 5.15); macOS (kqueue); Windows (IOCP) | Linux ≥ 5.6, with an epoll/kqueue fallback (runs on macOS) | Linux ≥ 5.8, needs a raised memlock limit |
+| Receiving | multishot, kernel-provided buffers | one submission per read, caller's buffer | direct `recv`, io_uring to wait |
+| Accepting | multishot | one submission per accept | one submission per accept |
+| Buffer API | ownership passing | ownership passing | borrowed (`AsyncRead` / `AsyncWrite`) |
+| Timeout around a read | loses no data | needs the separate `cancelable_*` API | not checked |
+| Ring defaults | `DEFER_TASKRUN` on | no flags; pass your own builder | not checked |
+| Busy-poll option | yes | no | yes |
+| Multi-core | built-in builder with graceful draining and signals | `#[monoio::main(threads = N)]` | executor pools placed by CPU topology |
+| Scheduling | FIFO; on request short polls first, a slot for the task just woken, new work on the least busy worker | FIFO | weighted queues with latency classes |
+| I/O | TCP, UDP, Unix sockets, files | TCP, UDP, Unix sockets, files | TCP, UDP, Unix sockets, Direct I/O files |
+| Ecosystem | its own HTTP/1.1, HTTP/2 and HTTP/3 server and client, WebSocket, gRPC, web framework, TLS for both sides (kernel TLS, post-quantum key exchange), DNS, JSON, gzip, PostgreSQL, MySQL and Redis clients, locks and channels, metrics; Tokio's I/O traits for crates such as h2 | TLS, HTTP, codecs, Tokio compatibility layer | channels, semaphores, rate control |
+
+Monoio is the mature choice and runs in production at ByteDance; if you need Tokio-compatible crates today, use it. Glommio is built for storage engines: Direct I/O and priority scheduling are its strengths, not HTTP. giong's case is the receive path (multishot with provided buffers, cancel safe without a second API), good defaults, the latency dial, its own crates for a whole service instead of a compatibility layer, and an API with one way to do each thing. It is younger than both, and one service runs on it so far. How the three measure against each other is in [the benchmark lab](BENCHMARKS.md#benchmark-lab).</script><script type="text/markdown" id="md-page"># Architecture
+
+> giong 1.6.37 · https://giong.run/docs/architecture/ · source: https://github.com/giong-run/Giong/blob/v1.6.37/docs/ARCHITECTURE.md
+
+How a worker, its ring and its buffers work, what the drivers do where there is no io_uring, and how the design compares with the other thread-per-core runtimes. To find a file, see the [code map](https://github.com/giong-run/Giong/blob/v1.6.37/docs/agents/code-map.md); for what each design choice is worth, [the benchmark tables](https://giong.run/docs/benchmark-tables.md).
+
+## One worker, one core
+
+```text
+        worker 0                 worker 1                 worker N
+ ┌────────────────────┐   ┌────────────────────┐   ┌────────────────────┐
+ │ tasks (!Send)      │   │                    │   │                    │
+ │ run queue          │   │        ...         │   │        ...         │
+ │ timer wheel        │   │                    │   │                    │
+ │ receive buffers    │   │                    │   │                    │
+ │ its own io_uring   │   │                    │   │                    │
+ └─────────┬──────────┘   └─────────┬──────────┘   └─────────┬──────────┘
+           │   eventfd + injector (only when another thread wakes a task)  │
+           └──────────────────────────┴────────────────────────────────────┘
+```
+
+Each worker is a thread pinned to one core that owns everything it touches. Its loop:
+
+```text
+run the tasks that are ready  →  io_uring_enter (submit everything, collect everything)  →  fire timers  →  repeat
+```
+
+| Part | How | Why |
+|---|---|---|
+| **Threads** | Thread-per-core, shared-nothing. A task never changes thread. | Futures need not be `Send`; `Rc` and `RefCell` just work. No locks on the hot path. |
+| **Wakers** | A waker does not own its task; it holds a slot number and a handle to the worker. Same thread: push onto the local queue. Other thread: injector plus eventfd. | Wakers must be `Send + Sync` although tasks are not. This gets there without `unsafe`. |
+| **I/O** | Everything a tick produces enters the kernel in one `io_uring_enter`, with `DEFER_TASKRUN` and `SINGLE_ISSUER`, through the thread's registered ring descriptor (5.18+). | The fewest system calls possible; completions are processed only when the worker asks. |
+| **Accept and receive** | Multishot accept; multishot receive with a provided buffer ring, for TCP, Unix sockets and UDP (`recvmsg`). On Linux 6.12+ streams fill each buffer piece by piece (`IOU_PBUF_RING_INC`). A saturated worker arms stream receives single-shot instead, as its readers ask. | One submission for the life of a listener, connection or socket. The kernel picks a buffer only when data arrives, so the buffer is warm in cache and idle connections hold none; connections that send a little share a buffer. On a saturated worker the data is already there when the reader asks, and a single-shot receive completes as it is submitted: 12% more requests per second on one core (`bench/results/adaptive-recv`). |
+| **Writes and files** | Ownership passing: `write_all(buf)` returns `(result, buf)`. TCP sends of 16 KiB and more from bytes that cannot change (`&'static`, `Rc<[u8]>`, `Arc<[u8]>`) go out without a copy on 6.2+ (`SEND_ZC`), and the write still returns as soon as they are queued. File operations are ordinary entries in the same ring. | The kernel keeps a pointer to the buffer until it is done; this API makes that sound in Rust. Files need no pool of blocking threads. |
+| **Cancellation** | When a future is dropped mid-flight, its buffer moves to the driver, a cancel is sent, and the memory is freed only when the kernel confirms. | Avoids use-after-free, the classic bug of completion-based runtimes. |
+| **Idle connections** | An idle HTTP/1.1 connection gives up its task after a second. On io_uring it then waits with a poll request instead of a receive, and so does any stream that has waited 15 to 30 seconds. | Waiting costs almost nothing: 190 bytes of the process for an idle HTTP/1.1 connection. |
+| **Backpressure** | A reader more than an eighth of the pool behind has its multishot receive paused (TCP then slows the sender), and its backlog copied off the pool while the pool runs low. A dry pool reclaims buffers that hold data left unread for a whole turn of the event loop. An accept backlog over 1,024 pauses the accept. | One stalled connection cannot starve the rest, and a busy one that keeps up is never copied. |
+| **Timers** | A hierarchical timing wheel in user space (six levels of 64 slots, 1 ms ticks), with each timer's exact deadline: the worker sleeps until the earliest one. | Arming and cancelling are O(1) and make no system call. Nearly every timer is an I/O timeout that is cancelled before it fires. |
+| **Latency dial** | Optionally busy-poll the ring for a while before sleeping. | A sleeping thread must be woken by an interrupt and rescheduled, which costs tens of microseconds, more in a virtual machine. |
+| **Panics** | A panic in a task is caught and reported through its `JoinHandle`. | One bad connection does not take down the worker. |
+| **Shutdown** | With a grace period, a worker keeps running its tasks after its main future returns, until they finish or the period ends. Then: cancel everything, wait for the kernel to confirm, free. If confirmation does not come, leak on purpose. | Requests in progress are answered. Memory safety matters more than a few megabytes at exit. |
+| **Old kernels** | Three ring setups, tried in order: `DEFER_TASKRUN` (6.1+), `COOP_TASKRUN` (6.0), no flags. | The same code runs on 6.0; the two fallbacks are tested on every change by forcing them. |
+| **No io_uring** | An epoll driver behind the same operations, chosen when the ring cannot be set up. | Containers and sandboxes that block io_uring still run giong (see [Drivers](#drivers)). |
+
+## Drivers
+
+Each worker runs on one I/O driver, behind the same API. Linux has two:
+
+- **io_uring**, the default, which everything above describes. It needs Linux 6.0 or newer
+  and the three io_uring system calls.
+- **epoll**, chosen without being told where io_uring cannot be set up: a Docker container
+  with the default seccomp profile, Kubernetes with `RuntimeDefault`, gVisor, the
+  `kernel.io_uring_disabled` sysctl, or a kernel older than 6.0 (tested on 5.15).
+  [docs/DEPLOYMENT.md](https://giong.run/docs/deployment.md) shows how to allow io_uring where it is blocked.
+
+`Builder::driver(DriverKind::IoUring)`, or `GIONG_DRIVER=io_uring`, makes the runtime fail
+to start where io_uring is missing ([GIONG-E0001](https://giong.run/docs/errors/E0001.md)) instead of falling
+back; `DriverKind::Epoll`, or `GIONG_DRIVER=epoll`, chooses epoll anywhere. A fallback
+is said once on stderr, with the reason, and `giong::driver_choice()` tells which driver
+a worker got, who chose it and why. Kernel bugs that would cost io_uring are worked
+around: Ubuntu 24.04's 6.8 kernels from 6.8.0-135 on refuse correctly formed buffer rings,
+and giong registers its ring the way they accept ([DEPLOYMENT.md](https://github.com/giong-run/Giong/blob/v1.6.37/docs/DEPLOYMENT.md#ubuntu-2404)).
+The whole test suite runs on both drivers, and in CI also inside a Docker container with
+the default profile and on six real kernels from 5.15 to 6.18; CI fails if giong would not
+choose io_uring where it should.
+
+| | io_uring | epoll |
+|---|---|---|
+| A socket read or write | queued, and handed to the kernel with the rest of the tick in one `io_uring_enter` | tried at once with a non-blocking system call; on `EAGAIN` the task waits until the socket is ready |
+| Accept and receive | multishot, into a buffer the kernel picks | tried when the socket becomes readable, into the same pool of buffers |
+| Registering a socket | nothing to register | once, edge-triggered, when it is first used |
+| Waiting | `io_uring_enter` | `epoll_pwait2` |
+| Files | entries in the same ring | a pool of blocking threads; pipes and sockets opened as files use readiness |
+| Cancelling a file read or write | the kernel cancels it | one already running on a thread finishes there, and its buffer is freed then |
+| A task whose I/O never waits | yields at the end of the tick | yields after 128 operations, so it cannot starve the others |
+
+On epoll giong is an epoll runtime like the others and as fast as they are (two system
+calls per request, the same requests per second as raw Tokio); what sets it apart comes
+from io_uring, such as 70% more requests per second on 8 KB responses. The measured table
+is under [io_uring against epoll](https://github.com/giong-run/Giong/blob/v1.6.37/docs/BENCHMARKS.md#io_uring-against-epoll).
+
+The other systems have one driver each, chosen by default (`DriverKind` is
+`non_exhaustive`; asking for a driver the system does not have fails with
+[GIONG-E0004](https://giong.run/docs/errors/E0004.md), or with [GIONG-E0001](https://giong.run/docs/errors/E0001.md) when it is io_uring):
+
+- **kqueue on macOS** (`DriverKind::Kqueue`): the readiness loop of the epoll driver, files
+  on the pool of blocking threads, a wake-up through `EVFILT_USER`. The workers of an
+  address share one socket bound without `SO_REUSEPORT`, so no other process can take the
+  port.
+- **I/O completion ports on Windows** (`DriverKind::Iocp`, `GIONG_DRIVER=iocp`): operations
+  complete the way they do on io_uring, so buffers are handed over and handed back the same
+  way. Multishot accept is `AcceptEx` into a socket made ahead; an idle connection waits
+  with a zero-byte receive and holds no buffer; a dropped operation is cancelled with
+  `CancelIoEx` and its buffer kept until the kernel lets go of it. Windows has no
+  `SO_REUSEPORT`, so the workers of an address share one socket: connections are handed to
+  them in turn, datagrams by a hash of the sender's address.
+
+## Compared with Monoio and Glommio
+
+|  | giong | Monoio 0.2.4 | Glommio 0.9.0 |
+|---|---|---|---|
+| Platforms | Linux: io_uring on ≥ 6.0, an epoll driver elsewhere (tested on 5.15); macOS (kqueue); Windows (IOCP) | Linux ≥ 5.6, with an epoll/kqueue fallback (runs on macOS) | Linux ≥ 5.8, needs a raised memlock limit |
+| Receiving | multishot, kernel-provided buffers | one submission per read, caller's buffer | direct `recv`, io_uring to wait |
+| Accepting | multishot | one submission per accept | one submission per accept |
+| Buffer API | ownership passing | ownership passing | borrowed (`AsyncRead` / `AsyncWrite`) |
+| Timeout around a read | loses no data | needs the separate `cancelable_*` API | not checked |
+| Ring defaults | `DEFER_TASKRUN` on | no flags; pass your own builder | not checked |
+| Busy-poll option | yes | no | yes |
+| Multi-core | built-in builder with graceful draining and signals | `#[monoio::main(threads = N)]` | executor pools placed by CPU topology |
+| Scheduling | FIFO; on request short polls first, a slot for the task just woken, new work on the least busy worker | FIFO | weighted queues with latency classes |
+| I/O | TCP, UDP, Unix sockets, files | TCP, UDP, Unix sockets, files | TCP, UDP, Unix sockets, Direct I/O files |
+| Ecosystem | its own HTTP/1.1, HTTP/2 and HTTP/3 server and client, WebSocket, gRPC, web framework, TLS for both sides (kernel TLS, post-quantum key exchange), DNS, JSON, gzip, PostgreSQL, MySQL and Redis clients, locks and channels, metrics; Tokio's I/O traits for crates such as h2 | TLS, HTTP, codecs, Tokio compatibility layer | channels, semaphores, rate control |
+
+Monoio is the mature choice and runs in production at ByteDance; if you need Tokio-compatible crates today, use it. Glommio is built for storage engines: Direct I/O and priority scheduling are its strengths, not HTTP. giong's case is the receive path (multishot with provided buffers, cancel safe without a second API), good defaults, the latency dial, its own crates for a whole service instead of a compatibility layer, and an API with one way to do each thing. It is younger than both, and one service runs on it so far. How the three measure against each other is in [the benchmark lab](https://github.com/giong-run/Giong/blob/v1.6.37/docs/BENCHMARKS.md#benchmark-lab).
+</script><script type="text/markdown" id="md-prompt">I am building a Rust service on giong 1.6.37, a thread-per-core async runtime with its own crates for HTTP, TLS, gRPC, databases and more, and no Tokio underneath. Use Architecture as documented below.
+
+Rules for giong code:
+- Start the runtime with giong::Builder::new().shutdown_on_signals(true).build()?.run(|_worker| async { .. }); there are no macros. Build listeners, routers, pools and clients inside each worker's future.
+- Never block a worker: no std::fs, std::net or std::thread::sleep; use giong::fs, giong::net and giong::time. Blocking calls go in giong::spawn_blocking(f).await, CPU-heavy work in giong::spawn_compute(f).await.
+- Futures need not be Send. Per-worker state is Rc<RefCell<T>>, never borrowed across an .await.
+- Bind IP addresses ("0.0.0.0:8080"), never host names.
+- Match errors with giong::error::code(&err); every GIONG-Exxxx code has a page that says how to fix it.
+- Use the giong crate for each job (giong-http, giong-web, giong-postgres, giong-redis, ...). Crates that need the Tokio runtime (sqlx, reqwest, tonic's transport) panic on a giong worker.
+More facts: https://giong.run/llms.txt. Best practices: https://giong.run/docs/best-practices.md
+
+My task: <describe what to build or fix>
+
+Documentation of Architecture, giong 1.6.37 (https://giong.run/docs/architecture.md):
+
+# Architecture
+
+> giong 1.6.37 · https://giong.run/docs/architecture/ · source: https://github.com/giong-run/Giong/blob/v1.6.37/docs/ARCHITECTURE.md
+
+How a worker, its ring and its buffers work, what the drivers do where there is no io_uring, and how the design compares with the other thread-per-core runtimes. To find a file, see the [code map](https://github.com/giong-run/Giong/blob/v1.6.37/docs/agents/code-map.md); for what each design choice is worth, [the benchmark tables](https://giong.run/docs/benchmark-tables.md).
+
+## One worker, one core
+
+```text
+        worker 0                 worker 1                 worker N
+ ┌────────────────────┐   ┌────────────────────┐   ┌────────────────────┐
+ │ tasks (!Send)      │   │                    │   │                    │
+ │ run queue          │   │        ...         │   │        ...         │
+ │ timer wheel        │   │                    │   │                    │
+ │ receive buffers    │   │                    │   │                    │
+ │ its own io_uring   │   │                    │   │                    │
+ └─────────┬──────────┘   └─────────┬──────────┘   └─────────┬──────────┘
+           │   eventfd + injector (only when another thread wakes a task)  │
+           └──────────────────────────┴────────────────────────────────────┘
+```
+
+Each worker is a thread pinned to one core that owns everything it touches. Its loop:
+
+```text
+run the tasks that are ready  →  io_uring_enter (submit everything, collect everything)  →  fire timers  →  repeat
+```
+
+| Part | How | Why |
+|---|---|---|
+| **Threads** | Thread-per-core, shared-nothing. A task never changes thread. | Futures need not be `Send`; `Rc` and `RefCell` just work. No locks on the hot path. |
+| **Wakers** | A waker does not own its task; it holds a slot number and a handle to the worker. Same thread: push onto the local queue. Other thread: injector plus eventfd. | Wakers must be `Send + Sync` although tasks are not. This gets there without `unsafe`. |
+| **I/O** | Everything a tick produces enters the kernel in one `io_uring_enter`, with `DEFER_TASKRUN` and `SINGLE_ISSUER`, through the thread's registered ring descriptor (5.18+). | The fewest system calls possible; completions are processed only when the worker asks. |
+| **Accept and receive** | Multishot accept; multishot receive with a provided buffer ring, for TCP, Unix sockets and UDP (`recvmsg`). On Linux 6.12+ streams fill each buffer piece by piece (`IOU_PBUF_RING_INC`). A saturated worker arms stream receives single-shot instead, as its readers ask. | One submission for the life of a listener, connection or socket. The kernel picks a buffer only when data arrives, so the buffer is warm in cache and idle connections hold none; connections that send a little share a buffer. On a saturated worker the data is already there when the reader asks, and a single-shot receive completes as it is submitted: 12% more requests per second on one core (`bench/results/adaptive-recv`). |
+| **Writes and files** | Ownership passing: `write_all(buf)` returns `(result, buf)`. TCP sends of 16 KiB and more from bytes that cannot change (`&'static`, `Rc<[u8]>`, `Arc<[u8]>`) go out without a copy on 6.2+ (`SEND_ZC`), and the write still returns as soon as they are queued. File operations are ordinary entries in the same ring. | The kernel keeps a pointer to the buffer until it is done; this API makes that sound in Rust. Files need no pool of blocking threads. |
+| **Cancellation** | When a future is dropped mid-flight, its buffer moves to the driver, a cancel is sent, and the memory is freed only when the kernel confirms. | Avoids use-after-free, the classic bug of completion-based runtimes. |
+| **Idle connections** | An idle HTTP/1.1 connection gives up its task after a second. On io_uring it then waits with a poll request instead of a receive, and so does any stream that has waited 15 to 30 seconds. | Waiting costs almost nothing: 190 bytes of the process for an idle HTTP/1.1 connection. |
+| **Backpressure** | A reader more than an eighth of the pool behind has its multishot receive paused (TCP then slows the sender), and its backlog copied off the pool while the pool runs low. A dry pool reclaims buffers that hold data left unread for a whole turn of the event loop. An accept backlog over 1,024 pauses the accept. | One stalled connection cannot starve the rest, and a busy one that keeps up is never copied. |
+| **Timers** | A hierarchical timing wheel in user space (six levels of 64 slots, 1 ms ticks), with each timer's exact deadline: the worker sleeps until the earliest one. | Arming and cancelling are O(1) and make no system call. Nearly every timer is an I/O timeout that is cancelled before it fires. |
+| **Latency dial** | Optionally busy-poll the ring for a while before sleeping. | A sleeping thread must be woken by an interrupt and rescheduled, which costs tens of microseconds, more in a virtual machine. |
+| **Panics** | A panic in a task is caught and reported through its `JoinHandle`. | One bad connection does not take down the worker. |
+| **Shutdown** | With a grace period, a worker keeps running its tasks after its main future returns, until they finish or the period ends. Then: cancel everything, wait for the kernel to confirm, free. If confirmation does not come, leak on purpose. | Requests in progress are answered. Memory safety matters more than a few megabytes at exit. |
+| **Old kernels** | Three ring setups, tried in order: `DEFER_TASKRUN` (6.1+), `COOP_TASKRUN` (6.0), no flags. | The same code runs on 6.0; the two fallbacks are tested on every change by forcing them. |
+| **No io_uring** | An epoll driver behind the same operations, chosen when the ring cannot be set up. | Containers and sandboxes that block io_uring still run giong (see [Drivers](#drivers)). |
+
+## Drivers
+
+Each worker runs on one I/O driver, behind the same API. Linux has two:
+
+- **io_uring**, the default, which everything above describes. It needs Linux 6.0 or newer
+  and the three io_uring system calls.
+- **epoll**, chosen without being told where io_uring cannot be set up: a Docker container
+  with the default seccomp profile, Kubernetes with `RuntimeDefault`, gVisor, the
+  `kernel.io_uring_disabled` sysctl, or a kernel older than 6.0 (tested on 5.15).
+  [docs/DEPLOYMENT.md](https://giong.run/docs/deployment.md) shows how to allow io_uring where it is blocked.
+
+`Builder::driver(DriverKind::IoUring)`, or `GIONG_DRIVER=io_uring`, makes the runtime fail
+to start where io_uring is missing ([GIONG-E0001](https://giong.run/docs/errors/E0001.md)) instead of falling
+back; `DriverKind::Epoll`, or `GIONG_DRIVER=epoll`, chooses epoll anywhere. A fallback
+is said once on stderr, with the reason, and `giong::driver_choice()` tells which driver
+a worker got, who chose it and why. Kernel bugs that would cost io_uring are worked
+around: Ubuntu 24.04's 6.8 kernels from 6.8.0-135 on refuse correctly formed buffer rings,
+and giong registers its ring the way they accept ([DEPLOYMENT.md](https://github.com/giong-run/Giong/blob/v1.6.37/docs/DEPLOYMENT.md#ubuntu-2404)).
+The whole test suite runs on both drivers, and in CI also inside a Docker container with
+the default profile and on six real kernels from 5.15 to 6.18; CI fails if giong would not
+choose io_uring where it should.
+
+| | io_uring | epoll |
+|---|---|---|
+| A socket read or write | queued, and handed to the kernel with the rest of the tick in one `io_uring_enter` | tried at once with a non-blocking system call; on `EAGAIN` the task waits until the socket is ready |
+| Accept and receive | multishot, into a buffer the kernel picks | tried when the socket becomes readable, into the same pool of buffers |
+| Registering a socket | nothing to register | once, edge-triggered, when it is first used |
+| Waiting | `io_uring_enter` | `epoll_pwait2` |
+| Files | entries in the same ring | a pool of blocking threads; pipes and sockets opened as files use readiness |
+| Cancelling a file read or write | the kernel cancels it | one already running on a thread finishes there, and its buffer is freed then |
+| A task whose I/O never waits | yields at the end of the tick | yields after 128 operations, so it cannot starve the others |
+
+On epoll giong is an epoll runtime like the others and as fast as they are (two system
+calls per request, the same requests per second as raw Tokio); what sets it apart comes
+from io_uring, such as 70% more requests per second on 8 KB responses. The measured table
+is under [io_uring against epoll](https://github.com/giong-run/Giong/blob/v1.6.37/docs/BENCHMARKS.md#io_uring-against-epoll).
+
+The other systems have one driver each, chosen by default (`DriverKind` is
+`non_exhaustive`; asking for a driver the system does not have fails with
+[GIONG-E0004](https://giong.run/docs/errors/E0004.md), or with [GIONG-E0001](https://giong.run/docs/errors/E0001.md) when it is io_uring):
+
+- **kqueue on macOS** (`DriverKind::Kqueue`): the readiness loop of the epoll driver, files
+  on the pool of blocking threads, a wake-up through `EVFILT_USER`. The workers of an
+  address share one socket bound without `SO_REUSEPORT`, so no other process can take the
+  port.
+- **I/O completion ports on Windows** (`DriverKind::Iocp`, `GIONG_DRIVER=iocp`): operations
+  complete the way they do on io_uring, so buffers are handed over and handed back the same
+  way. Multishot accept is `AcceptEx` into a socket made ahead; an idle connection waits
+  with a zero-byte receive and holds no buffer; a dropped operation is cancelled with
+  `CancelIoEx` and its buffer kept until the kernel lets go of it. Windows has no
+  `SO_REUSEPORT`, so the workers of an address share one socket: connections are handed to
+  them in turn, datagrams by a hash of the sender's address.
+
+## Compared with Monoio and Glommio
+
+|  | giong | Monoio 0.2.4 | Glommio 0.9.0 |
+|---|---|---|---|
+| Platforms | Linux: io_uring on ≥ 6.0, an epoll driver elsewhere (tested on 5.15); macOS (kqueue); Windows (IOCP) | Linux ≥ 5.6, with an epoll/kqueue fallback (runs on macOS) | Linux ≥ 5.8, needs a raised memlock limit |
+| Receiving | multishot, kernel-provided buffers | one submission per read, caller's buffer | direct `recv`, io_uring to wait |
+| Accepting | multishot | one submission per accept | one submission per accept |
+| Buffer API | ownership passing | ownership passing | borrowed (`AsyncRead` / `AsyncWrite`) |
+| Timeout around a read | loses no data | needs the separate `cancelable_*` API | not checked |
+| Ring defaults | `DEFER_TASKRUN` on | no flags; pass your own builder | not checked |
+| Busy-poll option | yes | no | yes |
+| Multi-core | built-in builder with graceful draining and signals | `#[monoio::main(threads = N)]` | executor pools placed by CPU topology |
+| Scheduling | FIFO; on request short polls first, a slot for the task just woken, new work on the least busy worker | FIFO | weighted queues with latency classes |
+| I/O | TCP, UDP, Unix sockets, files | TCP, UDP, Unix sockets, files | TCP, UDP, Unix sockets, Direct I/O files |
+| Ecosystem | its own HTTP/1.1, HTTP/2 and HTTP/3 server and client, WebSocket, gRPC, web framework, TLS for both sides (kernel TLS, post-quantum key exchange), DNS, JSON, gzip, PostgreSQL, MySQL and Redis clients, locks and channels, metrics; Tokio's I/O traits for crates such as h2 | TLS, HTTP, codecs, Tokio compatibility layer | channels, semaphores, rate control |
+
+Monoio is the mature choice and runs in production at ByteDance; if you need Tokio-compatible crates today, use it. Glommio is built for storage engines: Direct I/O and priority scheduling are its strengths, not HTTP. giong's case is the receive path (multishot with provided buffers, cancel safe without a second API), good defaults, the latency dial, its own crates for a whole service instead of a compatibility layer, and an API with one way to do each thing. It is younger than both, and one service runs on it so far. How the three measure against each other is in [the benchmark lab](https://github.com/giong-run/Giong/blob/v1.6.37/docs/BENCHMARKS.md#benchmark-lab).
+</script>
+  </article>
+  <nav class="toc doc-toc" aria-label="On this page"><p>On this page</p><div class="toc-links"><a href="#one-worker-one-core">One worker, one core</a><a href="#drivers">Drivers</a><a href="#compared-with-monoio-and-glommio">Compared with Monoio and Glommio</a></div></nav>
+</div>
+</main>
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr-grid">
+      <div class="ftr-brand">
+        <a class="brand" href="/" aria-label="giong, home"><svg class="mark" viewBox="112 172 800 760" aria-hidden="true"><path class="m" d="M227.6 806.7A371 371 0 0 1 172.3 727.2L245.2 689.5A289 289 0 0 0 288.2 751.5Z"/><path class="m" d="M162.8 707.3A371 371 0 0 1 135.5 614.4L216.5 601.7A289 289 0 0 0 237.8 674.1Z"/><path class="m" d="M132.7 592.6A371 371 0 0 1 136.1 495.8L217.0 509.3A289 289 0 0 0 214.3 584.7Z"/><path class="m" d="M140.4 474.2A371 371 0 0 1 174.1 383.4L246.6 421.8A289 289 0 0 0 220.3 492.5Z"/><path class="m" d="M185.0 364.3A371 371 0 0 1 245.7 288.8L302.3 348.1A289 289 0 0 0 255.1 406.9Z"/><path class="m" d="M262.0 274.1A371 371 0 0 1 343.5 221.6L378.5 295.7A289 289 0 0 0 315.1 336.6Z"/><path class="m" d="M363.6 212.8A371 371 0 0 1 457.4 188.7L467.3 270.1A289 289 0 0 0 394.2 288.9Z"/><path class="m" d="M479.4 186.7A371 371 0 0 1 576.0 193.4L559.6 273.8A289 289 0 0 0 484.4 268.5Z"/><path class="m" d="M597.4 198.5A371 371 0 0 1 686.9 235.4L646.1 306.5A289 289 0 0 0 576.3 277.7Z"/><path class="h" fill-rule="evenodd" d="M736 235 739 368 801 443V467L893 604 864 674H783L724 615 622 591 593 565 591 515Q572 547 565 583C640 653 706 748 731 836H330C299 790 292 745 304 697 322 622 396 531 491 463 448 466 405 478 366 495 440 405 540 345 652 342ZM701 428 729 468 773 479 770 460Z"/></svg><span>giong</span></a>
+        <p>The thread-per-core Rust runtime on io_uring, made for the code agents write.</p>
+        <p class="ftr-social">
+          <a class="icon-btn" href="https://github.com/giong-run/Giong" aria-label="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+          <a class="icon-btn" href="https://x.com/giongrun" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.59-6.64 7.59H.47l8.6-9.83L0 1.15h7.59l5.25 6.93Zm-1.29 19.5h2.04L6.49 3.24H4.3Z"/></svg></a>
+          <a class="icon-btn" href="https://github.com/giong-run/Giong/releases.atom" aria-label="Release feed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3a16 16 0 0 1 16 16h-3A13 13 0 0 0 5 6Zm0 6a10 10 0 0 1 10 10h-3a7 7 0 0 0-7-7Zm1.5 6.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/></svg></a>
+        </p>
+      </div>
+      <nav class="ftr-col" aria-label="Learn">
+        <h2>Learn</h2>
+        <a href="/docs/">Get started</a>
+        <a href="/docs/#examples">Examples</a>
+        <a href="https://docs.rs/giong/1.6.37/giong/">API reference</a>
+        <a href="/docs/#errors">Error codes</a>
+        <a href="/docs/best-practices/">Best practices</a><a href="/docs/agent-skill/">Agent skill</a>
+        <a href="/llms.txt">llms.txt</a>
+      </nav>
+      <nav class="ftr-col" aria-label="Project">
+        <h2>Project</h2>
+        <a href="/crates/">Crates</a>
+        <a href="/benchmarks/">Benchmarks</a>
+        <a href="/roadmap/">Roadmap</a>
+        <a href="/releases/">Releases</a>
+      </nav>
+      <nav class="ftr-col" aria-label="Community">
+        <h2>Community</h2>
+        <a href="https://github.com/giong-run/Giong">GitHub</a>
+        <a href="https://x.com/giongrun">X · @giongrun</a>
+        <a href="https://github.com/giong-run/Giong/issues">Issues</a>
+        <a href="https://github.com/giong-run/Giong/blob/main/CONTRIBUTING.md">Contributing</a>
+        <a href="https://github.com/giong-run/Giong/security/advisories/new">Report a vulnerability</a>
+      </nav>
+    </div>
+    <div class="ftr-base">
+      <span>© 2026 <a href="https://github.com/thekivashyn">thekivashyn</a> and the giong contributors. MIT or Apache-2.0.</span>
+    </div>
+  </div>
+</footer>
+<script src="/main.js" defer></script>
+</body>
+</html>
