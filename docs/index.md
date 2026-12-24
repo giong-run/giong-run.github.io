@@ -10,6 +10,7 @@ The `giong` command writes a project that builds and passes its tests, runs it o
 
 ```sh
 curl -fsSL https://giong.run/install.sh | sh
+export PATH="$HOME/.giong/bin:$PATH"   # and in your shell's profile
 giong new api                 # a users API on SQLite that passes its tests
 cd api
 giong dev --background        # serve 127.0.0.1:8080, rebuild on save
@@ -27,20 +28,20 @@ Every command: https://giong.run/docs/cli.md
 
 ## Requirements
 
-- **linux**: **Production.** io_uring on 6.0 or newer, 6.1+ recommended; developed and tested on 6.18. Elsewhere giong runs on its epoll driver, tested down to 5.15. Every crate.
-- **macos**: **Development.** A kqueue driver, tested on macOS 15 and 26 on Apple Silicon. Every crate; correct, not tuned.
-- **windows**: **Every crate.** I/O completion ports, tested on Windows Server 2022 and 2025: tasks, timers, channels, TCP, UDP, Unix sockets (Windows 10 1803 or newer), files, DNS, and the HTTP, TLS, database and other crates; correct, not tuned.
-- **rust**: 1.80 or newer; 1.85 for giong-quic and giong-http's `unstable-http3`.
-- **docker**: Docker's default seccomp profile blocks io_uring, so giong runs on epoll there by itself. [docs/DEPLOYMENT.md](https://giong.run/docs/deployment.md) shows how to allow io_uring in Docker, Compose and Kubernetes without turning seccomp off.
-- **license**: MIT OR Apache-2.0, at your option.
+- **Linux**: **Production.** io_uring on kernel 6.0 or newer, 6.1+ recommended; developed and tested on 6.18. Elsewhere giong runs on its epoll driver, tested down to 5.15.
+- **macOS**: **Development.** A kqueue driver, tested on macOS 15 and 26 on Apple Silicon. Every crate; correct, not tuned.
+- **Windows**: **Services that have to run there.** I/O completion ports, tested on Windows Server 2022 and 2025. Every crate; correct, not tuned.
+- **Rust**: 1.80 or newer. 1.85 for giong-quic and giong-http's `http3`, 1.89 for the SQLite project of `giong new` and giong-gateway's `jobs`, 1.100 for the `allocator-api` feature.
+- **Docker**: Docker's default seccomp profile blocks io_uring, so giong runs on epoll there by itself. [docs/DEPLOYMENT.md](https://giong.run/docs/deployment.md) shows how to allow io_uring in Docker, Compose and Kubernetes without turning seccomp off.
+- **License**: MIT OR Apache-2.0, at your option.
 
 ## Install the crates
 
 The crates are on crates.io and share one version number, 1.6.36.
 
 ```sh
-cargo add giong
-cargo add giong-web serde --features serde/derive   # routing, middleware, JSON
+cargo add giong giong-http                    # the first server below
+cargo add giong-web serde --features serde/derive,giong-web/serde   # routing, middleware, JSON
 ```
 
 ## A first server
@@ -95,7 +96,7 @@ Every page is also Markdown, for agents:
 - [Dev kit overview](https://giong.run/docs/cli.md): The giong command: start a project, run it with a restart on every save, check it, test it and ship it. One small binary; every command answers people in text and agents in JSON with --json.
 - [giong new](https://giong.run/docs/cli/new.md): Start a project from a template (web, gRPC or worker) that builds, lints and passes its tests at once.
 - [giong ai init](https://giong.run/docs/cli/ai.md): Teach the project to coding agents: AGENTS.md, CLAUDE.md, Cursor rules, the skill and .mcp.json.
-- [giong dev](https://giong.run/docs/cli/dev.md): Build, run and restart on every save without refusing a request; one runner per project, also in the background.
+- [giong dev](https://giong.run/docs/cli/dev.md): Build, run and restart on every save; a new build takes over without refusing a request. One runner per project, also in the background.
 - [giong check](https://giong.run/docs/cli/check.md): Compiler errors, clippy and giong's own checks (blocking calls, host names, borrows across .await) in one report.
 - [giong fix](https://giong.run/docs/cli/fix.md): Apply the fixes that need no judgement, whole or not at all.
 - [giong test](https://giong.run/docs/cli/test.md): Run the tests with .env, on io_uring and on epoll, with a time limit.
@@ -108,12 +109,12 @@ Every page is also Markdown, for agents:
 - [giong top](https://giong.run/docs/cli/top.md): The running service seen from inside: workers, tasks, memory, pools, warnings.
 - [giong bench](https://giong.run/docs/cli/bench.md): Load at a fixed rate without coordinated omission, and compare a change against a branch.
 - [giong image](https://giong.run/docs/cli/image.md): An OCI image of the service without Docker or a Dockerfile.
+- [giong serve and giong gateway](https://giong.run/docs/cli/serve.md): A local model for your agents in one command, or giong-gateway in front of several engines.
+- [giong upgrade](https://giong.run/docs/cli/upgrade.md): Move every giong crate of a project to the newest release in one step, or put it all back; --self renews the command.
 - [giong clean](https://giong.run/docs/cli/clean.md): Free the disk old builds take, keeping what the next build needs.
-- [giong mcp](https://giong.run/docs/cli/mcp.md): Every command as a tool for coding agents over MCP, read-only unless allowed.
-- [giong upgrade](https://giong.run/docs/cli/upgrade.md): 
-- [giong cache](https://giong.run/docs/cli/cache.md): 
-- [giong sandbox check](https://giong.run/docs/cli/sandbox.md): 
-- [giong serve and giong gateway](https://giong.run/docs/cli/serve.md): 
+- [giong cache](https://giong.run/docs/cli/cache.md): The build store that projects on one machine share: its size, what is in it, and a limit.
+- [giong sandbox check](https://giong.run/docs/cli/sandbox.md): What the service may touch: compare the effects a test run learned with the manifest you committed.
+- [giong mcp](https://giong.run/docs/cli/mcp.md): giong's commands as tools for coding agents over MCP, read-only unless allowed.
 
 ### Guides
 
@@ -122,7 +123,7 @@ Every page is also Markdown, for agents:
 - [Use a database](https://giong.run/docs/guides/database.md): A development database in one command, forward-only migrations, and one pool per worker.
 - [Test a service](https://giong.run/docs/guides/testing.md): Async unit tests, handler tests without a socket, recorded requests replayed, and giong test on both drivers.
 - [Ship a service](https://giong.run/docs/guides/ship.md): Measure the change, build an image without Docker, and the few settings production needs.
-- [Serve local models to agents](https://giong.run/docs/guides/gateway.md): giong-gateway in front of llama.cpp, Ollama, MLX, vLLM and SGLang: one model in one command, several engines under one name, engines started on demand, keys, limits and metrics.
+- [Serve local models to agents](https://giong.run/docs/guides/gateway.md): giong-gateway in front of llama.cpp, Ollama, MLX, vLLM, SGLang and the providers' own APIs: one model in one command, engines started on demand, bulk jobs, keys, limits, metrics, Kubernetes.
 - [Coming from Tokio](https://giong.run/docs/guides/from-tokio.md): The runtime model, Tokio's names in giong, and the giong crate for each job.
 
 ### Runtime
@@ -131,13 +132,13 @@ Every page is also Markdown, for agents:
 
 ### Protocols
 
-- [giong-proto](https://giong.run/docs/giong-proto.md): Protocol Buffers decoded as views over the receive buffer. Strings, bytes, repeated fields and maps borrow from the input; encoding writes message structs whose fields borrow too.
-- [giong-flate](https://giong.run/docs/giong-flate.md): deflate, zlib and gzip in safe Rust: compression at levels 0 to 9 and decompression, in steps or at once, with a size limit against decompression bombs.
-- [giong-json](https://giong.run/docs/giong-json.md): JSON values and typed data in safe Rust: strict RFC 8259 and I-JSON reading with limits and coded errors, numbers kept exactly, and serde behind a feature, with no serde_json.
-- [giong-quic](https://giong.run/docs/giong-quic.md): QUIC (RFC 9000) on giong's UDP sockets, one endpoint per worker, with TLS 1.3 from rustls. It carries giong-http's HTTP/3 server and client.
-- [giong-tls](https://giong.run/docs/giong-tls.md): TLS 1.2 and 1.3 for servers and clients on rustls' handshake, with its own TLS 1.3 record layer and its own ML-KEM, ML-DSA, X25519 and P-384. No OpenSSL.
 - [giong-http](https://giong.run/docs/giong-http.md): A small, strict HTTP/1.1, HTTP/2 and HTTP/3 server with one async handler, and a client that speaks all three.
+- [giong-tls](https://giong.run/docs/giong-tls.md): TLS 1.2 and 1.3 for servers and clients on rustls' handshake, with its own TLS 1.3 record layer and its own ML-KEM, ML-DSA, X25519 and P-384. No OpenSSL.
+- [giong-proto](https://giong.run/docs/giong-proto.md): Protocol Buffers decoded as views over the receive buffer. Strings, bytes, repeated fields and maps borrow from the input; encoding writes message structs whose fields borrow too.
+- [giong-quic](https://giong.run/docs/giong-quic.md): QUIC (RFC 9000) on giong's UDP sockets, one endpoint per worker, with TLS 1.3 from rustls. It carries giong-http's HTTP/3 server and client.
 - [giong-grpc](https://giong.run/docs/giong-grpc.md): gRPC servers and clients on giong-http's HTTP/2. Messages are read as giong-proto views without copies.
+- [giong-json](https://giong.run/docs/giong-json.md): JSON values and typed data in safe Rust: strict RFC 8259 and I-JSON reading with limits and coded errors, numbers kept exactly, and serde behind a feature, with no serde_json.
+- [giong-flate](https://giong.run/docs/giong-flate.md): deflate, zlib and gzip in safe Rust: compression at levels 0 to 9 and decompression, in steps or at once, with a size limit against decompression bombs.
 - [giong-compat](https://giong.run/docs/giong-compat.md): AsyncRead, AsyncWrite and AsyncBufRead from Tokio and futures-io for giong's streams, so protocol crates that take a stream run on giong with no Tokio runtime.
 
 ### Clients
@@ -153,8 +154,8 @@ Every page is also Markdown, for agents:
 ### Tooling
 
 - [giong-grpc-build](https://giong.run/docs/giong-grpc-build.md): Generates giong-proto messages and, for each service, a trait, a server and a client from .proto files in build.rs. Parsed in Rust: no protoc to install.
-- [giong-gateway](https://giong.run/docs/giong-gateway.md): One address for agents in front of local model engines: OpenAI's and Anthropic's APIs passed through or translated, a queue and slots per model, routing that keeps a conversation on the engine holding its prompt cache, and engines started on demand.
 - [giong-mcp](https://giong.run/docs/giong-mcp.md): A read-only MCP server that lets an AI agent look inside a running service: which task blocks a worker, which line spawned the tasks that leak, how full the pools are.
+- [giong-gateway](https://giong.run/docs/giong-gateway.md): One address for agents in front of local model engines and the providers' own APIs: a queue and slots per model, routing that keeps a conversation on the engine holding its prompt cache, engines started on demand, keys, limits and metrics.
 
 ### Operate
 
@@ -174,20 +175,20 @@ Every page is also Markdown, for agents:
 
 ## API reference
 
-- [giong](https://docs.rs/giong/1.6.36): Executor, io_uring, epoll and kqueue drivers and IOCP; TCP, UDP, Unix sockets, files, timers, DNS, channels.
-- [giong-proto](https://docs.rs/giong-proto/1.6.36): Protocol Buffers decoded as views over the receive buffer: no copy, no allocation per field.
-- [giong-flate](https://docs.rs/giong-flate/1.6.36): deflate, zlib and gzip in safe Rust, in steps or at once, with limits against decompression bombs.
-- [giong-json](https://docs.rs/giong-json/1.6.36): JSON parsing and writing in safe Rust: strict, with limits and coded errors, and serde behind a feature.
-- [giong-grpc-build](https://docs.rs/giong-grpc-build/1.6.36): Generates giong-proto messages and gRPC services from .proto files at build time.
-- [giong-quic](https://docs.rs/giong-quic/1.6.36): QUIC on giong's own UDP sockets: endpoints, streams and 0-RTT, TLS 1.3 from rustls.
-- [giong-tls](https://docs.rs/giong-tls/1.6.36): TLS 1.2 and 1.3 on rustls' handshake, its own record layer, post-quantum key exchange by default. No OpenSSL.
+- [giong](https://docs.rs/giong/1.6.36): Executor, io_uring, epoll, kqueue and IOCP drivers; TCP, UDP, Unix sockets, files, timers, DNS, channels.
 - [giong-http](https://docs.rs/giong-http/1.6.36): A strict HTTP/1.1, HTTP/2 and HTTP/3 server and client, HTTPS and WebSocket behind features.
+- [giong-tls](https://docs.rs/giong-tls/1.6.36): TLS 1.2 and 1.3 on rustls' handshake, its own record layer, post-quantum key exchange by default. No OpenSSL.
+- [giong-proto](https://docs.rs/giong-proto/1.6.36): Protocol Buffers decoded as views over the receive buffer: no copy, no allocation per field.
+- [giong-quic](https://docs.rs/giong-quic/1.6.36): QUIC on giong's own UDP sockets: endpoints, streams and 0-RTT, TLS 1.3 from rustls.
 - [giong-grpc](https://docs.rs/giong-grpc/1.6.36): gRPC servers and clients on giong-http's HTTP/2, messages read as giong-proto views.
+- [giong-grpc-build](https://docs.rs/giong-grpc-build/1.6.36): Generates giong-proto messages and gRPC services from .proto files at build time.
 - [giong-postgres](https://docs.rs/giong-postgres/1.6.36): PostgreSQL client and pool; statements of every task pipeline together.
 - [giong-mysql](https://docs.rs/giong-mysql/1.6.36): MySQL and MariaDB client and pool, built the same way as giong-postgres.
 - [giong-redis](https://docs.rs/giong-redis/1.6.36): Redis client on RESP3: pipelining across tasks, Pub/Sub, a pool.
 - [giong-web](https://docs.rs/giong-web/1.6.36): Router, middleware and JSON on giong-http; errors as coded problem+json.
 - [giong-mcp](https://docs.rs/giong-mcp/1.6.36): A read-only MCP server: an agent sees what each worker, task and pool is doing.
+- [giong-json](https://docs.rs/giong-json/1.6.36): JSON parsing and writing in safe Rust: strict, with limits and coded errors, and serde behind a feature.
+- [giong-flate](https://docs.rs/giong-flate/1.6.36): deflate, zlib and gzip in safe Rust, in steps or at once, with limits against decompression bombs.
 - [giong-compat](https://docs.rs/giong-compat/1.6.36): Tokio's and futures-io's I/O traits for giong's streams, for h2, tokio-rustls and the like.
 
 ## Error codes
@@ -202,16 +203,16 @@ All 359 codes: https://giong.run/docs/errors.md
 
 ## When giong is the wrong choice
 
-- **Tuned for Linux**: io_uring on 6.0 or newer, epoll elsewhere; on epoll giong is as fast as other epoll runtimes, not faster. macOS is for development, and so is Windows.
+- **Tuned for Linux**: io_uring on 6.0 or newer, epoll elsewhere; on epoll giong is as fast as other epoll runtimes, not faster. macOS and Windows run every crate, correct but not tuned.
 - **Not Tokio's ecosystem**: Crates that need the Tokio runtime (sqlx, reqwest, tonic's transport) do not run on giong. Crates generic over a Tokio or futures-io stream (h2, tokio-rustls) run through `giong-compat`, at the cost of a copy.
 - **TLS certificates**: Certificates are not reloaded for you. Kernel TLS is off by default: it pays off for large files, not for data in memory.
 - **Running tasks stay put**: New work can go to the least busy worker (`spawn_balanced`, `bind_balanced`), but a task never moves once it has started.
 - **Some gaps**: Names come from `/etc/hosts` and DNS, not mDNS or LDAP. Also missing: multicast, file locks.
 - **Memory limit**: `Builder::memory_limit` (opt-in) reads the cgroup every millisecond near the limit: a burst that takes 1.5 times the limit at once still killed 12 of 18 runs, and during an allocation attack well-behaved clients get about 1% of their rate.
 
-- **Monoio** is the mature choice and runs in production at ByteDance. If you need a runtime proven in production at scale today, use it.
+- **Monoio** is the mature choice and runs in production at ByteDance. If you need an io_uring runtime proven at scale today, use it.
 - **Glommio** is built for storage engines: Direct I/O and priority scheduling are its strengths.
-- **Tokio** is the default general-purpose runtime, with the largest ecosystem and years in production. giong aims to beat it on technical merit and replaces its crates with its own, but it has not run in production yet: measure your own workload before you switch.
+- **Tokio** is the default general-purpose runtime, with the largest ecosystem and years in production. giong aims to beat it on technical merit and replaces its crates with its own, but one service runs on giong so far: measure your own workload before you switch.
 
 ## Questions people ask
 
@@ -221,7 +222,7 @@ It is at 1.x with a frozen API, tested hard on every change and in long soaks, a
 
 **Does it run on macOS or Windows?**
 
-macOS, yes, for development: a kqueue driver runs every crate, tested on macOS 15 and 26 on Apple Silicon, correct but not tuned. Windows, yes, every crate: I/O completion ports, tested on Windows Server 2022 and 2025, correct but not tuned; Linux is where giong is fast.
+Yes, every crate. macOS has a kqueue driver, tested on macOS 15 and 26 on Apple Silicon; Windows uses I/O completion ports, tested on Windows Server 2022 and 2025. Both are correct but not tuned: Linux is where giong is fast.
 
 **Which Linux kernel do I need?**
 
@@ -229,11 +230,11 @@ For io_uring, 6.0 or newer, 6.1 or newer recommended. giong tries three ring set
 
 **Can I use hyper, reqwest, sqlx or other Tokio crates?**
 
-Not crates that need the Tokio runtime; giong has its own HTTP, TLS, PostgreSQL, MySQL and Redis crates instead. Crates that only use `std::future` work, and crates generic over a Tokio or futures-io stream (h2, tokio-rustls, tokio-tungstenite, hyper's connection API) run through `giong-compat`.
+Not crates that need the Tokio runtime. giong has its own HTTP/1.1, HTTP/2, HTTP/3 and WebSocket, TLS, gRPC, PostgreSQL, MySQL and Redis crates instead. Crates that only use `std::future` work, and crates generic over a Tokio or futures-io stream (h2, tokio-rustls, tokio-tungstenite, hyper's connection API) run through `giong-compat`.
 
 **Is it faster than Tokio?**
 
-Sometimes, and the benchmarks page says where. Small responses at 50 connections are a tie. giong makes about 0.03 system calls per request against 2.05, spends the least CPU per request at 5,000 connections, and reads files 8 times faster than Tokio on one core. On bare metal with 8 workers it served 2.45M requests/s against raw Tokio's 2.16M.
+Often, not always, and the benchmarks page says where. With 8 workers on bare metal a small hand-written server answered 2.80M requests/s on giong and 2.42M on raw Tokio (giong-http, the full server, 2.55M). giong reads 4 KiB pieces of a cached file 8 times as fast, and on most workloads measured its crates serve 1.1 to 5.1 times the requests or statements of the Tokio crates they replace. Short requests that share two cores with long computations wait longer than on Tokio, and one PostgreSQL connection shared by every task is 6% behind.
 
 **How do I report a security problem?**
 

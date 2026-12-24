@@ -37,7 +37,7 @@ giong upgrade    # move the project (and this command) to the newest giong relea
 |---|---|
 | [`giong new`](https://giong.run/docs/cli/new.md) | Start a project from a template (web, gRPC or worker) that builds, lints and passes its tests at once. |
 | [`giong ai init`](https://giong.run/docs/cli/ai.md) | Teach the project to coding agents: `AGENTS.md`, `CLAUDE.md`, Cursor rules, the skill and `.mcp.json`. |
-| [`giong dev`](https://giong.run/docs/cli/dev.md) | Build, run and restart on every save without refusing a request; one runner per project, also in the background. |
+| [`giong dev`](https://giong.run/docs/cli/dev.md) | Build, run and restart on every save; a new build takes over without refusing a request. One runner per project, also in the background. |
 | [`giong check`](https://giong.run/docs/cli/check.md) | Compiler errors, clippy and giong's own checks (blocking calls, host names, borrows across `.await`) in one report. |
 | [`giong fix`](https://giong.run/docs/cli/fix.md) | Apply the fixes that need no judgement, whole or not at all. |
 | [`giong test`](https://giong.run/docs/cli/test.md) | Run the tests with `.env`, on io_uring and on epoll, with a time limit. |
@@ -50,12 +50,12 @@ giong upgrade    # move the project (and this command) to the newest giong relea
 | [`giong top`](https://giong.run/docs/cli/top.md) | The running service seen from inside: workers, tasks, memory, pools, warnings. |
 | [`giong bench`](https://giong.run/docs/cli/bench.md) | Load at a fixed rate without coordinated omission, and compare a change against a branch. |
 | [`giong image`](https://giong.run/docs/cli/image.md) | An OCI image of the service without Docker or a Dockerfile. |
+| [`giong serve and giong gateway`](https://giong.run/docs/cli/serve.md) | A local model for your agents in one command, or `giong-gateway` in front of several engines. |
+| [`giong upgrade`](https://giong.run/docs/cli/upgrade.md) | Move every giong crate of a project to the newest release in one step, or put it all back; `--self` renews the command. |
 | [`giong clean`](https://giong.run/docs/cli/clean.md) | Free the disk old builds take, keeping what the next build needs. |
-| [`giong mcp`](https://giong.run/docs/cli/mcp.md) | Every command as a tool for coding agents over MCP, read-only unless allowed. |
-| [`giong upgrade`](https://giong.run/docs/cli/upgrade.md) |  |
-| [`giong cache`](https://giong.run/docs/cli/cache.md) |  |
-| [`giong sandbox check`](https://giong.run/docs/cli/sandbox.md) |  |
-| [`giong serve and giong gateway`](https://giong.run/docs/cli/serve.md) |  |
+| [`giong cache`](https://giong.run/docs/cli/cache.md) | The build store that projects on one machine share: its size, what is in it, and a limit. |
+| [`giong sandbox check`](https://giong.run/docs/cli/sandbox.md) | What the service may touch: compare the effects a test run learned with the manifest you committed. |
+| [`giong mcp`](https://giong.run/docs/cli/mcp.md) | giong's commands as tools for coding agents over MCP, read-only unless allowed. |
 
 ## One shape for every command
 

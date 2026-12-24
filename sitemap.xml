@@ -9,21 +9,17 @@
   <url><loc>https://giong.run/docs/best-practices/</loc></url>
   <url><loc>https://giong.run/docs/agent-skill/</loc></url>
   <url><loc>https://giong.run/docs/giong/</loc></url>
-  <url><loc>https://giong.run/docs/giong-proto/</loc></url>
-  <url><loc>https://giong.run/docs/giong-flate/</loc></url>
-  <url><loc>https://giong.run/docs/giong-json/</loc></url>
-  <url><loc>https://giong.run/docs/giong-grpc-build/</loc></url>
-  <url><loc>https://giong.run/docs/giong-quic/</loc></url>
-  <url><loc>https://giong.run/docs/giong-tls/</loc></url>
   <url><loc>https://giong.run/docs/giong-http/</loc></url>
+  <url><loc>https://giong.run/docs/giong-tls/</loc></url>
+  <url><loc>https://giong.run/docs/giong-proto/</loc></url>
+  <url><loc>https://giong.run/docs/giong-quic/</loc></url>
   <url><loc>https://giong.run/docs/giong-grpc/</loc></url>
+  <url><loc>https://giong.run/docs/giong-grpc-build/</loc></url>
   <url><loc>https://giong.run/docs/giong-postgres/</loc></url>
   <url><loc>https://giong.run/docs/giong-mysql/</loc></url>
   <url><loc>https://giong.run/docs/giong-redis/</loc></url>
   <url><loc>https://giong.run/docs/giong-web/</loc></url>
-  <url><loc>https://giong.run/docs/giong-gateway/</loc></url>
   <url><loc>https://giong.run/docs/giong-mcp/</loc></url>
-  <url><loc>https://giong.run/docs/giong-compat/</loc></url>
   <url><loc>https://giong.run/docs/cli/</loc></url>
   <url><loc>https://giong.run/docs/cli/new/</loc></url>
   <url><loc>https://giong.run/docs/cli/ai/</loc></url>
@@ -40,12 +36,16 @@
   <url><loc>https://giong.run/docs/cli/top/</loc></url>
   <url><loc>https://giong.run/docs/cli/bench/</loc></url>
   <url><loc>https://giong.run/docs/cli/image/</loc></url>
-  <url><loc>https://giong.run/docs/cli/clean/</loc></url>
-  <url><loc>https://giong.run/docs/cli/mcp/</loc></url>
+  <url><loc>https://giong.run/docs/cli/serve/</loc></url>
   <url><loc>https://giong.run/docs/cli/upgrade/</loc></url>
+  <url><loc>https://giong.run/docs/cli/clean/</loc></url>
   <url><loc>https://giong.run/docs/cli/cache/</loc></url>
   <url><loc>https://giong.run/docs/cli/sandbox/</loc></url>
-  <url><loc>https://giong.run/docs/cli/serve/</loc></url>
+  <url><loc>https://giong.run/docs/cli/mcp/</loc></url>
+  <url><loc>https://giong.run/docs/giong-json/</loc></url>
+  <url><loc>https://giong.run/docs/giong-flate/</loc></url>
+  <url><loc>https://giong.run/docs/giong-gateway/</loc></url>
+  <url><loc>https://giong.run/docs/giong-compat/</loc></url>
   <url><loc>https://giong.run/docs/guides/coding-agents/</loc></url>
   <url><loc>https://giong.run/docs/guides/safe-defaults/</loc></url>
   <url><loc>https://giong.run/docs/guides/database/</loc></url>
