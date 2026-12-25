@@ -50,8 +50,8 @@ Facts that are easy to get wrong:
   `giong-http` with feature `client`, not reqwest; TLS: `giong-tls`; PostgreSQL:
   `giong-postgres`, not sqlx or tokio-postgres; MySQL: `giong-mysql`; Redis: `giong-redis`,
   not redis-rs; gRPC: `giong-grpc` (code from `giong-grpc-build`, no `protoc`), not tonic; Protocol Buffers: `giong-proto`, not prost; HTTP/3: `giong-http` feature `http3` (Rust 1.85), not quinn or h3; JSON: `giong-json` (with or without serde); gzip and deflate: `giong-flate`, not flate2; one address in front of model engines or OpenAI's and Anthropic's APIs: the `giong-gateway` command (`giong serve model.gguf`); files: `giong::fs`; names: `giong::net::lookup_host`; timers: `giong::time`.
-  Measured against those Tokio crates on Tokio, one core each, they serve 1.3 to 5.1 times
-  the requests, statements or commands, and cached file reads 8 times; over one
+  Measured against those Tokio crates on Tokio, one core each, on most workloads they serve 1.1 to 4.8
+  times the requests, statements or commands, and cached file reads 7.7 times; over one
   PostgreSQL connection shared by every task giong-postgres is behind tokio-postgres,
   so use a `Pool` (https://giong.run/docs/benchmark-tables.md has each table and the exceptions). Next, crates that need no runtime (serde, rustls) work as
   they are. WebSocket is `giong-http` feature `websocket`. Only for a protocol giong has no crate for, a crate generic

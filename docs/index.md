@@ -239,7 +239,7 @@ Not crates that need the Tokio runtime. giong has its own HTTP/1.1, HTTP/2, HTTP
 
 **Is it faster than Tokio?**
 
-Often, not always, and the benchmarks page says where. With 8 workers on bare metal a small hand-written server answered 2.80M requests/s on giong and 2.42M on raw Tokio (giong-http, the full server, 2.55M). giong reads 4 KiB pieces of a cached file 8 times as fast, and on most workloads measured its crates serve 1.1 to 5.1 times the requests or statements of the Tokio crates they replace. Short requests that share two cores with long computations wait longer than on Tokio, and one PostgreSQL connection shared by every task is 6% behind.
+Often, not always, and the benchmarks page says where. With 8 workers on bare metal a small hand-written server answered 2.80M requests/s on giong and 2.42M on raw Tokio, whose cores were not full (giong-http, the full server, 2.55M). giong reads 4 KiB pieces of a cached file 7.7 times as fast, and on most workloads measured its crates serve 1.1 to 4.8 times the requests or statements of the Tokio crates they replace. Short requests that share two cores with long computations wait longer than on Tokio, and one PostgreSQL connection shared by every task is 6% behind.
 
 **How do I report a security problem?**
 
