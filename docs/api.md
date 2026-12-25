@@ -1,6 +1,6 @@
 # The API at a glance
 
-> giong 1.6.37 · https://giong.run/docs/api/ · source: https://github.com/giong-run/Giong/blob/v1.6.37/docs/API.md
+> giong 1.6.38 · https://giong.run/docs/api/ · source: https://github.com/giong-run/Giong/blob/v1.6.38/docs/API.md
 
 The main parts of giong, area by area, with the names to look up on [docs.rs](https://docs.rs/giong). For how to put them together, read [best practices](https://giong.run/docs/best-practices.md); for which crate does which job, [choose a crate](https://giong.run/docs/guides/choosing-crates.md).
 
@@ -33,7 +33,7 @@ The main parts of giong, area by area, with the names to look up on [docs.rs](ht
 | Time | `time::sleep`, `sleep_until`, `timeout(duration, fut)`, `interval(period)` / `interval_at(start, period)` (`Interval::tick`; missed ticks skipped by default, `MissedTickBehavior` to burst or delay) |
 | Shutdown | `shutdown_signal()`, `until_shutdown(fut)`, `is_shutting_down()`, `Handle::shutdown()` |
 | Scopes and groups | `task::Scope` (children that may borrow; none outlives `run`, and the first error cancels the rest; `Scope::with_timeout(duration)`, `Scope::with_deadline(at)`), `task::TaskGroup` (`spawn`, `join_next`; dropping it aborts them all), `task_local!`, `task::deadline()` |
-| Across threads | `Handle::spawn_on(worker, \|\| async { .. }) -> RemoteJoinHandle<T>` (await or abort it from any thread), `Handle::spawn_balanced(\|\| async { .. })` (the first idle worker starts it), `Handle::least_loaded_worker()`, `sync::mpsc::unbounded()`, `sync::mpsc::bounded(n)` (senders wait when full), `sync::oneshot::channel()` (one value), `sync::broadcast::channel(n)` (every receiver gets every value), `sync::watch::channel(v)` (the latest value), `sync::Mutex`, `RwLock`, `Semaphore` and `Notify` (waiting as a task; 1.2 to 2.5 times as fast as Tokio's within a worker, 0.95 to 0.96 times across threads, [results](https://github.com/giong-run/Giong/blob/v1.6.37/bench/results/sync/vm-2026-12-08/README.md)) |
+| Across threads | `Handle::spawn_on(worker, \|\| async { .. }) -> RemoteJoinHandle<T>` (await or abort it from any thread), `Handle::spawn_balanced(\|\| async { .. })` (the first idle worker starts it), `Handle::least_loaded_worker()`, `sync::mpsc::unbounded()`, `sync::mpsc::bounded(n)` (senders wait when full), `sync::oneshot::channel()` (one value), `sync::broadcast::channel(n)` (every receiver gets every value), `sync::watch::channel(v)` (the latest value), `sync::Mutex`, `RwLock`, `Semaphore` and `Notify` (waiting as a task; 1.2 to 2.5 times as fast as Tokio's within a worker, 0.95 to 0.96 times across threads, [results](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/sync/vm-2026-12-08/README.md)) |
 | Signals | `signal::listen(SignalKind::HANGUP)` and `.recv().await`, for any signal a program may handle; works alongside `shutdown_on_signals` |
 | Processes | `process::Command` (the standard library's builder) `.spawn()` / `.status()` / `.output()`; `Child::wait` / `try_wait` / `wait_with_output` / `signal` / `kill`, watched through a pidfd on the ring (no thread, no `SIGCHLD` handler); piped stdio as `PipeReader` / `PipeWriter`; `process::pipe()`; this process's own `process::stdin()` / `stdout()` / `stderr()` |
 | Errors | Every error giong raises starts with a code (`GIONG-E0102: no address found for …`) and links to its page in [docs/errors](https://giong.run/docs/errors.md); `error::code(&err)` returns it as a `Code` to match on |
@@ -63,14 +63,14 @@ The main parts of giong, area by area, with the names to look up on [docs.rs](ht
 
 | Area | API |
 |---|---|
-| Channels within one thread | with the `unstable-local-sync` feature, `sync::local::unbounded()` and `sync::local::bounded(n)`: the `mpsc` API for tasks of one worker, halves not `Send`, no lock and no atomic operation per value (7.0 ns a value against Monoio's 11.3, [results](https://github.com/giong-run/Giong/blob/v1.6.37/bench/results/core/local-2026-12-06/README.md)) |
+| Channels within one thread | with the `unstable-local-sync` feature, `sync::local::unbounded()` and `sync::local::bounded(n)`: the `mpsc` API for tasks of one worker, halves not `Send`, no lock and no atomic operation per value (one producer, unbounded: 7.0 ns a value against 11.3 for `local-sync`, by Monoio's authors, on Monoio, [results](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/core/local-2026-12-06/README.md)) |
 | Arenas | With the `allocator-api` feature (Rust 1.100): `arena::Arena::new()` / `with_capacity(bytes)`, a per-request bump arena that implements the standard `Allocator` trait (`Vec::new_in(arena.clone())`), its blocks reused by the worker; the database clients' `query_in(sql, params, &arena)` puts a result's rows in it |
 
 ## The companion crates
 
 | Area | API |
 |---|---|
-| HTTP | [`giong-http`](https://giong.run/docs/giong-http.md): `Server::serve` / `serve_unix` / `serve_tls`, `Request`, `Response`, `BodySender` and `Trailers` for streamed bodies; `Server::max_queue_delay(d)` (admit only part of new requests while work waits longer than `d`, `503` with `GIONG-E1135`); with `rescue`, `Server::rescue_after(d)` (an idle worker answers the requests waiting behind a worker held up in one handler; Linux); with `websocket`, WebSocket for servers and clients; with the `client` feature, `client::Client` (`get`, `post`, ... `send`, `preconnect`, `ping_idle_http2`), `client::Response`; with `http3`, `Server::serve_h3` and `ClientBuilder::http3` (Rust 1.85) |
+| HTTP | [`giong-http`](https://giong.run/docs/giong-http.md): `Server::serve` / `serve_unix` / `serve_tls`, `Request`, `Response`, `BodySender` and `Trailers` for streamed bodies; `Server::max_queue_delay(d)` (admit only part of new requests while work waits longer than `d`, `503` with `GIONG-E1135`); with `rescue`, `Server::rescue_after(d)` (an idle worker answers the requests waiting behind a worker held up in one handler; Linux); with `websocket`, WebSocket for servers and clients; with `acme`, certificates from Let's Encrypt that renew themselves (`acme::Acme`); with the `client` feature, `client::Client` (`get`, `post`, ... `send`, `preconnect`, `ping_idle_http2`), `client::Response`; with `http3`, `Server::serve_h3` and `ClientBuilder::http3` (Rust 1.85) |
 | Web services | [`giong-web`](https://giong.run/docs/giong-web.md): `Router`, `App`, `Req`, `Error`, `Middleware`; `middleware::{RequestId, Logger, Cors, Compression, Timeout, Metrics, RateLimit}`, `middleware::Jwt` (feature `jwt`), `middleware::Otlp` (feature `otlp`, OpenTelemetry traces); `Req::multipart`; `metrics::route`; `json` with `serde` |
 | gRPC | [`giong-grpc`](https://giong.run/docs/giong-grpc.md): `Server`, `Service`, `Channel`, `Status`, `Metadata`; `health::Health`, `reflection::Reflection`; code generated by [`giong-grpc-build`](https://giong.run/docs/giong-grpc-build.md) in `build.rs` (no `protoc`) |
 | Protocol Buffers | [`giong-proto`](https://giong.run/docs/giong-proto.md): generated `…View::decode(&buf)?` views that borrow from the input; message structs and `Encode` for writing |
@@ -186,4 +186,4 @@ cargo run --release --example udp_echo            # UDP echo server on port 7001
 cargo run --release --example cat -- Cargo.toml   # read a file through the ring
 ```
 
-A whole service, with PostgreSQL, a Redis cache and HTTPS, is in [examples/rest-api](https://github.com/giong-run/Giong/blob/v1.6.37/examples/rest-api/README.md).
+A whole service, with PostgreSQL, a Redis cache and HTTPS, is in [examples/rest-api](https://github.com/giong-run/Giong/blob/v1.6.38/examples/rest-api/README.md).

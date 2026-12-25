@@ -1,8 +1,8 @@
 # Architecture
 
-> giong 1.6.37 · https://giong.run/docs/architecture/ · source: https://github.com/giong-run/Giong/blob/v1.6.37/docs/ARCHITECTURE.md
+> giong 1.6.38 · https://giong.run/docs/architecture/ · source: https://github.com/giong-run/Giong/blob/v1.6.38/docs/ARCHITECTURE.md
 
-How a worker, its ring and its buffers work, what the drivers do where there is no io_uring, and how the design compares with the other thread-per-core runtimes. To find a file, see the [code map](https://github.com/giong-run/Giong/blob/v1.6.37/docs/agents/code-map.md); for what each design choice is worth, [the benchmark tables](https://giong.run/docs/benchmark-tables.md).
+How a worker, its ring and its buffers work, what the drivers do where there is no io_uring, and how the design compares with the other thread-per-core runtimes. To find a file, see the [code map](https://github.com/giong-run/Giong/blob/v1.6.38/docs/agents/code-map.md); for what each design choice is worth, [the benchmark tables](https://giong.run/docs/benchmark-tables.md).
 
 ## One worker, one core
 
@@ -59,7 +59,7 @@ back; `DriverKind::Epoll`, or `GIONG_DRIVER=epoll`, chooses epoll anywhere. A fa
 is said once on stderr, with the reason, and `giong::driver_choice()` tells which driver
 a worker got, who chose it and why. Kernel bugs that would cost io_uring are worked
 around: Ubuntu 24.04's 6.8 kernels from 6.8.0-135 on refuse correctly formed buffer rings,
-and giong registers its ring the way they accept ([DEPLOYMENT.md](https://github.com/giong-run/Giong/blob/v1.6.37/docs/DEPLOYMENT.md#ubuntu-2404)).
+and giong registers its ring the way they accept ([DEPLOYMENT.md](https://github.com/giong-run/Giong/blob/v1.6.38/docs/DEPLOYMENT.md#ubuntu-2404)).
 The whole test suite runs on both drivers, and in CI also inside a Docker container with
 the default profile and on six real kernels from 5.15 to 6.18; CI fails if giong would not
 choose io_uring where it should.
@@ -77,7 +77,7 @@ choose io_uring where it should.
 On epoll giong is an epoll runtime like the others and as fast as they are (two system
 calls per request, the same requests per second as raw Tokio); what sets it apart comes
 from io_uring, such as 70% more requests per second on 8 KB responses. The measured table
-is under [io_uring against epoll](https://github.com/giong-run/Giong/blob/v1.6.37/docs/BENCHMARKS.md#io_uring-against-epoll).
+is under [io_uring against epoll](https://github.com/giong-run/Giong/blob/v1.6.38/docs/BENCHMARKS.md#io_uring-against-epoll).
 
 The other systems have one driver each, chosen by default (`DriverKind` is
 `non_exhaustive`; asking for a driver the system does not have fails with
@@ -103,12 +103,12 @@ The other systems have one driver each, chosen by default (`DriverKind` is
 | Receiving | multishot, kernel-provided buffers | one submission per read, caller's buffer | direct `recv`, io_uring to wait |
 | Accepting | multishot | one submission per accept | one submission per accept |
 | Buffer API | ownership passing | ownership passing | borrowed (`AsyncRead` / `AsyncWrite`) |
-| Timeout around a read | loses no data | needs the separate `cancelable_*` API | not checked |
+| Timeout around a read | `recv()` loses no data; `read(buf)` can | needs the separate `cancelable_*` API | not checked |
 | Ring defaults | `DEFER_TASKRUN` on | no flags; pass your own builder | not checked |
 | Busy-poll option | yes | no | yes |
 | Multi-core | built-in builder with graceful draining and signals | `#[monoio::main(threads = N)]` | executor pools placed by CPU topology |
 | Scheduling | FIFO; on request short polls first, a slot for the task just woken, new work on the least busy worker | FIFO | weighted queues with latency classes |
-| I/O | TCP, UDP, Unix sockets, files | TCP, UDP, Unix sockets, files | TCP, UDP, Unix sockets, Direct I/O files |
+| I/O | TCP, UDP, Unix sockets, files | TCP, UDP, Unix sockets, files | TCP, UDP, Unix sockets, files (Direct I/O and buffered) |
 | Ecosystem | its own HTTP/1.1, HTTP/2 and HTTP/3 server and client, WebSocket, gRPC, web framework, TLS for both sides (kernel TLS, post-quantum key exchange), DNS, JSON, gzip, PostgreSQL, MySQL and Redis clients, locks and channels, metrics; Tokio's I/O traits for crates such as h2 | TLS, HTTP, codecs, Tokio compatibility layer | channels, semaphores, rate control |
 
-Monoio is the mature choice and runs in production at ByteDance; if you need Tokio-compatible crates today, use it. Glommio is built for storage engines: Direct I/O and priority scheduling are its strengths, not HTTP. giong's case is the receive path (multishot with provided buffers, cancel safe without a second API), good defaults, the latency dial, its own crates for a whole service instead of a compatibility layer, and an API with one way to do each thing. It is younger than both, and one service runs on it so far. How the three measure against each other is in [the benchmark lab](https://github.com/giong-run/Giong/blob/v1.6.37/docs/BENCHMARKS.md#benchmark-lab).
+Monoio is the mature choice and runs in production at ByteDance; if you need Tokio-compatible crates today, use it. Glommio is built for storage engines: Direct I/O and priority scheduling are its strengths, not HTTP. giong's case is the receive path (multishot with provided buffers, cancel safe with `recv()`), good defaults, the latency dial, its own crates for a whole service instead of a compatibility layer, and an API with one way to do each thing. It is younger than both, and one service runs on it so far. How the three measure against each other is in [the benchmark lab](https://github.com/giong-run/Giong/blob/v1.6.38/docs/BENCHMARKS.md#benchmark-lab).

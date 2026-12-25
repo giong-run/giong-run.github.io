@@ -1,6 +1,6 @@
 # giong-json
 
-> giong 1.6.37 · https://giong.run/docs/giong-json/ · source: https://github.com/giong-run/Giong/blob/v1.6.37/giong-json/README.md
+> giong 1.6.38 · https://giong.run/docs/giong-json/ · source: https://github.com/giong-run/Giong/blob/v1.6.38/giong-json/README.md
 
 JSON for [giong](https://github.com/giong-run/Giong): parsing, writing and a `json!` macro,
 in safe Rust (`#![forbid(unsafe_code)]`), with no dependencies by default and serde only
@@ -97,7 +97,7 @@ standard library on random and edge cases.
 ## Errors
 
 Every error has a code, what exactly is wrong, and where, with a page under
-[docs/errors](https://github.com/giong-run/Giong/blob/v1.6.37/docs/errors/README.md#giong-json):
+[docs/errors](https://github.com/giong-run/Giong/blob/v1.6.38/docs/errors/README.md#giong-json):
 
 ```text
 GIONG-E4301: the text is not valid JSON: a comma is followed by no item (line 2, column 11,
@@ -113,7 +113,7 @@ the `serde` feature `Mismatch` and `Unwritable` (`E4309`, `E4310`).
 
 Against serde_json 1.0.154 with `preserve_order` (as giong-cli uses it) and
 `float_roundtrip`, one thread, on the usual documents from serde-rs/json-benchmark
-(`bench/json.sh`, raw data and machine in [bench/results/json](https://github.com/giong-run/Giong/blob/v1.6.37/bench/results/json)):
+(`bench/json.sh`, raw data and machine in [bench/results/json](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/json)):
 
 | Document | Parse | Write | Heap held by the parsed value |
 |---|---|---|---|
@@ -121,6 +121,12 @@ Against serde_json 1.0.154 with `preserve_order` (as giong-cli uses it) and
 | citm_catalog (1.7 MB, objects) | 863 vs 404 MB/s, **2.14x** | 3581 vs 2447 MB/s, 1.46x | 2.1 vs 6.0 MB, 2.8x less |
 | twitter (0.6 MB, text) | 498 vs 330 MB/s, **1.51x** | 2382 vs 1738 MB/s, 1.37x | 1.4 vs 2.6 MB, 1.9x less |
 | a JSON-RPC call parsed and answered | 1353 vs 1733 ns, 1.28x | | |
+
+canada is almost all floats: giong-json keeps them as text in a `Value` and copies them
+back, serde_json parses and formats each one. The typed table below, where both convert, is
+the fair comparison for floats. Both tables are timed with an allocator that counts, which
+adds atomic operations to each allocation and free; serde_json makes 3% to 34% more
+allocations when it parses these documents into a value, so it pays a little more for that.
 
 Typed, through serde, into the structs serde-rs/json-benchmark defines (`giong_json::serde`
 against `serde_json::from_str` and `to_vec`):

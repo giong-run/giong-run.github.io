@@ -1,6 +1,6 @@
 # Deployment
 
-> giong 1.6.37 · https://giong.run/docs/deployment/ · source: https://github.com/giong-run/Giong/blob/v1.6.37/docs/DEPLOYMENT.md
+> giong 1.6.38 · https://giong.run/docs/deployment/ · source: https://github.com/giong-run/Giong/blob/v1.6.38/docs/DEPLOYMENT.md
 
 giong is fastest on io_uring, which needs Linux 6.0 or newer (6.1 or newer recommended)
 and the three io_uring system calls: `io_uring_setup`, `io_uring_enter` and
@@ -26,7 +26,7 @@ giong::block_on(async {
 ```
 
 `giong-mcp`'s `overview` shows the same for each worker. The
-[benchmarks](https://github.com/giong-run/Giong/blob/v1.6.37/docs/BENCHMARKS.md#io_uring-against-epoll) have the measured difference.
+[benchmarks](https://github.com/giong-run/Giong/blob/v1.6.38/docs/BENCHMARKS.md#io_uring-against-epoll) have the measured difference.
 
 So a container needs no special settings to run giong. Allow io_uring, as this page shows,
 when you want its speed:
@@ -138,6 +138,26 @@ half of the first one's connections. What that means for a restart:
   the load balancer stop sending to the old process first, and give it a
   `Builder::shutdown_grace` to answer what it already has.
 
+## Certificates that renew themselves
+
+A server with giong-http's `acme` feature
+([how to use it](https://github.com/giong-run/Giong/blob/v1.6.38/giong-http/README.md#certificates-that-renew-themselves)) needs three
+things from where it runs:
+
+- **A state directory that lasts**, writable by the server's user: `StateDirectory=` in a
+  systemd unit, a named volume in Docker, a persistent volume in Kubernetes. A container that
+  loses it orders a new certificate at every start, and Let's Encrypt refuses the sixth in a
+  week.
+- **Port 443 as raw TCP** from the internet, over IPv4 and, if the name has an AAAA record,
+  IPv6. A load balancer in front works in TCP mode only.
+- **HTTPS to the authority** through the egress firewall
+  (`acme-v02.api.letsencrypt.org` for Let's Encrypt).
+
+Several machines behind one address have to share the directory (a network file system with
+`flock`), because the authority's check can reach any of them. Without one, end TLS in front of
+them. Watch the logs for `GIONG-E2046`: a certificate that is about to expire and cannot be
+renewed.
+
 ## Sizing memory
 
 What a giong-http server holds is bounded by its settings, per worker (each worker runs its
@@ -156,10 +176,10 @@ memory per worker  ≈  max_buffered_request_bytes
   ([GIONG-E1120](https://giong.run/docs/errors/E1120.md)). Bodies read as a stream (`Handler::stream_body`) hold
   one piece at a time and are not counted.
 - An idle connection costs about 1.2 KiB over HTTP/1.1 (190 bytes once parked, see
-  `Server::park_idle_after`), 2.5 KiB over HTTP/2, 5.0 KiB over HTTPS (1.2 KiB once parked)
-  and 5.5 KiB over HTTP/2 with TLS in the process, and the kernel about 4 KiB more per socket (charged to the
-  container's memory under cgroup v2). `max_connections` (10,000 per `serve` call by
-  default) bounds the count.
+  `Server::park_idle_after`), 2.5 KiB over HTTP/2 (350 bytes once parked), 5.0 KiB over
+  HTTPS (1.2 KiB once parked) and 5.5 KiB over HTTP/2 with TLS (1.8 KiB once parked) in the
+  process, and the kernel about 4 KiB more per socket (charged to the container's memory
+  under cgroup v2). `max_connections` (10,000 per `serve` call by default) bounds the count.
 
 The defaults fit the budget to the container, but not the number of connections: 10,000
 idle HTTPS connections take about 60 MiB with the kernel's share, once parked. Past what fits, the
@@ -185,10 +205,11 @@ CI checks the bound: the `slow-uploads` job runs a server with one worker and wi
 a Docker container limited to 128 MiB, sends it hundreds of uploads that stop one byte short
 of their announced length, over HTTP/1.1 and HTTP/2, and fails if the container is
 OOM-killed or a well-behaved client mixed in stops getting answers
-([scripts/slow-uploads.sh](https://github.com/giong-run/Giong/blob/v1.6.37/scripts/slow-uploads.sh)). The same job then runs it in 48 MiB
+([scripts/slow-uploads.sh](https://github.com/giong-run/Giong/blob/v1.6.38/scripts/slow-uploads.sh)). The same job then runs it in 48 MiB
 and opens idle connections until it refuses them, and fails if the container is
 OOM-killed, if the connections it holds stop being served, or if it does not take new ones
-once those close ([scripts/idle-connections.sh](https://github.com/giong-run/Giong/blob/v1.6.37/scripts/idle-connections.sh)).
+once those close; and once more in 512 MiB lowered to 48 MiB while the server runs
+([scripts/idle-connections.sh](https://github.com/giong-run/Giong/blob/v1.6.38/scripts/idle-connections.sh)).
 
 ## Staying under the memory limit
 
@@ -222,8 +243,15 @@ let rt = giong::Builder::new()
 [GIONG-E0084](https://giong.run/docs/errors/E0084.md); pass a number of bytes there instead, which also counts the
 process's resident memory.
 
+The container's limit can change while the server runs: a Kubernetes pod resized in place, or
+`docker update --memory`. `memory_limit`, `min_free_memory` and the default
+`max_buffered_request_bytes` go by the new one within a tenth of a second, lowered or raised;
+a number of bytes you set yourself stays as set. Lowering the limit below what the
+container uses already can still get it killed by the kernel, so look at its use first
+(`memory.current` of its cgroup, `docker stats`).
+
 What it does and does not do, measured with attacks on giong-http in 64, 128 and 256 MiB
-containers ([bench/results/memory-limit](https://github.com/giong-run/Giong/blob/v1.6.37/bench/results/memory-limit/README.md)):
+containers ([bench/results/memory-limit](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/memory-limit/README.md)):
 
 - Allocation attacks: 42 of 54 runs survived with the limit, 23 of 54 without; ramps and
   mixed loads 36 of 36 against 23 of 36. After the attack, 39 of the 42 surviving runs served
@@ -299,7 +327,7 @@ on a 64-core node gets 2 workers. Tokio and `std::thread::available_parallelism`
 same way.
 
 A fraction is rounded down on purpose. Measured with the `defaults` example, wrk with 64
-connections, io_uring ([raw data](https://github.com/giong-run/Giong/blob/v1.6.37/bench/results/containers/cpu-quota.txt)):
+connections, io_uring ([raw data](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/containers/cpu-quota.txt)):
 
 | Quota | Workers | Requests/s | p99 |
 | --- | --- | --- | --- |
@@ -317,7 +345,7 @@ give a latency-sensitive service at least one whole CPU.
 
 Kubernetes CPU requests without a limit set no quota: the process sees every CPU of the node,
 and giong starts a worker for each. That costs little memory (about 0.4 MiB per worker under
-load, [raw data](https://github.com/giong-run/Giong/blob/v1.6.37/bench/results/containers/memory-workers.txt)), but the workers share the
+load, [raw data](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/containers/memory-workers.txt)), but the workers share the
 CPU time the pod gets. Pass the request to the program and use it, for example:
 
 ```yaml
@@ -343,7 +371,7 @@ idle time, which Linux 6.15 and later accept. On an older kernel an idle giong s
 as 100% `iowait` and 0% idle in `top`, `vmstat` and node_exporter: no disk is involved, and
 the CPUs are free. Alert on `iowait` there only together with real disk activity, or use the
 epoll driver, which is counted as idle on every kernel
-([measurements](https://github.com/giong-run/Giong/blob/v1.6.37/bench/results/iowait/README.md)).
+([measurements](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/iowait/README.md)).
 
 ## Thread and file limits
 
@@ -422,9 +450,9 @@ the `rest-api` example stops in under half a second. Without it, run the contain
 
 ## Container image
 
-[examples/rest-api/Dockerfile](https://github.com/giong-run/Giong/blob/v1.6.37/examples/rest-api/Dockerfile) builds the `rest-api` example
+[examples/rest-api/Dockerfile](https://github.com/giong-run/Giong/blob/v1.6.38/examples/rest-api/Dockerfile) builds the `rest-api` example
 into a 44 MB image (distroless, glibc, no shell, an unprivileged user), and
-[compose.yaml](https://github.com/giong-run/Giong/blob/v1.6.37/examples/rest-api/compose.yaml) runs it with PostgreSQL and Redis, a CPU
+[compose.yaml](https://github.com/giong-run/Giong/blob/v1.6.38/examples/rest-api/compose.yaml) runs it with PostgreSQL and Redis, a CPU
 and a memory limit, and the lines that allow io_uring. Copy them for a service of your own:
 giong needs nothing in the image besides the program.
 
@@ -469,4 +497,4 @@ gVisor's network stack decides whether sockets may share a port when each one bi
 where Linux decides when the next one binds. giong finds out once per process which way
 the system works, and its workers share a port either way. CI runs the tests that bind
 one port from several workers, and a four-worker server, under gVisor
-([scripts/gvisor.sh](https://github.com/giong-run/Giong/blob/v1.6.37/scripts/gvisor.sh)).
+([scripts/gvisor.sh](https://github.com/giong-run/Giong/blob/v1.6.38/scripts/gvisor.sh)).

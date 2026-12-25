@@ -1,6 +1,6 @@
 # Agent skill
 
-> giong 1.6.37 · https://giong.run/docs/agent-skill/ · source: https://github.com/giong-run/Giong/blob/v1.6.37/skills/giong/SKILL.md
+> giong 1.6.38 · https://giong.run/docs/agent-skill/ · source: https://github.com/giong-run/Giong/blob/v1.6.38/skills/giong/SKILL.md
 
 giong is a thread-per-core async runtime for Rust: one worker per core, each with its own
 io_uring ring (epoll where io_uring is blocked; kqueue on macOS; I/O completion ports on
@@ -71,6 +71,7 @@ Take the first that fits:
 | Locks, semaphores, notifications | `giong::sync::{Mutex, RwLock, Semaphore, Notify, watch, broadcast}` | `tokio::sync` |
 | HTTP client | `giong-http`, feature `client` (`client::Client`, one per worker) | reqwest |
 | TLS | `giong-tls` (`TlsAcceptor`, `TlsConnector`) | tokio-rustls |
+| Certificates from Let's Encrypt | `giong-http` feature `acme` (`acme::Acme`): got and renewed by the server | certbot, rustls-acme |
 | gRPC | `giong-grpc`, code from `giong-grpc-build` in `build.rs` (no `protoc`) | tonic |
 | Protocol Buffers | `giong-proto` (views over the buffer) | prost |
 | HTTP/3, QUIC | `giong-http` feature `http3`, `giong-quic` (Rust 1.85) | quinn, h3 |

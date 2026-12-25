@@ -1,14 +1,14 @@
 # giong-proto
 
-> giong 1.6.37 · https://giong.run/docs/giong-proto/ · source: https://github.com/giong-run/Giong/blob/v1.6.37/giong-proto/README.md
+> giong 1.6.38 · https://giong.run/docs/giong-proto/ · source: https://github.com/giong-run/Giong/blob/v1.6.38/giong-proto/README.md
 
 Protocol Buffers for [giong](https://github.com/giong-run/Giong): messages decoded as
 **views over the receive buffer**. Strings, bytes, repeated fields and maps borrow from
 the input, so decoding copies nothing and makes no heap allocation; encoding writes
 message structs whose fields borrow too. Code is generated from `.proto` files by
-[giong-grpc-build](https://github.com/giong-run/Giong/blob/v1.6.37/giong-grpc-build), which parses them in Rust: no `protoc` to install.
+[giong-grpc-build](https://github.com/giong-run/Giong/blob/v1.6.38/giong-grpc-build), which parses them in Rust: no `protoc` to install.
 
-> **New in giong 1.1.** It is the message layer of [giong-grpc](https://github.com/giong-run/Giong/blob/v1.6.37/giong-grpc), gRPC on giong's HTTP/2.
+> **New in giong 1.1.** It is the message layer of [giong-grpc](https://github.com/giong-run/Giong/blob/v1.6.38/giong-grpc), gRPC on giong's HTTP/2.
 
 ## Use
 
@@ -44,7 +44,7 @@ for item in order.items() {
 }
 ```
 
-[`examples/proto-hello`](https://github.com/giong-run/Giong/blob/v1.6.37/examples/proto-hello) is a complete program with enums,
+[`examples/proto-hello`](https://github.com/giong-run/Giong/blob/v1.6.38/examples/proto-hello) is a complete program with enums,
 oneofs, maps, `optional` fields and a service (`cargo run -p proto-hello`).
 
 ## What is generated
@@ -66,7 +66,7 @@ modified, so they are its encoding): forwarding a received message is one copy.
 ## Errors
 
 Decoding and encoding errors carry codes `GIONG-E4001` to `GIONG-E4008`
-([`ErrorKind`](https://github.com/giong-run/Giong/blob/v1.6.37/giong-proto/src/error.rs)), each with a page in [`docs/errors/`](https://giong.run/docs/errors.md):
+([`ErrorKind`](https://github.com/giong-run/Giong/blob/v1.6.38/giong-proto/src/error.rs)), each with a page in [`docs/errors/`](https://giong.run/docs/errors.md):
 truncated input, malformed varints, invalid tags, unbalanced groups, non-UTF-8 strings,
 nesting deeper than 100, malformed packed fields, messages over 2 GiB.
 
@@ -98,10 +98,11 @@ editions (`edition = "2023"`) and extensions are not supported; no JSON or text 
 
 ## Speed
 
-`bench/proto.sh` against prost 0.13 with its defaults (as tonic uses it), one core of the
-cloud VM, median of 10 rounds; raw data in [`bench/results/proto/`](https://github.com/giong-run/Giong/blob/v1.6.37/bench/results/proto).
-"decode+read" decodes and reads every field, the fair comparison since views read
-repeated fields lazily:
+`bench/proto.sh` against prost 0.13 with its defaults (tonic 0.14 uses prost 0.14, not
+measured here), one core of the cloud VM, median of 10 rounds; raw data in
+[`bench/results/proto/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/proto). "decode+read" decodes and reads every
+field, the fair comparison since views read repeated fields lazily, except in the last row,
+which reads only names, numbers and type names:
 
 | Message | Bytes | decode+read prost → giong-proto | ratio | encode prost → giong-proto | ratio | heap allocations per decode, prost / giong-proto |
 |---|---:|---|---:|---|---:|---|
@@ -109,7 +110,10 @@ repeated fields lazily:
 | user record (strings, map) | 187 | 462 ns → 186 ns | 2.49x | 72 ns → 51 ns | 1.42x | 17 / 0 |
 | list of 100 items | 9211 | 17.3 µs → 11.9 µs | 1.45x | 5.6 µs → 2.9 µs | 1.97x | 607 / 0 |
 | 64 KiB bytes field | 65552 | 3.0 µs → 16 ns | 192.26x | 1.5 µs → 1.5 µs | 1.00x | 3 / 0 |
-| descriptor.proto set (upb's benchmark input) | 53773 | 198.6 µs → 100.9 µs | 1.97x | not measured (no hand-built message) | – | 3688 / 0 |
+| descriptors of descriptor.proto and the benchmark's own file, with source info | 53773 | 198.6 µs → 100.9 µs | 1.97x | not measured (no hand-built message) | – | 3688 / 0 |
+
+Timed with an allocator that counts: it adds an atomic increment to each of prost's
+allocations, so the decode ratios are somewhat too high.
 
 What a view costs instead of allocations: nested messages inside repeated fields are
 parsed once at decode (to check them) and again when the iterator reaches them, so
