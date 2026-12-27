@@ -1,9 +1,9 @@
 # giong new
 
-> giong 1.6.39 · https://giong.run/docs/cli/new/ · source: https://github.com/giong-run/Giong/blob/v1.6.39/giong-cli/README.md#giong-new
+> giong 1.6.40 · https://giong.run/docs/cli/new/ · source: https://github.com/giong-run/Giong/blob/v1.6.40/giong-cli/README.md#giong-new
 
 ```sh
-giong new <dir> [--template web|grpc|worker] [--db sqlite|postgres|mysql|none[,redis]] [--tls] [--name NAME] [--no-git] [--no-ai] [--dry-run]
+giong new <dir> [--template web|grpc|worker] [--db none|redis|sqlite|postgres|mysql[,redis]] [--tls] [--name NAME] [--no-git] [--no-ai] [--dry-run]
 ```
 
 Writes a project that builds, passes `clippy -D warnings` and passes its tests from the first minute, then runs `git init` and `giong ai init` in it. Every project has one worker per core with graceful shutdown on `SIGTERM`, giong-mcp (off until `GIONG_MCP` is set), an end to end test, `.env.example`, a Dockerfile, a GitHub Actions workflow with the database services it needs, and a dev profile that builds faster: on a PostgreSQL, Redis and TLS service a clean debug build takes 12.6 s instead of 15.3 s and the target directory 296 MB instead of 640 MB (Rust 1.100, [method](https://github.com/giong-run/Giong/tree/main/bench/results/devkit/template-profile)).
