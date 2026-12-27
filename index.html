@@ -126,7 +126,7 @@ epoll driver: 3 passed, 0 failed, 0 ignored</code></pre></figure>
       <figure class="term is-wrap"><figcaption>before the change ships</figcaption><pre tabindex="0"><code><span class="p">$</span> <span class="i">giong check</span>
 <span class="e">src/users.rs:145:5: warning GIONG-E5006: std::thread::sleep blocks the worker inside an async function</span>
 every other task on this worker waits until it returns
-<span class="ok">Fix: use giong's version (giong::fs, giong::net, giong::time::sleep), or run it on a thread of its own; this check reads the source, so ignore it if this code never runs on a worker</span></code></pre></figure>
+<span class="ok">Fix: use giong's version (giong::fs, giong::net, giong::time::sleep), or run it with giong::spawn_blocking(|| ...).await; this check reads the source, so ignore it if this code never runs on a worker</span></code></pre></figure>
       <figure class="term is-wrap"><figcaption>while the service runs</figcaption><pre tabindex="0"><code><span class="c"># giong-mcp, asked for its overview</span>
 <span class="e">worker 1 has been inside one poll of the task spawned at src/routes/report.rs:88:13 for 2.3 s: that task blocks the thread (a blocking call, a long computation or a loop without .await), and every other task on worker 1 waits</span></code></pre></figure>
     </div>
