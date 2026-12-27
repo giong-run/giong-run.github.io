@@ -1,6 +1,6 @@
 # Error codes
 
-> giong 1.6.38 · https://giong.run/docs/errors/ · source: https://github.com/giong-run/Giong/blob/v1.6.38/docs/errors/README.md
+> giong 1.6.39 · https://giong.run/docs/errors/ · source: https://github.com/giong-run/Giong/blob/v1.6.39/docs/errors/README.md
 
 Every error giong raises itself starts with a code and ends with a link to its page here:
 
@@ -23,9 +23,9 @@ fn on_error(err: &std::io::Error) {
 }
 ```
 
-giong-http, giong-web, giong-tls, giong-postgres, giong-mysql, giong-redis, giong-mcp and
-giong-compat use the same codes. A code is never reused or renumbered, and its page stays
-when it is no longer raised.
+giong-http, giong-web, giong-tls, giong-postgres, giong-mysql, giong-redis, giong-mcp,
+giong-mcp-server and giong-compat use the same codes. A code is never reused or
+renumbered, and its page stays when it is no longer raised.
 
 ## The runtime
 
@@ -54,6 +54,7 @@ when it is no longer raised.
 | [GIONG-E0025](https://giong.run/docs/errors/E0025.md) | `ScopeCancelled` | the scope was cancelled |
 | [GIONG-E0026](https://giong.run/docs/errors/E0026.md) | `ScopeAlreadyRunning` | the scope is already running |
 | [GIONG-E0027](https://giong.run/docs/errors/E0027.md) | `WorkerBlocked` | a worker was blocked |
+| [GIONG-E0029](https://giong.run/docs/errors/E0029.md) | `WaitStuck` | a task was stuck waiting for a lock |
 | [GIONG-E0040](https://giong.run/docs/errors/E0040.md) | `RecordFailed` | the recording could not be written |
 | [GIONG-E0041](https://giong.run/docs/errors/E0041.md) | `RecordingInvalid` | not a recording giong can read |
 | [GIONG-E0042](https://giong.run/docs/errors/E0042.md) | `ReplayDiverged` | the replay diverged from the recording |
@@ -229,6 +230,17 @@ when it is no longer raised.
 | [GIONG-E1303](https://giong.run/docs/errors/E1303.md) | `McpBind` | the MCP server cannot listen on its address |
 | [GIONG-E1304](https://giong.run/docs/errors/E1304.md) | `McpNoToken` | the MCP server needs a token on TCP |
 | [GIONG-E1305](https://giong.run/docs/errors/E1305.md) | `McpBadToken` | invalid token for the MCP server |
+
+## giong-mcp-server
+
+| Code | `Code::` | Meaning |
+|---|---|---|
+| [GIONG-E4500](https://giong.run/docs/errors/E4500.md) | `McpServerInvalid` | invalid MCP server declaration |
+| [GIONG-E4501](https://giong.run/docs/errors/E4501.md) | `McpServerArguments` | the arguments do not fit |
+| [GIONG-E4502](https://giong.run/docs/errors/E4502.md) | `McpServerFailed` | the call failed |
+| [GIONG-E4503](https://giong.run/docs/errors/E4503.md) | `McpServerOutput` | the tool's answer is not what it declares |
+| [GIONG-E4504](https://giong.run/docs/errors/E4504.md) | `McpServerAnswerTooLarge` | the MCP answer is too large |
+| [GIONG-E4505](https://giong.run/docs/errors/E4505.md) | `McpServerState` | the state of the call cannot be used |
 
 ## giong-compat
 
@@ -501,6 +513,8 @@ The `giong` command reports `GIONG-E5000` to `GIONG-E5099`. Its findings can als
 | [GIONG-E5074](https://giong.run/docs/errors/E5074.md) | `ImageLoad` | the image could not be loaded into Docker or Podman |
 | [GIONG-E5075](https://giong.run/docs/errors/E5075.md) | `ImagePush` | the image could not be pushed to the registry |
 | [GIONG-E5076](https://giong.run/docs/errors/E5076.md) | `ImageTag` | the image name or tag is not valid |
+| [GIONG-E5077](https://giong.run/docs/errors/E5077.md) | `BenchDebugBuild` | the service measured is a debug build |
+| [GIONG-E5078](https://giong.run/docs/errors/E5078.md) | `NotFormatted` | files are not formatted as cargo fmt writes them |
 | [GIONG-E5080](https://giong.run/docs/errors/E5080.md) | `FixDirty` | the project has changes that are not committed |
 | [GIONG-E5081](https://giong.run/docs/errors/E5081.md) | `FixFailed` | cargo could not apply its fixes |
 | [GIONG-E5082](https://giong.run/docs/errors/E5082.md) | `FixConflict` | a fix no longer matches the code |

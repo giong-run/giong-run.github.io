@@ -1,6 +1,6 @@
 # Use a database
 
-> giong 1.6.38 · https://giong.run/docs/guides/database/ · source: https://github.com/giong-run/Giong/blob/v1.6.38/docs/guides/database.md
+> giong 1.6.39 · https://giong.run/docs/guides/database/ · source: https://github.com/giong-run/Giong/blob/v1.6.39/docs/guides/database.md
 
 A local database for development in one command, forward-only migrations, and the pool pattern every giong service uses. PostgreSQL is shown; MySQL and Redis work the same way. A project from `giong new` starts on [SQLite](#sqlite), which needs nothing installed or started.
 
@@ -47,6 +47,8 @@ fn main() -> std::io::Result<()> {
 
 - `pool.query(..)`, `query_one`, `execute` share connections between tasks and pipeline their statements: a few connections serve hundreds of tasks.
 - Transactions, `SET`, `LISTEN` and temporary tables need a connection of their own: `let mut conn = pool.get().await?;`. The pool's shared methods refuse them before sending anything. When `conn` is dropped, an open transaction is rolled back and the session is reset.
+- Several writes for one request go in one transaction: `let tx = conn.transaction().await?;`, every statement on `tx`, then `tx.commit().await?`. Sent one by one with `pool.execute(..)` each is kept on its own, so an error between them leaves half of the work done.
+- For a list of rows send one statement, not one per row: a join, or in PostgreSQL `WHERE id = ANY($1)` with `&ids` (a slice or a `Vec`). `IN ($1)` takes a single value.
 - Size the pool for the transactions that run at once, plus one. Spread the database server's cores over the workers rather than giving each worker many connections.
 - Every wait has a limit by default: connecting, a statement, the pool (`GIONG-E3009` when it runs out).
 
@@ -58,7 +60,7 @@ The [giong-postgres](https://giong.run/docs/giong-postgres.md), [giong-mysql](ht
 
 ## SQLite
 
-`giong new api` keeps its users in SQLite: the file `data/api.db`, made at the first start, with SQLite compiled in by rusqlite (feature `bundled`). Nothing to install, nothing to start, and `giong db migrate`, `status` and `reset --yes` work on the file (through the `sqlite3` shell).
+`giong new api` keeps its users in SQLite: the file `data/api.db`, made at the first start, with SQLite compiled in by rusqlite (feature `bundled`). Nothing to install, nothing to start, and `giong db migrate` and `status` work on the file (through the `sqlite3` shell). `giong db reset --yes` moves what is in the file aside, under a name with the time in it, and needs no shell: a running `giong dev` stops the service for it, then starts it on the empty database.
 
 SQLite is a C library that does its reads and writes in the calling thread, so a query on a worker holds up every connection of that worker. The project's `src/db.rs` runs every query on giong's blocking lane instead:
 

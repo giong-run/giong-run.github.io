@@ -1,11 +1,11 @@
 # Benchmark tables
 
-> giong 1.6.38 · https://giong.run/docs/benchmark-tables/ · source: https://github.com/giong-run/Giong/blob/v1.6.38/docs/BENCHMARKS.md
+> giong 1.6.39 · https://giong.run/docs/benchmark-tables/ · source: https://github.com/giong-run/Giong/blob/v1.6.39/docs/BENCHMARKS.md
 
 Every number giong publishes, with its method, the machine and where the raw output is.
 Medians of interleaved rounds, ranges in parentheses, losses next to wins. The
-[README](https://github.com/giong-run/Giong/blob/v1.6.38/README.md#results-at-a-glance) has the short version; recorded output is in
-[`bench/results/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results), and every script is in [`bench/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench).
+[README](https://github.com/giong-run/Giong/blob/v1.6.39/README.md#results-at-a-glance) has the short version; recorded output is in
+[`bench/results/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results), and every script is in [`bench/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench).
 
 ## Method
 
@@ -54,7 +54,7 @@ after the run.
 waits about 40 ms for the client's delayed ACK. With `TCP_NODELAY` set on its connections, Axum
 answers 133.8k pipelined requests/s where the same run gives 18.3k without it and giong-http
 1.80M; the other columns do not change (2026-12-25, one core, five rounds of 3 s,
-[`bench/results/pipelined-nodelay/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/pipelined-nodelay/summary.txt)). On two cores it
+[`bench/results/pipelined-nodelay/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/pipelined-nodelay/summary.txt)). On two cores it
 was not measured with `TCP_NODELAY`.
 
 - **giong, tuned Monoio, raw Tokio and epoll are within noise on `/json`.** At this rate
@@ -70,7 +70,7 @@ was not measured with `TCP_NODELAY`.
   server that issues one `send` per response wakes the other vCPU each time, which is
   expensive in a virtual machine. On bare metal the gap was 5 to 6%: 122.3k on giong, 116.6k on
   epoll and 115.6k on raw Tokio, with giong-http level with those two at 116.0k
-  ([results](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/bare-metal-epyc-4345p/linux-7.0/run/summary.txt)). `giong-http`
+  ([results](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/bare-metal-epyc-4345p/linux-7.0/run/summary.txt)). `giong-http`
   is 9% behind giong here.
 - **`/compute` is about the same for every Rust server** (4.0k to 4.5k), as it should be: the
   time goes into the function, not the runtime.
@@ -104,7 +104,7 @@ from `/proc`. It is the number to trust when the load generator is the limit.
   wide (giong 120–162k, tuned Monoio 103–156k), so the CPU column is the one to read. On
   bare metal it is not the cheapest: 3.02 µs against 2.79 for epoll, 2.88 for raw Tokio and
   2.99 for tuned Monoio, with level p99s (15.8 to 16.3 ms;
-  [results](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/bare-metal-epyc-4345p/linux-7.0/scale/summary.txt)).
+  [results](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/bare-metal-epyc-4345p/linux-7.0/scale/summary.txt)).
 - **At 50 and 1,000 connections giong, tuned Monoio and epoll are level** on CPU per
   request (4.4–4.6 µs); raw Tokio is 5–8% more expensive and Glommio 25–60%.
 - p99 is the noisiest number in the table. Raw Tokio's 50 ms at 1,000 connections is the
@@ -121,11 +121,11 @@ a pool; "pending" has a request whose handler is waiting (`/wait`, as for a data
 another service). "Under load" is the peak while `wrk` keeps 5,000 connections busy.
 giong's two rows were measured again in 1.5.2, after a connection's future stopped keeping
 what it does not need while it waits (below; `main` before it: 2.2, 2.1 and 6.8 KiB on
-io_uring, [`bench/results/idle-conn-memory/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/idle-conn-memory/README.md)),
+io_uring, [`bench/results/idle-conn-memory/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/idle-conn-memory/README.md)),
 the others are from 0.4's run on the same kind of VM. "Idle" here is the first second: since
 1.6.5 giong-http parks a connection that has been idle for longer, and it then takes 187 bytes
 of the process on io_uring and 242 on epoll
-([`bench/results/idle-rest/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/idle-rest/README.md)).
+([`bench/results/idle-rest/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/idle-rest/README.md)).
 
 | Server | Open | Idle | Pending | Under load |
 |---|---|---|---|---|
@@ -155,16 +155,16 @@ of the process on io_uring and 242 on epoll
   10.8 KiB until rustls' buffered connection, which keeps a 4 KiB receive buffer for the life
   of every connection, was replaced by its unbuffered API in 1.5.2. 8,000 idle connections
   to one worker took 45.7 MiB of resident memory instead of 89.8 (`bench/tls-idle.sh`,
-  [`bench/results/tls-idle/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/tls-idle/README.md)). Since 1.6.10 an idle
+  [`bench/results/tls-idle/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/tls-idle/README.md)). Since 1.6.10 an idle
   HTTPS/1.1 connection parks out of its task with its record keys given back
-  ([`bench/results/tls-park/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/tls-park/README.md)), and giong-tls keeps its
+  ([`bench/results/tls-park/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/tls-park/README.md)), and giong-tls keeps its
   own TLS 1.3 key schedule instead of rustls' connection state: 0.9 KiB of heap, and 8,000 of
   them take 14.1 MiB, or 32.5 MiB over HTTP/2
-  ([`bench/results/tls-schedule/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/tls-schedule/README.md)).
+  ([`bench/results/tls-schedule/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/tls-schedule/README.md)).
 - **An idle HTTP/3 connection takes more**: 33.2 KB of resident memory on the default QUIC
   engine, most of it quinn-proto's own state, and 16.1 KB on Gióng's own engine, which is not
   the default (`h3` on quinn and Tokio: 48.4 KB; `bench/h3-idle.sh`,
-  [`bench/results/h3-idle/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/h3-idle/README.md)).
+  [`bench/results/h3-idle/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/h3-idle/README.md)).
 - **A connection's future keeps across an `.await` only what waiting for the next request
   needs** (1.5.2). rustc gives every local that lives across more than one `.await` its own
   room in every state of the future, waiting included, so the request being answered, the
@@ -177,7 +177,7 @@ of the process on io_uring and 242 on epoll
   instead of 104.4. Requests got cheaper too, because a handler's future is made in its
   heap block instead of copied there: 1.5% fewer instructions per HTTP/1.1 request, 2.3%
   through a `giong-web` router, 0.2–0.5% for the client, HTTPS and HTTP/2 cases
-  ([`bench/results/idle-conn-memory/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/idle-conn-memory/README.md)).
+  ([`bench/results/idle-conn-memory/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/idle-conn-memory/README.md)).
 - **An HTTP/2 connection goes on in a task of its own** (1.5.2). The task that accepts a
   connection reads its first bytes and serves HTTP/1.1; once TLS picks `h2` or the HTTP/2
   preface arrives, it spawns the HTTP/2 loop and ends, where it used to stay beside the
@@ -189,7 +189,7 @@ of the process on io_uring and 242 on epoll
   connections over TLS take 56.1 MiB instead of 81.2, and 5,000 over plain HTTP/2 2.66 KiB
   each instead of 3.48. Requests got cheaper as well: 2.9% fewer instructions per HTTPS
   request, 1.1% for ten HTTP/2 streams, 0.2–0.6% for the other HTTP and database cases
-  ([`bench/results/h2-idle-memory/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/h2-idle-memory/README.md)).
+  ([`bench/results/h2-idle-memory/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/h2-idle-memory/README.md)).
 - **"Pending" is mostly the request buffer**: 4 KiB, held while the handler runs, because
   the `Request` it was given points into it.
 - **Receive buffers are a cost per worker, not per connection**, and only as many are
@@ -214,13 +214,13 @@ of the process on io_uring and 242 on epoll
 
 ## Memory against Node
 
-[`bench/vs-node.sh`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/vs-node.sh): the same JSON API (`/json`, `/users`,
+[`bench/vs-node.sh`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/vs-node.sh): the same JSON API (`/json`, `/users`,
 `/users/:id`) on giong-web 1.6.3 (before idle connections parked) with one worker and on Node 26.13.1 LTS in one process,
 with Fastify 5.12.8, Express 5.3.0 and plain `node:http`; every server with its defaults,
 except that Node keeps idle keep-alive connections 60 s as giong-http does. Resident
 memory in MiB, median of three rounds on the 4-vCPU VM, a fresh server per scenario. Raw
 data, giong-http, a four-worker/four-process run and every caveat:
-[`bench/results/vs-node/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/vs-node/README.md).
+[`bench/results/vs-node/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/vs-node/README.md).
 
 | Server | Warm, no traffic | 10,000 idle conns | 2,000 req/s steady | Peak, saturated | Deploy size |
 |---|---|---|---|---|---|
@@ -240,13 +240,13 @@ data, giong-http, a four-worker/four-process run and every caveat:
 
 ## Memory against other stacks
 
-[`bench/vs-stacks.sh`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/vs-stacks.sh): the same API on the latest Bun, Deno, Python
+[`bench/vs-stacks.sh`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/vs-stacks.sh): the same API on the latest Bun, Deno, Python
 (FastAPI), Go (`net/http`, Gin) and Java (Spring Boot), each with its defaults, one giong
 worker, every server on the same two CPUs. RSS in MiB, median of three rounds. The idle column
 is from a later run with giong's idle connections parked, as they are since 1.6.5
-([`bench/results/vs-stacks-idle/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/vs-stacks-idle/README.md)); in the others
+([`bench/results/vs-stacks-idle/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/vs-stacks-idle/README.md)); in the others
 giong is 1.6.3 plus #583, released in 1.6.4. Raw data and every caveat:
-[`bench/results/vs-stacks/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/vs-stacks/README.md).
+[`bench/results/vs-stacks/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/vs-stacks/README.md).
 
 | Server | Warm | 10,000 idle conns | 2,000 req/s steady | Deploy size |
 |---|---:|---:|---:|---:|
@@ -269,9 +269,9 @@ giong is 1.6.3 plus #583, released in 1.6.4. Raw data and every caveat:
 - **The lowest Java figures measured are native images**: capping the JVM heap at 256 MiB moves
   its steady RSS only from 282 to 260 MiB (no other JVM setting was tried); the GraalVM native image runs at 87 MiB, but at half the
   JVM's throughput and with a p99 of 8.5 ms at 2,000 req/s. Separate run, same machine:
-  [`bench/results/vs-stacks-java/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/vs-stacks-java/README.md). A
+  [`bench/results/vs-stacks-java/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/vs-stacks-java/README.md). A
   profile-guided native build brings it to 61 MiB and 23% more throughput, still about a
-  third of the JVM's: [`bench/results/vs-stacks-java-pgo/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/vs-stacks-java-pgo/README.md).
+  third of the JVM's: [`bench/results/vs-stacks-java-pgo/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/vs-stacks-java-pgo/README.md).
 
 ## Where the time goes
 
@@ -432,7 +432,7 @@ requests per second, median:
 Since 1.5.6 (#499) giong-http serves 488k on one worker, against raw Tokio's hand-written loop
 518k. The same rental measured HTTP/2, TLS, HTTP/3, files, uploads, a million idle
 connections and long soaks, with the losses in its summary:
-[`bench/results/bare-metal-epyc-4345p/linux-7.0/1.5.x/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/bare-metal-epyc-4345p/linux-7.0/1.5.x/README.md).
+[`bench/results/bare-metal-epyc-4345p/linux-7.0/1.5.x/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/bare-metal-epyc-4345p/linux-7.0/1.5.x/README.md).
 No bare-metal run of 1.6.x exists yet.
 
 **On 14 cores.** An Intel i5-13500 desktop (6 performance cores and 8 efficiency cores,
@@ -514,15 +514,15 @@ next, and 4 clients keep opening short connections (20 requests of 20 µs of wor
 "Paced" sends one request per 250 µs per client; "back to back" sends the next as soon as
 the last is answered. Paced, the short connections' p99 drops by three fifths and the hot
 connection gets 9% more done. Back to back both workers are saturated, and **p50 is 2 µs
-higher (3%)**: in 30 more rounds ([`bench/results/placement-closed-30/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/placement-closed-30)), 73 against 71 µs
+higher (3%)**: in 30 more rounds ([`bench/results/placement-closed-30/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/placement-closed-30)), 73 against 71 µs
 (Mann-Whitney p < 0.01) and 30.8k against 31.5k requests per second (p 0.06), with p99 and
 p99.9 the same. Each worker serves its requests as fast as before (p50 66-72 µs on the
 quiet worker, 278-286 µs on the hot one, in both); the hot worker serves a slightly
-smaller share of them. Raw data: [`bench/results/placement/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/placement).
+smaller share of them. Raw data: [`bench/results/placement/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/placement).
 
 **Mixed:** 24 connections arrive 10 ms apart in random order, 6 hot (100 µs of work back to
 back) and 18 light (20 µs every 20 ms); 80 rounds compared as distributions
-(`bench/placement/compare.py`, [`bench/results/placement-mixed-80/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/placement-mixed-80)):
+(`bench/placement/compare.py`, [`bench/results/placement-mixed-80/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/placement-mixed-80)):
 
 | Rounds' p25 / median / p75 | Before | Now | Mann-Whitney p |
 |---|---|---|---|
@@ -547,7 +547,7 @@ layer, the TLS settings and the handlers differ: Axum has a router and serialise
 giong-http writes its JSON by hand. giong-tls has encrypted TLS 1.3 records itself since 1.6.9 and has had
 its own X25519 since 1.6.10; this benchmark has not been run again with them. The server gets one core and `wrk` three (the load
 generator has to encrypt too); 50 connections, TLS 1.3, an ECDSA P-256 certificate, seven
-interleaved rounds on a 4-vCPU VM (2026-11-17, [`bench/results/tls/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/tls/README.md)).
+interleaved rounds on a 4-vCPU VM (2026-11-17, [`bench/results/tls/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/tls/README.md)).
 The server's core was 97–100% busy in every row, so the server was the limit. The plain
 HTTP rows are from the earlier session of five rounds (`bench/results/tls/2026-11-12/`).
 
@@ -593,11 +593,11 @@ straight from the page cache. nginx with kernel TLS and `sendfile` does 6,039 on
 same machine. With 64 KiB files, with bodies from memory and with small responses the
 kernel is 4–22% slower than rustls, so `Ktls::Off` stays the default. A client receiving
 64 KiB bodies gains 11% from letting the kernel decrypt. The whole table and a profile
-are in the [`giong-tls` README](https://github.com/giong-run/Giong/blob/v1.6.38/giong-tls/README.md#when-it-pays-off).
+are in the [`giong-tls` README](https://github.com/giong-run/Giong/blob/v1.6.39/giong-tls/README.md#when-it-pays-off).
 
 ## PostgreSQL
 
-`bench/postgres.sh`: [`giong-postgres`](https://github.com/giong-run/Giong/blob/v1.6.38/giong-postgres/README.md#performance) against
+`bench/postgres.sh`: [`giong-postgres`](https://github.com/giong-run/Giong/blob/v1.6.39/giong-postgres/README.md#performance) against
 tokio-postgres with deadpool-postgres, each client on one core, the same PostgreSQL 16
 server on the other three, 64 tasks issuing statements back to back, all clients taking turns
 in four rounds (2026-12-25). Medians, statements per second:
@@ -620,7 +620,7 @@ lets the answers in flight gather for 20 µs before it reads, so the server no l
 once per statement: 3.3 times tokio-postgres by key (184.1k against 55.6k, p99 0.56 against
 1.28 ms) and 1.3 times Bun 1.4.4 (196.5k against 146.8k), with 100-row reads unchanged. With the
 option off, the default, giong-postgres does 49.9k against Bun's 130.6k
-([`bench/results/postgres-gather/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/postgres-gather/README.md), a 4-vCPU VM with a
+([`bench/results/postgres-gather/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/postgres-gather/README.md), a 4-vCPU VM with a
 Xeon 2.3 GHz, 2026-12-06). The crate's
 README has the full table, including what happens with more connections than the server has
 cores.
@@ -640,11 +640,11 @@ by key (`bench/results/postgres/batch/`):
 nothing for 100-row reads, where producing the rows costs far more than the reply. On the
 full path of an HTTP request (`bench/db-path.sh`) it gains little, because there the HTTP
 side is the limit. When to leave it off (row-level security set up per request) is in
-the [giong-postgres README](https://github.com/giong-run/Giong/blob/v1.6.38/giong-postgres/README.md#batched-reads).
+the [giong-postgres README](https://github.com/giong-run/Giong/blob/v1.6.39/giong-postgres/README.md#batched-reads).
 
 ## MySQL
 
-`bench/mysql.sh`: [`giong-mysql`](https://github.com/giong-run/Giong/blob/v1.6.38/giong-mysql/README.md#performance) against mysql_async and
+`bench/mysql.sh`: [`giong-mysql`](https://github.com/giong-run/Giong/blob/v1.6.39/giong-mysql/README.md#performance) against mysql_async and
 SQLx on Tokio, each client on one core with its own pool, the same MySQL 8.0 server on the
 other three, 64 tasks issuing statements back to back, all clients taking turns in five rounds
 (2026-12-25). Medians, statements per second:
@@ -670,7 +670,7 @@ without saying so.
 
 ## Redis
 
-`bench/redis.sh`: [`giong-redis`](https://github.com/giong-run/Giong/blob/v1.6.38/giong-redis/README.md#performance) against redis-rs (a
+`bench/redis.sh`: [`giong-redis`](https://github.com/giong-run/Giong/blob/v1.6.39/giong-redis/README.md#performance) against redis-rs (a
 `MultiplexedConnection`) and fred on Tokio, all three pipelining the commands of 64 tasks,
 each client on one core, the same Redis 7.0 server on the other three. Medians, commands
 per second, and the client core's time per command:
@@ -691,7 +691,7 @@ and how many connections to use.
 
 ## gRPC
 
-`bench/grpc.sh`: [`giong-grpc`](https://github.com/giong-run/Giong/blob/v1.6.38/giong-grpc/README.md#measured-against-tonic) against
+`bench/grpc.sh`: [`giong-grpc`](https://github.com/giong-run/Giong/blob/v1.6.39/giong-grpc/README.md#measured-against-tonic) against
 tonic 0.14 (prost, hyper, Tokio) with the same service. One server thread, loaded from three
 other cores until its core is the limit, with tonic's client and giong-grpc's as the load
 generator; a 4-core cloud VM, io_uring, the median of 10 rounds of 5 s
@@ -718,7 +718,7 @@ many messages in a row.
 
 ## Routing, JSON and middleware
 
-`bench/web.sh`: [`giong-web`](https://github.com/giong-run/Giong/blob/v1.6.38/giong-web/README.md#performance) against axum 0.8 with the
+`bench/web.sh`: [`giong-web`](https://github.com/giong-run/Giong/blob/v1.6.39/giong-web/README.md#performance) against axum 0.8 with the
 same serde handlers, each on one core, 50 connections. Medians of 5 rounds, requests per
 second:
 
@@ -740,7 +740,7 @@ buffer instead of copying it out of the runtime's receive buffers
 ([#194](https://github.com/giong-run/Giong/pull/194)). `bench-giong-http` on one core of a
 4-vCPU VM, `bench/lab/loadgen` on the other three, 16 connections, before (`main` at
 5a4cdb3) and after, versions in turns, medians
-([`bench/results/upload-recv-into/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/upload-recv-into/README.md)):
+([`bench/results/upload-recv-into/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/upload-recv-into/README.md)):
 
 | Driver | Request | Before, req/s | After, req/s | | CPU per request |
 |---|---|---:|---:|---:|---|
@@ -756,7 +756,7 @@ buffer instead of copying it out of the runtime's receive buffers
 Small requests alone and the memory of an idle connection are unchanged. On the bare
 runtime, without giong-http, uploads are level with Tokio, except 64 KiB uploads over 64
 connections on io_uring, 5% behind in one run and level in another
-([`bench/results/upload-own-buffer/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/upload-own-buffer/README.md)).
+([`bench/results/upload-own-buffer/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/upload-own-buffer/README.md)).
 
 ## File I/O
 
@@ -765,7 +765,7 @@ so this measures what one operation costs, not the disk. giong, Monoio, compio a
 one thread. Tokio hands every file operation to its blocking thread pool, so it is measured
 pinned to one core and free to use all four. It has no read at an offset: the two ways to write
 one are std's `read_at` in `spawn_blocking`, and a seek and a read on `tokio::fs::File`.
-Raw data: [bench/results/fs](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/fs/summary.txt).
+Raw data: [bench/results/fs](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/fs/summary.txt).
 
 | Operations per second | Whole 4 KiB file, 1 task | 64 tasks | 4 KiB at a random offset, 1 task | 64 tasks |
 |---|---|---|---|---|
@@ -791,9 +791,9 @@ Raw data: [bench/results/fs](https://github.com/giong-run/Giong/blob/v1.6.38/ben
 Measured on 2026-12-25 on a 4-vCPU cloud VM (Linux 6.18). Until then the README called Tokio's
 163k on one task `tokio::fs`, and this table did not say what it was: `read_at` in
 `spawn_blocking`. That run is
-in [bench/results/fs/2026-11-17](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/fs/2026-11-17/summary.txt), and the one before
+in [bench/results/fs/2026-11-17](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/fs/2026-11-17/summary.txt), and the one before
 the page-cache path in
-[bench/results/fs/before-core-pr](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/fs/before-core-pr/summary.txt).
+[bench/results/fs/before-core-pr](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/fs/before-core-pr/summary.txt).
 
 ## Core primitives
 
@@ -802,8 +802,8 @@ the page-cache path in
 channels where it ships them (Monoio: local-sync; compio and smol: async-channel and
 futures-channel; Glommio's oneshots: futures-channel), pinned to two cores. Median nanoseconds per operation over five rounds, lower is
 better; giong on io_uring (epoll in parentheses). Measured on 2026-12-07; method and every
-runtime: [bench/results/core/vm](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/core/vm/README.md), this run's raw data:
-[bench/results/core/vm-2026-12-07](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/core/vm-2026-12-07/README.md).
+runtime: [bench/results/core/vm](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/core/vm/README.md), this run's raw data:
+[bench/results/core/vm-2026-12-07](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/core/vm-2026-12-07/README.md).
 
 | ns per operation | giong | Tokio (best) | Monoio | Glommio | compio | smol |
 |---|---|---|---|---|---|---|
@@ -835,7 +835,7 @@ runtime: [bench/results/core/vm](https://github.com/giong-run/Giong/blob/v1.6.38
   `unstable-local-sync`), giong is ahead of every runtime on all three channel rows**:
   88.3, 7.0 and 11.1 ns against Monoio's 128, 11.3 and 19.3 and Glommio's 138, 20.2 and
   36.2, measured in a run of its own on 2026-12-06
-  ([bench/results/core/local-2026-12-06](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/core/local-2026-12-06/README.md)).
+  ([bench/results/core/local-2026-12-06](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/core/local-2026-12-06/README.md)).
 - 100,000 sleeping tasks: giong's runs (623 to 852) overlap compio's (772 to 918) and the
   best Tokio's (677 to 1,072), so those three are level.
 - `localhost` is answered from giong's cache of `/etc/hosts`; Tokio and smol call
@@ -849,7 +849,7 @@ worker (Tokio: current thread with a `LocalSet`), pinned to two cores; the `-xth
 run two such runtimes on two threads sharing the primitive. Median nanoseconds per
 operation over five rounds, lower is better. Measured on 2026-12-08 on the 4 vCPU cloud VM;
 raw data and what each row does:
-[bench/results/sync/vm-2026-12-08](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/sync/vm-2026-12-08/README.md).
+[bench/results/sync/vm-2026-12-08](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/sync/vm-2026-12-08/README.md).
 
 | ns per operation | giong | Tokio | Tokio / giong |
 |---|---|---|---|
@@ -946,16 +946,16 @@ five rounds of 5 s, 2026-11-15, before giong-quic's API existed
   the ones to compare.
 
 The giong-quic crate itself, measured the same way on 2026-12-03
-([`bench/results/quic/native-engine/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/quic/native-engine/README.md)), is level
+([`bench/results/quic/native-engine/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/quic/native-engine/README.md)), is level
 with quinn: 3.99 µs of server CPU per request against 4.19, and 7.62 Gbit/s in bulk against 7.65.
 With `write_chunk`, which sends without copying, bulk over four connections takes 13% less CPU per
 KiB than quinn and moves 14% more (8.35 against 7.33 Gbit/s); over one connection quinn moves 5%
 more (7.25 against 6.87)
-([`bench/results/quic-write-chunk/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/quic-write-chunk/README.md)). In the first of
+([`bench/results/quic-write-chunk/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/quic-write-chunk/README.md)). In the first of
 the two runs giong-quic's p99 per 16 MiB answer was 173 ms against 92.
 
 On bare metal on 2026-11-27, against h3 on quinn
-([results](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/bare-metal-epyc-4345p/linux-7.0/1.5.x/README.md)):
+([results](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/bare-metal-epyc-4345p/linux-7.0/1.5.x/README.md)):
 
 | Workers | Case | giong | quinn |
 |---:|---|---:|---:|
@@ -978,16 +978,16 @@ number of workers, so that row is quinn on one thread (94% of a core) against gi
 
 ## Benchmark lab
 
-[`bench/lab`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/lab/README.md) drives giong, Tokio, Monoio and Glommio with the same
+[`bench/lab`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/lab/README.md) drives giong, Tokio, Monoio and Glommio with the same
 server program (but on uploads giong and Tokio read a large body into the connection's own buffer,
 and Monoio and Glommio 8 KiB at a time with a copy) and a load generator built on none of them (raw epoll, open loop for
 latency, corrected for coordinated omission), in interleaved rounds, and marks each row
 ahead, level (within 3%) or behind the best of the others. Run on a 4-vCPU cloud VM on
 2026-12-08, three rounds of 6 s, at commit aae1ad2 (the code of 1.6.15); the tables for
 every scenario and the raw data are in
-[`bench/results/lab/cloud-4vcpu/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/lab/cloud-4vcpu/summary.md), and a
+[`bench/results/lab/cloud-4vcpu/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/lab/cloud-4vcpu/summary.md), and a
 second run of the cores, connections, payload and mixed scenarios an hour later, which
-moves no row below from ahead to behind or back, in [`recheck/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/lab/cloud-4vcpu/recheck/summary.md).
+moves no row below from ahead to behind or back, in [`recheck/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/lab/cloud-4vcpu/recheck/summary.md).
 This VM was slower and noisier than the one of the first run (2026-11-21, at 1.0): every
 runtime's numbers moved, so compare the ratios between runs, not the absolute numbers. The
 last column is that first run's ratio; its raw data is no longer in the repository. Monoio
@@ -1015,16 +1015,16 @@ ran on its default ring. Three rows marked ² have been measured again since, be
 
 - **One core is level with Monoio over 64 connections, and behind it over 16.** Since 1.6.20
   giong takes more completions from io_uring in one go, which closed the gap over 64
-  connections ([`bench/results/defer-drain/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/defer-drain/README.md)). That
+  connections ([`bench/results/defer-drain/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/defer-drain/README.md)). That
   run and this table have Monoio on its default ring, so it was repeated on 2026-12-25 with
   each of its rings (default, `COOP_TASKRUN`, `DEFER_TASKRUN`), 15 to 20 interleaved rounds.
   Over 64 connections giong serves 2% to 5% more small answers, which is within the noise. Over
   16 it serves 6% to 9% fewer 1 KB answers, 9% to 10% fewer 1 KB uploads and 6% to 7% fewer
   16 KB answers (level with the `DEFER_TASKRUN` ring there), with a p99 from 4% lower to 19% higher
-  ([`bench/results/monoio-rings/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/monoio-rings/README.md)).
+  ([`bench/results/monoio-rings/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/monoio-rings/README.md)).
 - **The p99 at 8,000 connections did not reproduce**: on a second machine of the same kind the
   servers lie inside each other's ranges, with the 1.6.15 code too
-  ([`bench/results/conns-8k/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/conns-8k/README.md)).
+  ([`bench/results/conns-8k/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/conns-8k/README.md)).
 
 The rest of the run:
 
@@ -1038,7 +1038,7 @@ The rest of the run:
   moves a short request to another core while a long one computes and a thread-per-core runtime
   makes it wait (`giong_http::Server::rescue_after` set to 250 µs brings it level with axum and
   costs about a fifth of the peak throughput,
-  [`bench/results/rescue/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/rescue/README.md); it is off by default and not
+  [`bench/results/rescue/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/rescue/README.md); it is off by default and not
   used here); and the p99 with 1% packet loss (1.10, one run).
 - **Overload**: level with Monoio this time (1.00, rounds from 98,752 to 155,070 answers/s);
   it was 1.14 ahead at 1.0.
@@ -1076,8 +1076,8 @@ More requests than one worker can serve, open loop: how many still get a `2xx` w
 100 ms of when they fell due? giong-http without and with `Server::max_queue_delay(20 ms)`,
 against axum without and with tower's `ConcurrencyLimit(128)` behind `LoadShed`. The handler
 computes without awaiting. Medians of 3 rounds of 15 s, one server core, 4-vCPU cloud VM,
-Linux 6.18 ([`bench/overload.sh`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/overload.sh), raw data in
-[`bench/results/overload/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/overload/README.md)):
+Linux 6.18 ([`bench/overload.sh`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/overload.sh), raw data in
+[`bench/results/overload/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/overload/README.md)):
 
 | Offered | Server | Answered in time, req/s | Refused, req/s | p99 of the `2xx`s |
 |---|---|---:|---:|---:|
@@ -1105,13 +1105,35 @@ service (the runtime and the sockets), where a concurrency limit cannot see it.
 the stalls this VM has (about 20 ms of lost CPU now and then): 2.9% on io_uring and 7.7% on
 epoll.
 
+## After a slow spell
+
+Clients that reuse the connection they used last (Go's `net/http` and Node's `http.Agent` do)
+can keep one worker full long after the cause is gone. Two workers, each with a database of its
+own that has 4 places and takes 10 ms, 530 requests a second at random times; for 10 s the
+database takes three times as long, then 30 s as before. Without and with
+`Server::spread_connections(true)`, medians of 6 rounds, 4-vCPU cloud VM, Linux 6.18
+([`bench/spread.sh`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/spread.sh), raw data, a handler that computes and an even load in
+[`bench/results/spread/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/spread/README.md)):
+
+| | Before, p50 | 15 to 30 s after, p50 | p99 | Requests on the busiest worker | Connections closed |
+|---|---:|---:|---:|---:|---:|
+| io_uring, off | 10 ms | 110 ms | 136 ms | 74% | 0 |
+| io_uring, on | 10 ms | **10 ms** | 22 ms | 60% | 38 |
+| epoll, off | 11 ms | 91 ms | 113 ms | 73% | 0 |
+| epoll, on | 10 ms | **10 ms** | 20 ms | 61% | 36 |
+
+With it on, p50 was back after 2 to 3 s in all 12 runs (below 2.5 times the normal one, and it
+stayed there). Without, 8 of 12 were not back when the run ended, 30 s after the slow spell, 2
+were after 21 and 29 s, and 2 after 1 and 2 s. It does not help during the slow spell, and does
+not make the load even: a worker stops once it has no more than about twice what the other has.
+
 ## Short requests beside CPU-heavy ones
 
 One server core under two loads at once: 16 connections on `/json` (short) and 8 on a
 handler that computes for about 370 µs. `Builder::short_polls_first` off and on, and Tokio's
 default multi-thread runtime with one worker. giong's server was built with functions aligned to 64
 bytes, Tokio's was not. Medians of 7 rounds on GitHub's 4-vCPU runners
-([`bench/results/short-first`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/short-first/README.md)):
+([`bench/results/short-first`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/short-first/README.md)):
 
 | Machine | Server | Short: req/s | Short: p50 | Short: p99 | Heavy: req/s |
 |---|---|---:|---:|---:|---:|
@@ -1131,8 +1153,8 @@ rounds' spread), and off it costs one store per spawn.
 Attacks on giong-http in a cgroup of 64, 128 and 256 MiB, without and with
 `Builder::memory_limit(0)`: does the process survive, and what do well-behaved clients get?
 4-vCPU cloud VM, 2 workers, Linux 6.18, cgroup v1 (kernel socket memory not counted)
-([`bench/memory-limit.sh`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/memory-limit.sh), every run in
-[`bench/results/memory-limit/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/memory-limit/README.md)):
+([`bench/memory-limit.sh`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/memory-limit.sh), every run in
+[`bench/results/memory-limit/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/memory-limit/README.md)):
 
 | Attack | Runs surviving, off | Runs surviving, on |
 |---|---:|---:|
@@ -1157,12 +1179,13 @@ does nothing), and its parsers against the crates they replace:
 | `middleware::Metrics` | 10,249 instructions | | about 430 more per request |
 | `middleware::RateLimit` | 1,319 instructions and one allocation more per counted request | | |
 | `middleware::Otlp` (feature `otlp`) | 10,946 unsampled, 15,514 sampled | | |
-| `Req::multipart`, 100 MiB upload, parsing only | 4,059 MB/s | multer 3: 1,720 MB/s | **2.36×** ([results](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/web-multipart/README.md)) |
+| `Req::multipart`, 100 MiB upload, parsing only | 4,059 MB/s | multer 3: 1,720 MB/s | **2.36×** ([results](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/web-multipart/README.md)) |
 | `middleware::Jwt`, HS256 / HS512 | 0.91 / 1.17 µs | jsonwebtoken 12 (aws-lc-rs): 1.30 / 1.95 µs | **1.43× / 1.67×** |
 | `middleware::Jwt`, ES384 (giong-tls's own P-384) | 141.4 µs | 175.9 µs | **1.24×** |
 | `middleware::Jwt`, EdDSA / ES256 / RS256 / PS256 (ring) | 38.6 / 54.5 / 21.0 / 21.5 µs | 39.8 / 53.8 / 20.0 / 19.6 µs | 1.03× / 0.99× / 0.95× / 0.91× |
+| `middleware::Jwt`, a token it let in before: EdDSA / ES256 / ES384 / RS256 / PS256 | 1.1 / 1.1 / 1.2 / 1.6 / 1.6 µs | the full check on the same machine: 48.4 / 72.8 / 183.6 / 26.7 / 27.8 µs | 42× / 65× / 149× / 16× / 17× ([results](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/web-jwt-remembered/README.md)) |
 
-The JWT rows are one run of three ([results](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/web-jwt/README.md)); over the
+The other JWT rows are one run of three ([results](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/web-jwt/README.md)); over the
 three, EdDSA, ES256 and RSA came out 0% to 17% slower than jsonwebtoken (ring against
 aws-lc-rs), HMAC 1.43 to 1.74 times as fast and ES384 1.24 to 1.35 times. The metrics, rate
 limit and trace middleware were not measured against the Tokio-ecosystem crates for the
@@ -1170,18 +1193,18 @@ same jobs.
 
 ## Build time and size
 
-[`bench/build.sh`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/build.sh): the same three-route JSON service with the same
+[`bench/build.sh`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/build.sh): the same three-route JSON service with the same
 layers (request ids, a log line per request, gzip, a timeout), on giong-web 1.6.37 from
 crates.io and on axum 0.8 + tokio + tower-http 0.7 with only the features the service uses,
 built on a 4-vCPU cloud VM with Rust 1.100. Mean of three rounds; times ±10% on a VM, sizes
 exact. Raw data and the full table:
-[`bench/results/build/cloud-4vcpu-1.6.37/`](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/build/cloud-4vcpu-1.6.37/summary.md).
+[`bench/results/build/cloud-4vcpu-1.6.37/`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/build/cloud-4vcpu-1.6.37/summary.md).
 
 Until December 2026 this section compared giong-web 1.3.0 with an axum service that also built
 brotli, zstd and all of Tokio (`compression-full`, `full`), which giong-web has no part for: 7.4
 against 18.8 s for the debug build, 11.4 against 33.9 s for the release build, 1.45 against
 3.60 MB. That was not the same work
-([its raw data](https://github.com/giong-run/Giong/blob/v1.6.38/bench/results/build/cloud-4vcpu/summary.md)).
+([its raw data](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/build/cloud-4vcpu/summary.md)).
 
 | | giong-web | axum + tokio + tower-http |
 |---|---|---|
@@ -1196,10 +1219,130 @@ giong builds a fifth of the crates and its clean debug build is a quarter shorte
 release build take about as long on both, and giong's binary is 5% larger. A larger service has
 not been measured.
 
+## macOS
+
+Against Tokio on an iMac (M4, 4 fast and 4 slow cores, macOS 15.6.1) in use as a desktop, over
+loopback, the load generator on the same machine. Medians of five runs, thousands per second.
+"Before" is giong 1.6.36.
+
+| | giong | before | Tokio |
+|---|---|---|---|
+| raw TCP, 1 worker, 1 connection | **71.9** | 71.2 | 69.9 |
+| raw TCP, 1 worker, 64 connections | 346.4 | 317.1 | **349.5** |
+| raw TCP, 4 workers, 64 connections | 231.9 | 234.7 | **244.5** |
+| raw TCP, 1 worker, 16 KB answers | **246.1** | 223.5 | 244.3 |
+| raw TCP, 1 worker, 64 KB uploads | **197.5** | 186.3 | 196.5 |
+| `giong-http` against axum, 1 worker, 64 connections | **315.1** | 288.5 | 245.2 |
+| `giong-http` against axum, 4 workers, 64 connections | 233.1 | 234.7 | **235.8** |
+| a connection per request, 1 worker | 46.4 | **46.9** | 42.1 |
+| a connection per request, 4 workers | **48.4** | 46.2 | 42.6 |
+| UDP echo, 1 worker, 1 client | **79.3** | 76.9 | 62.1 |
+| UDP echo, 1 worker, 16 clients | 314.4 | 309.9 | **318.5** |
+| UDP echo, 4 workers, 16 clients | 189.0 | 182.5 | **196.6** |
+| 4 KB reads of an open file, 1 task | **339.3** | 208.5 | 221.2 |
+| 4 KB reads of an open file, 64 tasks | **602.7** | 477.9 | 221.8 |
+| `fs::read` of a 4 KB file, 1 task | **74.0** | 38.8 | 72.7 |
+| `fs::read` of a 4 KB file, 64 tasks | **184.6** | 118.1 | 151.1 |
+
+The two rows against axum are not equal work: axum goes through its router and serialises a
+struct with serde, while the `giong-http` server answers a fixed string and has no router. On
+Linux that difference is about 5% on `/json` ([measured with
+giong-web](#routing-json-and-middleware)).
+
+Differences below 2 or 3% are within what the rounds differ by. Where giong is behind:
+
+- **Four workers on a full machine**: about 5% fewer answers on raw TCP than Tokio, and 0.5 to
+  1.3% fewer than giong 1.6.36. macOS runs giong's workers on the slow cores more often than
+  Tokio's. With two workers the gap to Tokio is 1 to 2%.
+- **UDP from many clients**: 1 to 4% fewer datagrams.
+- **Sleeps shorter than a millisecond**: a loop that sleeps 200 µs turns 800 times a second,
+  on Tokio 1,000. `Builder::precise_timers` (off by default) is there for them.
+
+Reproduce with `bench/macos.py`; the raw data is in
+[`bench/results/macos`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/macos).
+
+## Windows
+
+Against Tokio on GitHub's Windows Server runners, over loopback: shared virtual machines, so
+these compare runtimes on one machine and are not absolute numbers. HTTP/1.1, the server on
+one CPU, medians of five runs, thousands of requests per second (server CPU cycles per
+request in brackets). "Before" is giong 1.6.36.
+
+| Windows Server 2025, 1 CPU | giong | before | Tokio |
+|---|---|---|---|
+| JSON, 1 connection | 36.8 (42k) | 35.4 (44k) | **51.3** (48k) |
+| JSON, 16 connections | **122.5** (21k) | 99.4 (25k) | 88.9 (28k) |
+| JSON, 256 connections | **111.9** (23k) | 95.7 (26k) | 89.1 (28k) |
+| JSON, 2,000 connections | **64.0** (39k) | 59.0 (44k) | 54.0 (46k) |
+| 16 KiB answers | **79.8** (31k) | 72.6 (35k) | 72.4 (36k) |
+| 16 KiB uploads | **87.9** (29k) | 87.1 (30k) | 82.5 (31k) |
+| a connection per request | **12.8** (143k) | **12.8** (151k) | 10.5 (225k) |
+
+With `giong-http`, uploads of 1 MiB went from 3,088 to 6,835 a second on that machine and
+from 3,340 to 10,062 on Windows Server 2022: a worker keeps the read buffers of large
+requests while uploads follow one another. axum served 1,596 and 1,408. Both read the whole
+body into memory; axum also goes through a router and answers with the length, `giong-http`
+with an empty 200. What that costs was not measured; beside 1 MiB it should be little. Small
+files, thousands a second:
+
+| 1 CPU | 2025: giong | before | Tokio | 2022: giong | before | Tokio |
+|---|---|---|---|---|---|---|
+| `fs::read`, 16 tasks | 107.4 | 51.2 | **110.2** | **56.0** | 26.1 | 47.3 |
+| `fs::read`, 1 task | 28.4 | 25.3 | **29.9** | 12.7 | 12.3 | **13.2** |
+| `fs::write`, 16 tasks | 6.9 | 4.0 | 6.9 | 3.5 | 2.5 | 3.5 |
+| `fs::write`, 1 task | **9.7** | 6.5 | 9.5 | 4.1 | 2.9 | 4.1 |
+
+An idle connection takes 1.8 to 2.1 KB of memory, as before (Tokio: 6.1 to 7.5 KB). For up
+to two seconds after its last request it can take more, because its receive waits with a
+buffer: 18 KB each with 100 connections that sent 16 KiB, 4 KB with 1,000.
+
+Where giong is behind:
+
+- **One connection.** The median answer takes 27 us against Tokio's 19: giong's worker is
+  done sooner, sleeps, and the next request has to wake its CPU. With
+  `Builder::spin_when_busy` at 20 us (off by default) it takes 8 to 10 us, less than Tokio's
+  16 to 41 on the same machines.
+- **UDP echo** through one socket: 9 to 13% fewer datagrams a second.
+- **Answers of 1 MiB**: 5% fewer a second than Tokio on Windows Server 2022 with one CPU
+  (25 runs), level or ahead on the other three.
+- **Uploads of 1 MiB to the bare server** (no `giong-http`): on Windows Server 2022, 10%
+  fewer a second than Tokio on one CPU, and 2,372 against 8,234 on two, for a fifth of the
+  CPU cycles or less; ahead on 2025. The same as before.
+- **Small files read by a single task**: 4 to 5% fewer a second.
+- **Against 1.6.36**, one case is slower on some machines: JSON over 256 connections to the
+  bare server lost 13, 15 and 17% on three of 17 machines with Windows Server 2022, all three
+  with an EPYC 7763 (still 16 to 20% more than Tokio), and gained 3 to 18% on the other 14,
+  at least five of them with that CPU. With `giong-http` it gained 2 to 25% on all 17. On the
+  two slower machines that ran it nine times both versions run at one of two speeds, about 145
+  and about 122 thousand a second: 1.6.36 took the slow one in one round of nine, this version
+  in eight. Most likely the difference is what the server pays for waking the load generator,
+  whose threads sleep until the next answer comes: with load threads that never sleep, this
+  version serves 12% more on the one of the three that ran it, and 5 to 12% more on all eight
+  machines that did. The wake-ups themselves were not counted.
+
+  Five other cases came out more than 3% lower than 1.6.36, each on one machine; on the
+  others the same case was at most 2% lower, or higher. The ranges overlap, except for the
+  uploads to `giong-http`. They may be noise, but five runs do not settle it.
+
+  | Thousands a second | giong (range) | 1.6.36 (range) | elsewhere |
+  |---|---|---|---|
+  | `fs::metadata`, 16 tasks, 2025, 1 CPU | 126.4 (92 to 136) | 137.0 (129 to 139) | -2% on 2022 |
+  | 16 KiB uploads, 2022, 2 CPUs | 98.1 (82 to 112) | 109.1 (90 to 120) | +1 to +18% on eleven |
+  | 16 KiB uploads to `giong-http`, 2022, 1 CPU | 70.3 (56 to 71) | 73.3 (73 to 74) | +5 to +28% on eleven |
+  | appends of 4 tasks, 2022, 1 CPU | 50.8 (48 to 54) | 53.5 (50 to 57) | +2% on 2025 |
+  | `read_at`, 16 tasks, 2022, 1 CPU | 181.1 (178 to 189) | 188.2 (181 to 189) | +1% on 2025 |
+
+  Answers of 1 MiB were 3 to 8% lower in four of these cells; over 25 runs they are level
+  (-0.3 to +11%).
+
+Reproduce with `bench/windows.sh`; the raw data, with two CPUs too, is in
+[`bench/results/windows`](https://github.com/giong-run/Giong/blob/v1.6.39/bench/results/windows).
+
 ## What has not been measured
 
-- **macOS and Windows.** Both are correct and tested in CI, but not tuned, and no speed
-  number for them is published yet: the CI runners are shared virtual machines.
+- **Windows on hardware of our own**, and over a real network: the CI runners are shared
+  virtual machines.
+- **macOS over a real network**, and on any Mac but one M4.
 - **HTTP/3 against giong's own HTTP/2**, and any of the 1.6 releases on bare metal.
 - **More than eight cores, and the other tables on a physical network.** The bare-metal
   run under [One worker to N](#one-worker-to-n) is one pair of 8-core machines; at 16
@@ -1213,11 +1356,11 @@ Reproduce with `bench/run.sh`, `bench/scale.sh`, `bench/workers.sh`, `bench/sysc
 `bench/tls.sh`, `bench/fs.sh`, `bench/core.sh`, `bench/postgres.sh`, `bench/mysql.sh`,
 `bench/redis.sh`, `bench/http-client.sh`, `bench/web.sh`, `bench/memory.sh`, `bench/vs-node.sh`, `bench/vs-stacks.sh`, `bench/compat.sh`,
 `bench/udp-echo.sh`, `bench/grpc.sh`, `bench/quic.sh`, `bench/db-path.sh`,
-`bench/tenants.sh` (as root, for its cgroup), `bench/overload.sh`, `bench/memory-limit.sh` (as root), `bench/sync.sh` and `bench/lab/lab.py`; two cores with
+`bench/tenants.sh` (as root, for its cgroup), `bench/overload.sh`, `bench/spread.sh`, `bench/memory-limit.sh` (as root), `bench/sync.sh` and `bench/lab/lab.py`; two cores with
 `SERVER_CPU=2,3 LOAD_CPU=0,1 WRK_THREADS=2 CONNS=100 OUT=results/2core bench/run.sh 3`.
 Recorded output is in `bench/results/`. A change of a percent or two per request is below
 the noise of these runs; `bench/instructions.sh` counts the server's instructions per
 request with callgrind instead, which repeats within 0.1%. CI holds the hot paths to
 their counts: `scripts/instr.py check` fails a change that makes any of them
 (spawning a task, a TCP round trip, an HTTP/1.1, HTTP/2 or TLS request, a database query)
-cost 1% more instructions, or an idle connection 1% more heap ([bench/instr](https://github.com/giong-run/Giong/blob/v1.6.38/bench/instr/README.md)).
+cost 1% more instructions, or an idle connection 1% more heap ([bench/instr](https://github.com/giong-run/Giong/blob/v1.6.39/bench/instr/README.md)).

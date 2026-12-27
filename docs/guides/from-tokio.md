@@ -1,6 +1,6 @@
 # Coming from Tokio
 
-> giong 1.6.38 · https://giong.run/docs/guides/from-tokio/ · source: https://github.com/giong-run/Giong/blob/v1.6.38/docs/guides/from-tokio.md
+> giong 1.6.39 · https://giong.run/docs/guides/from-tokio/ · source: https://github.com/giong-run/Giong/blob/v1.6.39/docs/guides/from-tokio.md
 
 What changes when a Tokio service moves to giong: the runtime model, the names, and the crate for each job. Most code keeps its shape; the differences are where tasks run and who owns buffers.
 
@@ -75,4 +75,4 @@ Crates that need no runtime (serde, rustls) work as they are. WebSocket is giong
 
 ## Let the tools find the rest
 
-`giong check` reports the mistakes a port usually leaves: a blocking call inside async code (`GIONG-E5006`), a listener bound to a host name (`GIONG-E5007`), a `RefCell` borrow held across an `.await` (`GIONG-E5008`). `giong doctor` lists dependencies that need the Tokio runtime.
+`giong check` reports the mistakes a port usually leaves: a blocking call inside async code (`GIONG-E5006`), a listener bound to a host name (`GIONG-E5007`), a `RefCell` borrow held across an `.await` (`GIONG-E5008`). It lists the dependencies that need the Tokio runtime too (`GIONG-E5004`), as `giong doctor` does.

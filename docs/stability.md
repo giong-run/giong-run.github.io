@@ -1,6 +1,6 @@
 # Stability
 
-> giong 1.6.38 · https://giong.run/docs/stability/ · source: https://github.com/giong-run/Giong/blob/v1.6.38/docs/STABILITY.md
+> giong 1.6.39 · https://giong.run/docs/stability/ · source: https://github.com/giong-run/Giong/blob/v1.6.39/docs/STABILITY.md
 
 From 1.0.0 on, giong keeps major version 1 for a long time and grows through 1.x minor
 releases. Code that builds and behaves correctly on 1.N builds and behaves the same way on
@@ -9,7 +9,10 @@ the parts that have to move (the Rust version, the Linux kernel, the crates gion
 on) move without breaking it.
 
 `scripts/semver.sh` (cargo-semver-checks, run on every change before it merges) enforces the
-Rust API part; the rest is kept by review.
+Rust API part; the rest is kept by review. It checks every feature not named `unstable-*`,
+the default features alone, and the two `unstable-*` features that this page promises:
+giong's `unstable-udp-offload` (all of it, not only what giong-quic uses) and giong-http's
+`unstable-http3`.
 
 ## What the promise covers
 
@@ -191,7 +194,8 @@ part of the promise, because callers rely on it as much as on a return value.
   have run, so the transaction refuses `commit` with a coded error and has to be rolled
   back (dropping it does that). A statement whose answer had arrived before
   its future was dropped does not count: its outcome is known. giong-postgres and
-  giong-mysql both do this.
+  giong-mysql both do this. One given up before it was sent (while it was being
+  prepared) counts too, so that no transaction commits without it.
 
 ## Defaults you can rely on
 
@@ -226,7 +230,7 @@ connection it closes), `Server::max_connections_per_ip` (`429` with `E1124`) and
 
 Breaking changes are refused between releases (`scripts/semver.sh`), so the few the API
 review left for 1.0 were made together by one release pull request, that of 1.0.0-rc.1
-(see [RELEASING.md](https://github.com/giong-run/Giong/blob/v1.6.38/docs/RELEASING.md)). Nothing used giong in production yet, so no deprecated
+(see [RELEASING.md](https://github.com/giong-run/Giong/blob/v1.6.39/docs/RELEASING.md)). Nothing used giong in production yet, so no deprecated
 alias was kept: old names went outright. This list was that pull request's checklist, and
 every item of it is done:
 
@@ -237,7 +241,7 @@ every item of it is done:
   constructors), `TlsConnector::with_roots` (`with_root_pem`);
 - `giong::sync::mpsc::Sender` and `Receiver` go to the bounded channel, and
   `BoundedSender` and `BoundedReceiver` are removed (the API freeze record,
-  [reviews/2026-11-api-freeze.md](https://github.com/giong-run/Giong/blob/v1.6.38/docs/reviews/2026-11-api-freeze.md)); the unbounded halves
+  [reviews/2026-11-api-freeze.md](https://github.com/giong-run/Giong/blob/v1.6.39/docs/reviews/2026-11-api-freeze.md)); the unbounded halves
   stay `UnboundedSender` and `UnboundedReceiver`;
 - the tests of the old names go with them;
 - the texts that describe keeping aliases (the freeze record, RELEASING.md, the
