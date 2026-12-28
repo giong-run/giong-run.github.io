@@ -15,7 +15,7 @@ Every crate's README and the guides as they were released in v1.5.7, for code th
 - [giong-postgres](https://giong.run/docs/1.5/giong-postgres.md): A PostgreSQL client and pool. The statements of every task pipeline over a few connections.
 - [giong-mysql](https://giong.run/docs/1.5/giong-mysql.md): A client and pool for MySQL 8 and MariaDB 10.6 or newer, built the same way as giong-postgres.
 - [giong-redis](https://giong.run/docs/1.5/giong-redis.md): A Redis client and pool on RESP3. The commands of every task pipeline over one connection.
-- [giong-web](https://giong.run/docs/1.5/giong-web.md): A router, middleware and JSON on giong-http. Handlers are plain async fns; every error is a coded problem+json answer.
+- [giong-web](https://giong.run/docs/1.5/giong-web.md): A router, middleware, JSON and HTML forms on giong-http. Handlers are plain async fns; every error is a coded problem+json answer.
 - [giong-mcp](https://giong.run/docs/1.5/giong-mcp.md): A read-only MCP server that lets an AI agent look inside a running service: which task blocks a worker, which line spawned the tasks that leak, how full the pools are.
 - [Dev kit overview](https://giong.run/docs/1.5/cli.md): The giong command: start a project, run it with a restart on every save, check it, test it and ship it. One small binary; every command answers people in text and agents in JSON with --json.
 - [giong new](https://giong.run/docs/1.5/cli/new.md): Start a project from a template (web, gRPC or worker) that builds, lints and passes its tests at once.

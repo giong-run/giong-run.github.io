@@ -49,7 +49,7 @@ Facts that are easy to get wrong:
   hyper or axum; routing, JSON and middleware: `giong-web`, not axum; HTTP client:
   `giong-http` with feature `client`, not reqwest; TLS: `giong-tls`; PostgreSQL:
   `giong-postgres`, not sqlx or tokio-postgres; MySQL: `giong-mysql`; Redis: `giong-redis`,
-  not redis-rs; gRPC: `giong-grpc` (code from `giong-grpc-build`, no `protoc`), not tonic; Protocol Buffers: `giong-proto`, not prost; HTTP/3: `giong-http` feature `http3` (Rust 1.85), not quinn or h3; JSON: `giong-json` (with or without serde); gzip and deflate: `giong-flate`, not flate2; one address in front of model engines or OpenAI's and Anthropic's APIs: the `giong-gateway` command (`giong serve model.gguf`); files: `giong::fs`; names: `giong::net::lookup_host`; timers: `giong::time`.
+  not redis-rs; gRPC: `giong-grpc` (code from `giong-grpc-build`, no `protoc`), not tonic; Protocol Buffers: `giong-proto`, not prost; HTTP/3: `giong-http` feature `http3` (Rust 1.85), not quinn or h3; JSON: `giong-json` (with or without serde); gzip and deflate: `giong-flate`, not flate2; one address in front of model engines or OpenAI's and Anthropic's APIs: the `giong-gateway` command (`giong serve model.gguf`); an MCP server of your own: `giong-mcp-server`, not rmcp; files: `giong::fs`; names: `giong::net::lookup_host`; timers: `giong::time`.
   Measured against those Tokio crates on Tokio, one core each, on most workloads they serve 1.1 to 4.8
   times the requests, statements or commands, and cached file reads 7.7 times; over one
   PostgreSQL connection shared by every task giong-postgres is behind tokio-postgres,
@@ -112,8 +112,8 @@ Facts that are easy to get wrong:
   `Authorization: Bearer`, and a Unix socket needs none. Its README says how to
   connect a client.
 - Install with `cargo add giong` (and `giong-http`, `giong-web`, ...). giong-web's `json`,
-  `Req::json` and `Req::query` need its `serde` feature: `cargo add giong-web --features serde`. The
-  libraries need Rust 1.80; the SQLite project `giong new` writes needs 1.89.
+  `Req::json`, `Req::query` and `Req::form` need its `serde` feature: `cargo add giong-web
+  --features serde`. The libraries need Rust 1.80; the SQLite project `giong new` writes needs 1.89.
 
 ## The giong command
 
@@ -132,6 +132,9 @@ Local development is one runner per project, like `npm run dev`:
   compiler's text) and the last panics and `5xx` (`recent_errors`, with route and cause);
   `giong dev logs` the service's output (`--follow` to keep reading); `giong dev stop` at the end.
 - Never `cargo run`, `cargo build --release`, Docker or a second terminal for the service.
+- `GIONG-E5089`: a dependency's build script or macro asked for something the build sandbox
+  refuses, such as the network or a file in the home directory. The sandbox is on in new projects
+  on Linux 5.19 or newer. Read that crate's source before you build it with `--no-sandbox`.
 - Run `giong check --json` before calling a change done.
 
 | You want | Run |
@@ -190,7 +193,7 @@ Every command and its flags: https://giong.run/docs/cli.md
 - [giong-postgres](https://giong.run/docs/giong-postgres.md): A PostgreSQL client and pool. The statements of every task pipeline over a few connections.
 - [giong-mysql](https://giong.run/docs/giong-mysql.md): A client and pool for MySQL 8 and MariaDB 10.6 or newer, built the same way as giong-postgres.
 - [giong-redis](https://giong.run/docs/giong-redis.md): A Redis client and pool on RESP3. The commands of every task pipeline over one connection.
-- [giong-web](https://giong.run/docs/giong-web.md): A router, middleware and JSON on giong-http. Handlers are plain async fns; every error is a coded problem+json answer.
+- [giong-web](https://giong.run/docs/giong-web.md): A router, middleware, JSON and HTML forms on giong-http. Handlers are plain async fns; every error is a coded problem+json answer.
 - [giong-mcp](https://giong.run/docs/giong-mcp.md): A read-only MCP server that lets an AI agent look inside a running service: which task blocks a worker, which line spawned the tasks that leak, how full the pools are.
 - [giong-mcp-server](https://giong.run/docs/giong-mcp-server.md): A library for MCP servers of your own: a tool that an AI agent calls is one async fn, and so is a prompt or a resource. No macros, and no session to keep.
 - [Dev kit overview](https://giong.run/docs/cli.md): The giong command: start a project, run it with a restart on every save, check it, test it and ship it. One small binary; every command answers people in text and agents in JSON with --json.

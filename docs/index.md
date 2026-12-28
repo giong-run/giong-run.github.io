@@ -29,8 +29,8 @@ Every command: https://giong.run/docs/cli.md
 ## Requirements
 
 - **Linux**: **Production.** io_uring on kernel 6.0 or newer, 6.1+ recommended; developed and tested on 6.18. Elsewhere giong runs on its epoll driver, tested down to 5.15.
-- **macOS**: **Development.** A kqueue driver, tested on macOS 15 and 26 on Apple Silicon. Every crate; correct, not tuned.
-- **Windows**: **Services that have to run there.** I/O completion ports, tested on Windows Server 2022 and 2025. Every crate; correct, not tuned.
+- **macOS**: **Development.** A kqueue driver, tested on macOS 15 and 26 on Apple Silicon. Every crate; correct, tuned less than Linux.
+- **Windows**: **Services that have to run there.** I/O completion ports, tested on Windows Server 2022 and 2025. Every crate; correct, tuned less than Linux.
 - **Rust**: 1.80 or newer. 1.85 for giong-quic and giong-http's `http3`, 1.89 for the SQLite project of `giong new` and giong-gateway's `jobs`, 1.100 for the `allocator-api` feature.
 - **Docker**: Docker's default seccomp profile blocks io_uring, so giong runs on epoll there by itself. [docs/DEPLOYMENT.md](https://giong.run/docs/deployment.md) shows how to allow io_uring in Docker, Compose and Kubernetes without turning seccomp off.
 - **License**: MIT OR Apache-2.0, at your option.
@@ -153,7 +153,7 @@ Every page is also Markdown, for agents:
 
 ### Framework
 
-- [giong-web](https://giong.run/docs/giong-web.md): A router, middleware and JSON on giong-http. Handlers are plain async fns; every error is a coded problem+json answer.
+- [giong-web](https://giong.run/docs/giong-web.md): A router, middleware, JSON and HTML forms on giong-http. Handlers are plain async fns; every error is a coded problem+json answer.
 
 ### Tooling
 
@@ -192,7 +192,7 @@ Every page is also Markdown, for agents:
 - [giong-postgres](https://docs.rs/giong-postgres/1.6.41): PostgreSQL client and pool; statements of every task pipeline together.
 - [giong-mysql](https://docs.rs/giong-mysql/1.6.41): MySQL and MariaDB client and pool, built the same way as giong-postgres.
 - [giong-redis](https://docs.rs/giong-redis/1.6.41): Redis client on RESP3: pipelining across tasks, Pub/Sub, a pool.
-- [giong-web](https://docs.rs/giong-web/1.6.41): Router, middleware and JSON on giong-http; errors as coded problem+json.
+- [giong-web](https://docs.rs/giong-web/1.6.41): Router, middleware, JSON and forms on giong-http; errors as coded problem+json.
 - [giong-mcp](https://docs.rs/giong-mcp/1.6.41): A read-only MCP server: an agent sees what each worker, task and pool is doing.
 - [giong-mcp-server](https://docs.rs/giong-mcp-server/1.6.41): Write MCP servers: a tool is an `async fn`, its JSON Schema comes from serde, over HTTP and stdio.
 - [giong-json](https://docs.rs/giong-json/1.6.41): JSON parsing and writing in safe Rust: strict, with limits and coded errors, and serde behind a feature.
@@ -211,10 +211,10 @@ All 383 codes: https://giong.run/docs/errors.md
 
 ## When giong is the wrong choice
 
-- **Tuned for Linux**: io_uring on 6.0 or newer, epoll elsewhere; on epoll giong is as fast as other epoll runtimes, not faster. macOS and Windows run every crate, correct but not tuned.
+- **Tuned for Linux**: io_uring on 6.0 or newer, epoll elsewhere; on epoll giong is as fast as other epoll runtimes, not faster. macOS and Windows run every crate, correct but tuned less than Linux.
 - **Not Tokio's ecosystem**: Crates that need the Tokio runtime (sqlx, reqwest, tonic's transport) do not run on giong. Crates generic over a Tokio or futures-io stream (h2, tokio-rustls) run through `giong-compat`, at the cost of a copy.
 - **TLS certificates**: Certificates are not reloaded for you. Kernel TLS is off by default: it pays off for large files, not for data in memory.
-- **Running tasks stay put**: New work can go to the least busy worker (`spawn_balanced`, `bind_balanced`), but a task never moves once it has started.
+- **Running tasks stay put**: New work can go to the least busy worker (`spawn_balanced`, `bind_balanced`), but a task never moves once it has started. With `Server::spread_connections` (opt-in) a worker of giong-http that has too much of the load closes some of its connections, so that clients open new ones.
 - **Some gaps**: Names come from `/etc/hosts` and DNS, not mDNS or LDAP. Also missing: multicast, file locks.
 - **Memory limit**: `Builder::memory_limit` (opt-in) reads the cgroup every millisecond near the limit: a burst that takes 1.5 times the limit at once still killed 12 of 18 runs, and during an allocation attack well-behaved clients get about 1% of their rate.
 
@@ -230,7 +230,7 @@ It is at 1.x with a frozen API, tested hard on every change and in long soaks, a
 
 **Does it run on macOS or Windows?**
 
-Yes, every crate. macOS has a kqueue driver, tested on macOS 15 and 26 on Apple Silicon; Windows uses I/O completion ports, tested on Windows Server 2022 and 2025. Both are correct but not tuned: Linux is where giong is fast.
+Yes, every crate. macOS has a kqueue driver, tested on macOS 15 and 26 on Apple Silicon; Windows uses I/O completion ports, tested on Windows Server 2022 and 2025. Both are correct and tuned less than Linux, where giong is fast.
 
 **Which Linux kernel do I need?**
 
