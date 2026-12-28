@@ -1,6 +1,6 @@
 # Build with a coding agent
 
-> giong 1.6.40 · https://giong.run/docs/guides/coding-agents/ · source: https://github.com/giong-run/Giong/blob/v1.6.40/docs/guides/coding-agents.md
+> giong 1.6.41 · https://giong.run/docs/guides/coding-agents/ · source: https://github.com/giong-run/Giong/blob/v1.6.41/docs/guides/coding-agents.md
 
 Gióng is made for code that agents write: one obvious way to do each job, errors that say how to fix them, and a `giong` command that answers in JSON. This page is the setup and the loop to give an agent, whether you type every prompt or let it run on its own.
 
@@ -36,6 +36,7 @@ giong dev wait --json           # after each edit: returns once the files as the
 curl http://127.0.0.1:8080/health
 giong dev status --json         # is it up, where, and why not (failure: code, cause, compiler's text or last lines, fix); recent_errors: the last panics and 5xx, with route and cause
 giong dev logs --lines 50       # what the service printed
+giong dev restart               # starts the service again without a change to the code
 giong check --json              # compiler, clippy and giong's own checks: run before calling it done
 giong fix                       # applies the fixes that need no judgement
 giong test                      # the tests, on io_uring and on epoll

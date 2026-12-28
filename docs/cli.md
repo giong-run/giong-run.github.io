@@ -1,6 +1,6 @@
 # Dev kit overview
 
-> giong 1.6.40 · https://giong.run/docs/cli/ · source: https://github.com/giong-run/Giong/blob/v1.6.40/giong-cli/README.md
+> giong 1.6.41 · https://giong.run/docs/cli/ · source: https://github.com/giong-run/Giong/blob/v1.6.41/giong-cli/README.md
 
 The `giong` command: start, run, check and ship services on the [Gióng](https://github.com/giong-run/Giong) async runtime. One small binary (the standard library, giong-json, and libc on Unix), the same on Linux, macOS and Windows.
 
@@ -25,8 +25,9 @@ The binary also carries that list of crates itself ([cargo auditable](https://gi
 giong new api    # a users API on SQLite that builds and passes its tests now, nothing to install
 giong doctor     # is this machine (and project) ready?
 giong dev --background  # build, run on localhost and rebuild on every save; returns once it serves
-giong dev status        # what runs, where, and how the last build went (logs, stop: the same way)
+giong dev status        # what runs, where, and how the last build went (logs, restart, stop: the same way)
 giong dev wait          # after an edit: returns once the files as they are now serve, or with the error
+giong add redis  # put PostgreSQL, MySQL or Redis into the project you have
 giong check      # compiler errors, clippy and giong's own checks in one report
 giong upgrade    # move the project (and this command) to the newest giong release
 ```
@@ -36,6 +37,7 @@ giong upgrade    # move the project (and this command) to the newest giong relea
 | Command | What it does |
 |---|---|
 | [`giong new`](https://giong.run/docs/cli/new.md) | Start a project from a template (web, gRPC or worker) that builds, lints and passes its tests at once. |
+| [`giong add`](https://giong.run/docs/cli/add.md) | Put PostgreSQL, MySQL or Redis into the project you have: the crate, the variable, the files, and the lines for your code. |
 | [`giong ai init`](https://giong.run/docs/cli/ai.md) | Teach the project to coding agents: `AGENTS.md`, `CLAUDE.md`, Cursor rules, the skill and `.mcp.json`. |
 | [`giong dev`](https://giong.run/docs/cli/dev.md) | Build, run and restart on every save; a new build takes over without refusing a request. One runner per project, also in the background. |
 | [`giong check`](https://giong.run/docs/cli/check.md) | Compiler errors, clippy and giong's own checks (blocking calls, host names, borrows across `.await`) in one report. |
@@ -71,6 +73,43 @@ giong upgrade    # move the project (and this command) to the newest giong relea
 ```
 
 The exit status is 0 when nothing is wrong, 1 when a finding is an error, and 2 when the command could not do its job at all (no project here, cargo missing). `giong explain GIONG-E5006` prints the page of any giong error code, of the runtime, every giong crate or this command, without the network; a code written without `GIONG-` that giong has no page for, such as the compiler's `E0425`, is explained by `rustc --explain`. Fields of the JSON document are only ever added, never renamed.
+
+## The build sandbox
+
+```sh
+giong check --sandbox
+giong check --no-sandbox
+```
+
+A build runs programs that strangers wrote: the build script (`build.rs`) of every dependency, and every procedural macro, which runs inside the compiler. In the sandbox they have no network, see neither your home directory nor the `.env` files of your project nor variables that look like secrets, and write only their own output. One that asks for such a thing fails the build with `GIONG-E5089`, which names the crate and what it asked for, also when the crate hid that. A build script that fails over a variable or a file that it did not get has that beside its own error. Of the variables that `giong test` takes from `.env`, those that look like secrets reach no crate, and the others only your own crates and the macros they use. The sandbox needs Linux 5.19 or newer on x86-64 or arm64, and neither root nor a container; `giong doctor` says whether it works here, and has an error when it is asked for and does not.
+
+It is off unless something switches it on, and the first of these that says anything decides:
+
+1. `--sandbox` or `--no-sandbox`, on `giong check`, `test`, `dev`, `fix`, `bench` and `image`;
+2. `GIONG_BUILD_SANDBOX`, for a machine or a CI job: `1`, `on`, `true` or `yes`, and `0`, `off`, `false` or `no`;
+3. the project's line in `Cargo.toml`, for everyone who works on it.
+
+```toml
+[package.metadata.giong]
+build-sandbox = true
+```
+
+In a workspace the line goes under `[workspace.metadata.giong]` in the workspace's `Cargo.toml`; a member's own is not read, and giong says so. `giong new` writes the line switched on where the sandbox works. Elsewhere, and in a member of a workspace, the line is a comment, and giong says why. `giong upgrade` follows the variable and the line when it checks that the project still builds.
+
+One `giong dev` builds one way: `giong dev --background` that asks for another way than the one that runs ends with `GIONG-E5022`, and `giong dev status` says which it is. A changed line counts from the next build on. While cargo cannot read `Cargo.toml`, nothing is built.
+
+A build that cannot be in the sandbox then fails with `GIONG-E5052` rather than run outside it. On macOS and Windows, which have no sandbox yet, a project's line is not a reason to fail: the build goes on without it and says so on standard error. The JSON document of a command that builds has `build_sandbox`: `on`, `by` (`flag`, `variable`, `project` or `null`) and `notes`.
+
+What it does not do:
+
+- The program that comes out is not sandboxed, and neither are the tests while they run: a hostile crate's code runs there as you. The sandbox stops what happens at build time only.
+- It does not hide the rest of the project from your own crates and the macros they use: a `.env` in a directory without a `Cargo.toml`, or a token that a checkout left in `.git/config`. They cannot send it while the project is built, but a macro can put it into the program.
+- `cargo build`, `cargo test`, an editor's rust-analyzer and the project's Dockerfile do not go through giong, so they build without it. cargo then takes what they built as it is: `cargo clean` before the first build in the sandbox has everything built in it.
+- There is no exception for a single crate: one that has to download something in its build script needs `--no-sandbox`, which is for the whole build.
+- `giong dev --warm` and cross builds with zig are not covered and refuse to run with it, and so does `giong upgrade` where it would build the `giong` command itself with `cargo install` while `GIONG_BUILD_SANDBOX` is on. `sccache` does not work inside it.
+- `giong fix` shows the compiler's suggestions instead of applying them when procedural macros of others ran in that compiler, since a macro can write one (`GIONG-E5082`). Most projects that use serde's derive are such a project; `giong fix --no-sandbox` applies them.
+
+How it works, what it was tested against and what it costs: [docs/design/build-sandbox.md](https://github.com/giong-run/Giong/blob/v1.6.41/docs/design/build-sandbox.md).
 
 ## Error codes
 

@@ -1,8 +1,18 @@
 # Use a database
 
-> giong 1.6.40 · https://giong.run/docs/guides/database/ · source: https://github.com/giong-run/Giong/blob/v1.6.40/docs/guides/database.md
+> giong 1.6.41 · https://giong.run/docs/guides/database/ · source: https://github.com/giong-run/Giong/blob/v1.6.41/docs/guides/database.md
 
 A local database for development in one command, forward-only migrations, and the pool pattern every giong service uses. PostgreSQL is shown; MySQL and Redis work the same way. A project from `giong new` starts on [SQLite](#sqlite), which needs nothing installed or started.
+
+## Put one into your project
+
+`giong new api --db postgres` starts a project with one. A project you have gets it with one command:
+
+```sh
+giong add postgres     # or mysql, or redis
+```
+
+It adds the crate, `DATABASE_URL` and the files for migrations, and prints the few lines that connect them in your code, with their places. It never edits your Rust code, and never adds a second SQL database: a project on SQLite stays on it, and takes Redis beside it. The [`giong add` page](https://giong.run/docs/cli/add.md) has the details.
 
 ## Start one for development
 
@@ -21,7 +31,7 @@ Migrations are plain SQL files, `migrations/NNNN_name.sql`, applied in order and
 
 - Each PostgreSQL file runs in one transaction, unless its first line is `-- giong:no-transaction` (for `CREATE INDEX CONCURRENTLY` and the like).
 - Each applied file is recorded with its SHA-256; changing a file that was already applied is refused. Write a new file instead.
-- A file that fails names its line.
+- A file that fails names its line. One without a statement yet, as `giong db new` writes it, is left for when it has one.
 - With a `DATABASE_URL` of your own (staging, production), `giong db migrate` and `giong db status` work on that database.
 
 ## One pool per worker

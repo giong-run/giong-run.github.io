@@ -1,13 +1,13 @@
 # giong-mysql
 
-> giong 1.6.40 · https://giong.run/docs/giong-mysql/ · source: https://github.com/giong-run/Giong/blob/v1.6.40/giong-mysql/README.md
+> giong 1.6.41 · https://giong.run/docs/giong-mysql/ · source: https://github.com/giong-run/Giong/blob/v1.6.41/giong-mysql/README.md
 
 A MySQL and MariaDB client and connection pool for the [giong](https://giong.run/docs/giong.md) runtime. It speaks the client/server protocol itself (no libmysqlclient), encrypts with [`giong-tls`](https://giong.run/docs/giong-tls.md), and depends on nothing from the Tokio ecosystem.
 
 ```toml
 [dependencies]
-giong = "1.6.40"
-giong-mysql = "1.6.40"
+giong = "1.6.41"
+giong-mysql = "1.6.41"
 ```
 
 ```rust,no_run
@@ -232,7 +232,7 @@ A pool, on one client core:
 
 Until 2026-12-25 this page said 5.1× and 3.7× SQLx, and put mysql_async at 17.1k and 9.5k. The benchmark had left SQLx's ping on without saying so, and gave mysql_async a pool with a minimum of one connection, which kept closing connections and opening them again.
 
-Not measured: a server on another machine (network latency, where pipelining should matter more), writes, more than one client core, MySQL versions other than 8.0.46. Results are in [`bench/results/mysql/`](https://github.com/giong-run/Giong/blob/v1.6.40/bench/results/mysql/README.md).
+Not measured: a server on another machine (network latency, where pipelining should matter more), writes, more than one client core, MySQL versions other than 8.0.46. Results are in [`bench/results/mysql/`](https://github.com/giong-run/Giong/blob/v1.6.41/bench/results/mysql/README.md).
 
 ## Streaming rows
 

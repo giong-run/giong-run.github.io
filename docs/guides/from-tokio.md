@@ -1,6 +1,6 @@
 # Coming from Tokio
 
-> giong 1.6.40 · https://giong.run/docs/guides/from-tokio/ · source: https://github.com/giong-run/Giong/blob/v1.6.40/docs/guides/from-tokio.md
+> giong 1.6.41 · https://giong.run/docs/guides/from-tokio/ · source: https://github.com/giong-run/Giong/blob/v1.6.41/docs/guides/from-tokio.md
 
 What changes when a Tokio service moves to giong: the runtime model, the names, and the crate for each job. Most code keeps its shape; the differences are where tasks run and who owns buffers.
 

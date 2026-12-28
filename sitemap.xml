@@ -23,6 +23,7 @@
   <url><loc>https://giong.run/docs/giong-mcp-server/</loc></url>
   <url><loc>https://giong.run/docs/cli/</loc></url>
   <url><loc>https://giong.run/docs/cli/new/</loc></url>
+  <url><loc>https://giong.run/docs/cli/add/</loc></url>
   <url><loc>https://giong.run/docs/cli/ai/</loc></url>
   <url><loc>https://giong.run/docs/cli/dev/</loc></url>
   <url><loc>https://giong.run/docs/cli/check/</loc></url>
@@ -399,6 +400,7 @@
   <url><loc>https://giong.run/docs/errors/E5049/</loc></url>
   <url><loc>https://giong.run/docs/errors/E5050/</loc></url>
   <url><loc>https://giong.run/docs/errors/E5051/</loc></url>
+  <url><loc>https://giong.run/docs/errors/E5052/</loc></url>
   <url><loc>https://giong.run/docs/errors/E5053/</loc></url>
   <url><loc>https://giong.run/docs/errors/E5054/</loc></url>
   <url><loc>https://giong.run/docs/errors/E5055/</loc></url>
@@ -434,6 +436,7 @@
   <url><loc>https://giong.run/docs/errors/E5086/</loc></url>
   <url><loc>https://giong.run/docs/errors/E5087/</loc></url>
   <url><loc>https://giong.run/docs/errors/E5088/</loc></url>
+  <url><loc>https://giong.run/docs/errors/E5089/</loc></url>
   <url><loc>https://giong.run/docs/errors/E5090/</loc></url>
   <url><loc>https://giong.run/docs/errors/E5091/</loc></url>
   <url><loc>https://giong.run/docs/errors/E5092/</loc></url>

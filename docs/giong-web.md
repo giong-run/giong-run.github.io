@@ -1,13 +1,13 @@
 # giong-web
 
-> giong 1.6.40 · https://giong.run/docs/giong-web/ · source: https://github.com/giong-run/Giong/blob/v1.6.40/giong-web/README.md
+> giong 1.6.41 · https://giong.run/docs/giong-web/ · source: https://github.com/giong-run/Giong/blob/v1.6.41/giong-web/README.md
 
 Routing, middleware and JSON for HTTP services on the [giong](https://giong.run/docs/giong.md) runtime, on top of [`giong-http`](https://giong.run/docs/giong-http.md). A handler is a plain `async fn`; every error, yours or the framework's, is answered as a problem+json body with a stable code (the three answers `giong-http` gives before a request reaches the app are the [exception](#errors)). No macros, no Tokio.
 
 ```toml
 [dependencies]
-giong = "1.6.40"
-giong-web = { version = "1.6.40", features = ["serde"] }
+giong = "1.6.41"
+giong-web = { version = "1.6.41", features = ["serde"] }
 serde = { version = "1", features = ["derive"] }
 ```
 
@@ -77,7 +77,7 @@ fn main() -> std::io::Result<()> {
 
 - **One way to write a handler.** `async fn(Req<S>) -> Result<Response, Error>`, where `S` is the state given to `build`. `?` works on any error type: what the client should know is an `Error` with a status, a code and a detail; anything else becomes a `500` whose cause goes to the log and never to the client.
 - **A panic fails one request, not the connection.** A handler or middleware that panics is answered with a `500` (`GIONG-E1210`) whose logged cause is the panic's message, with the request id and the log line of any other error; the connection, and over HTTP/2 every other request on it, carries on. (With `panic = "abort"` the process still stops.)
-- **Typed parameters.** `req.param::<u64>("id")?` and `req.query_param::<u32>("page")?` parse into any `FromStr` type. A value that does not parse is a `400` naming the parameter, the value and the type expected. With `serde`, `req.query::<T>()` reads the whole query string into a struct and `req.json::<T>()` the body; their string fields are `String`, or `Cow<'a, str>` with `#[serde(borrow)]`, never `&str`, which cannot hold an escaped value (giong-web answers that `500` with a cause that says so, rather than blame the client). Both query APIs follow one strict rule: a key that is read appears once, and the whole query string is valid percent-encoding, or the answer is a `400`.
+- **Typed parameters.** `req.param::<u64>("id")?` and `req.query_param::<u32>("page")?` parse into any `FromStr` type. A value that does not parse is a `400` naming the parameter, the value and the type expected. With `serde`, `req.query::<T>()` reads the whole query string into a struct, `req.json::<T>()` a JSON body and `req.form::<T>()` an HTML form; their string fields are `String`, or `Cow<'a, str>` with `#[serde(borrow)]`, never `&str`, which cannot hold an escaped value (giong-web answers that `500` with a cause that says so, rather than blame the client). Both query APIs follow one strict rule: a key that is read appears once, and the whole query string is valid percent-encoding, or the answer is a `400`.
 - **Routing that answers what it can for you.** Patterns with parameters (`/users/{id}`) and a catch-all (`/files/{*path}`). A literal segment wins over a parameter and a parameter over a catch-all, with backtracking, so `/users/me` and `/users/{id}` live side by side. `HEAD` is answered by the `GET` route, `OPTIONS` and `405` with `Allow` for every path, and a `404` for `/users/` asks "did you mean /users?" when that route exists.
 - **Errors that explain themselves.** Every error answer is an [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem+json body with a code an agent or a client can match on, and the request id when there is one. The codes giong-web uses itself (`GIONG-E1201` to `GIONG-E1218`) each have a page with the cause and the fix in [docs/errors](https://giong.run/docs/errors.md).
 - **Mistakes in the program fail at startup, not on the first request.** Two routes that would answer the same requests, a pattern that is not valid, or middleware settings that cannot work (any origin with credentials) panic with a code and the line that added them.
@@ -149,8 +149,8 @@ async fn file(req: Req<State>) -> Result<Response, Error> {
 | 405 | `GIONG-E1204` | the path has routes, not for this method; `Allow` lists them |
 | 400 | `GIONG-E1205` | a path or query parameter that does not parse |
 | 500 | `GIONG-E1206` | the handler asked for a parameter its route does not have (a bug: the cause names the route) |
-| 400, 422 | `GIONG-E1207` | a JSON body that is not JSON (`400`) or does not fit the type (`422`) |
-| 415 | `GIONG-E1208` | a body that should be JSON and has another `Content-Type` |
+| 400, 422 | `GIONG-E1207` | a JSON body that is not JSON, or a form that is not valid percent-encoding (`400`); one that does not fit the type (`422`) |
+| 415 | `GIONG-E1208` | a body that should be JSON or a form and has another `Content-Type` |
 | 503 | `GIONG-E1209` | `Timeout` ran out |
 | 500 | `GIONG-E1210` | the handler failed, or a handler or middleware panicked; the cause is logged, never sent |
 | 503 | `GIONG-E1211` | a database or service the handler needs cannot be reached (giong's connect, timeout and pool errors); `Retry-After: 1`. A statement the database cancelled at its own statement timeout (`GIONG-E3004`) is not among them: it is a `500` |
@@ -204,7 +204,7 @@ impl<S: 'static> Middleware<S> for RequireAuth {
 level 1, on bodies of 1.4 to 16 KiB, it takes 12% to 60% less time per body than
 miniz_oxide, which it replaced, with output of the same size or smaller (4 bytes
 larger in one of ten cases)
-([bench/results/web-fast-gzip/giong-flate](https://github.com/giong-run/Giong/blob/v1.6.40/bench/results/web-fast-gzip/giong-flate/README.md)).
+([bench/results/web-fast-gzip/giong-flate](https://github.com/giong-run/Giong/blob/v1.6.41/bench/results/web-fast-gzip/giong-flate/README.md)).
 
 With the `fast-gzip` feature, `Compression` gzips bodies of up to 16 KiB at
 level 1 (the default) with libdeflate, a C library, in one call. That takes
@@ -213,7 +213,7 @@ output is 14% to 36% smaller (same measurement). Measured as a whole service
 against miniz_oxide, before giong-flate replaced it, it was 31% less CPU per
 request and 46% more requests per second on one worker (43.5% on four) for an
 8 KiB JSON response, with the same answers
-([bench/results/web-fast-gzip](https://github.com/giong-run/Giong/blob/v1.6.40/bench/results/web-fast-gzip/README.md)).
+([bench/results/web-fast-gzip](https://github.com/giong-run/Giong/blob/v1.6.41/bench/results/web-fast-gzip/README.md)).
 Larger bodies and other levels keep giong-flate, which yields between 64 KiB
 chunks. The feature needs a C compiler to build, and each worker
 keeps one libdeflate compressor and a 16 KiB output buffer.
@@ -226,7 +226,7 @@ A log line:
 
 A request dropped before its response is ready (the client reset its HTTP/2 stream, or a `Timeout` layered outside the logger gave up) gets a line too, at the drop, with `"event":"request cancelled"`, `"status":null` and the time until then; `Trace` ends its span with a `request cancelled` event.
 
-The log thread batches lines every 10 ms. When it falls behind by more than 1 MiB per worker, lines are dropped and counted in a `log_dropped` line, instead of the workers waiting or memory growing. Once written, a worker's buffer shrinks back to 64 KiB, and a thread's buffer goes when the thread ends. A path or query string longer than 4 KiB is cut, ending `...(+N bytes)`. `giong_web::flush_logs()` waits for what is queued (up to 2 s); dropping an `App` calls it.
+The log thread batches lines every 10 ms. When it falls behind by more than 1 MiB per worker, lines are dropped and counted in a `log_dropped` line, instead of the workers waiting or memory growing. Once written, a worker's buffer shrinks back to 64 KiB, and a thread's buffer goes when the thread ends. While the process can start no thread (a container at its PID limit), the worker writes each line itself, and then does wait for whoever reads the log; the log thread starts with the first line that can start it. A path or query string longer than 4 KiB is cut, ending `...(+N bytes)`. `giong_web::flush_logs()` waits for what is queued (up to 2 s); dropping an `App` calls it.
 
 ## Traces to OpenTelemetry
 
@@ -322,6 +322,35 @@ let app = Router::new().get("/events", events).nest("/api", uploads).build(());
 
 ## Forms and uploads
 
+`req.form::<T>()` (feature `serde`) reads what an HTML `<form method="post">` sends (`application/x-www-form-urlencoded`) into a struct:
+
+```rust
+use std::time::Duration;
+use giong_web::{Error, Req, Response, SetCookie};
+
+#[derive(serde::Deserialize)]
+struct Login {
+    user: String,
+    password: String,
+    #[serde(default)]
+    remember: bool, // a checkbox: `on` when checked, absent when not
+}
+
+async fn login(req: Req) -> Result<Response, Error> {
+    let form: Login = req.form()?;
+    let session = open_session(&form.user, &form.password)
+        .ok_or_else(|| Error::unauthorized("bad_login", "unknown user or wrong password"))?;
+    let mut cookie = SetCookie::new("session", session);
+    if form.remember {
+        cookie = cookie.max_age(Duration::from_secs(30 * 24 * 3600));
+    }
+    Ok(Response::redirect(303, "/").cookie(cookie))
+}
+# fn open_session(_: &str, _: &str) -> Option<String> { None }
+```
+
+A form of another type is `415` (`GIONG-E1208`), one with broken percent-encoding `400` and one that does not fit the type `422` (both `GIONG-E1207`), each naming the field. As in a query string, a field that is read appears once; for fields that may repeat (checkboxes that share a name), read the form as `Vec<(String, String)>`.
+
 `req.multipart()` reads a `multipart/form-data` body one part at a time, and each part's data as it arrives. On a route of a router with `stream_bodies(max)`, the upload comes off the connection as the handler reads it; elsewhere, from the body already received (within the server's `max_body_size`).
 
 ```rust,no_run
@@ -344,6 +373,12 @@ async fn upload(req: Req) -> Result<Response, Error> {
 ```
 
 `field.file_name()` is only the last component of what the client sent (after its last `/` or `\`; empty for `.` and `..`). Limits (`MultipartLimits`, through `req.multipart_with(..)`): 1,000 parts, 1 MiB for a field that is not a file, 8 KiB of header fields per part, files bounded by the route's limit. A malformed form is answered `400` with `GIONG-E1214`, one past a limit `413` with `GIONG-E1215`, one that is not a form `415` with `GIONG-E1208`. A part left unread is skipped by the next `next_field()`.
+
+## Redirects and cookies
+
+`Response::redirect(303, "/orders/7")` answers a form so that reloading the page does not send it again; `302` and `307` redirect for now, `301` and `308` for good. What no URL can hold is percent-encoded, so a location from the request cannot start a header of its own. It can still name another site: take a `?next=` only when it starts with one `/`.
+
+`req.cookie("session")` reads a cookie. `Response::cookie(SetCookie::new("session", id))` sets one, and unless told otherwise it is `HttpOnly`, `Secure`, `SameSite=Lax`, for the whole site and gone when the browser closes; `SetCookie::removal("session")` takes it away. A value a cookie cannot hold is an error (`SetCookie::try_new`, `GIONG-E1119`), and a combination browsers would drop without a word (`SameSite=None` without `Secure`, a `__Host-` name with a `Domain`) panics where it is sent. Cookies are neither signed nor encrypted: put a random session id in one, not data.
 
 ## Logins with JSON Web Tokens
 
@@ -371,7 +406,7 @@ let api = Router::new()
     .layer(Jwt::new(keys).issuer("https://auth.example.com/").audience("orders-api"));
 ```
 
-The key decides the algorithm, never the token: `EdDSA`, `ES256`, `ES384`, `RS256`/`384`/`512`, `PS256`/`384`/`512` and `HS256`/`384`/`512` are checked with ring (`ES384` with giong-tls's own P-384: on x86-64 with BMI2 and ADX, a token is checked 1.24 to 1.35 times as fast as by jsonwebtoken on aws-lc-rs), each only with a key made for it, so `alg: none` and HMAC signed with a public key are refused. A token must be at most 8 KiB, carry an `exp` that has not passed, and match the issuer and audience set; `nbf` and `iat` are checked when present, with 60 s of leeway (`.leeway(..)`). A missing or bad token is answered `401` with `GIONG-E1217`, the check that failed in the detail and `WWW-Authenticate: Bearer`. `.optional()` lets requests without a token through, for routes that serve everyone. A token let in once is remembered on that worker, as a keyed hash, so its next requests skip the signature check (27 to 184 µs, depending on the algorithm) and no other: a request then costs 1.1 to 1.6 µs of verification ([results](https://github.com/giong-run/Giong/blob/v1.6.40/bench/results/web-jwt-remembered/README.md)). HMAC tokens are not remembered. Keys that cannot be used (RSA under 2,048 bits, a curve not supported, a private key given as the public one) are refused when added, with `GIONG-E1220`. Fetching a JWK Set from the issuer's URL and refreshing it is not built in yet: fetch it with giong-http's client at startup.
+The key decides the algorithm, never the token: `EdDSA`, `ES256`, `ES384`, `RS256`/`384`/`512`, `PS256`/`384`/`512` and `HS256`/`384`/`512` are checked with ring (`ES384` with giong-tls's own P-384: on x86-64 with BMI2 and ADX, a token is checked 1.24 to 1.35 times as fast as by jsonwebtoken on aws-lc-rs), each only with a key made for it, so `alg: none` and HMAC signed with a public key are refused. A token must be at most 8 KiB, carry an `exp` that has not passed, and match the issuer and audience set; `nbf` and `iat` are checked when present, with 60 s of leeway (`.leeway(..)`). A missing or bad token is answered `401` with `GIONG-E1217`, the check that failed in the detail and `WWW-Authenticate: Bearer`. `.optional()` lets requests without a token through, for routes that serve everyone. A token let in once is remembered on that worker, as a keyed hash, so its next requests skip the signature check (27 to 184 µs, depending on the algorithm) and no other: a request then costs 1.1 to 1.6 µs of verification ([results](https://github.com/giong-run/Giong/blob/v1.6.41/bench/results/web-jwt-remembered/README.md)). HMAC tokens are not remembered. Keys that cannot be used (RSA under 2,048 bits, a curve not supported, a private key given as the public one) are refused when added, with `GIONG-E1220`. Fetching a JWK Set from the issuer's URL and refreshing it is not built in yet: fetch it with giong-http's client at startup.
 
 ## Testing
 
@@ -428,10 +463,10 @@ With middleware:
 
 - **1.3 times axum on small JSON answers, 1.8 times on the list of users, 1.9 to 2.3 times with middleware.** The routes, the parameters and serde cost giong-web about 5% against giong-http's bare handler on `/json`. giong-http's `/users` is faster because it writes its JSON by hand, without serde or the 200 small strings the handler builds; giong-web and axum run the same handler.
 - **`/compute` is the handler's time,** the same for both within noise (giong-web's range 3.66–4.01k, axum's 3.58–4.07k). Its p99 is higher on giong-web (22.9 against 18.5 ms), as it is on giong-http (24.2 ms). Our guess, not measured: a worker runs every ready request before it reads its sockets again, so when each costs 250 µs of CPU, some wait for a whole batch.
-- **Pipelined requests** (16 per write): axum's 18k does not show its speed. `axum::serve` leaves Nagle's algorithm on, and 800 requests in flight at 18k a second is 44 ms a batch, the length of a delayed ACK. With `TCP_NODELAY` set on its connections axum answers 133.8k, in a run where giong-http's bare handler answers 1.80M ([2026-12-25](https://github.com/giong-run/Giong/blob/v1.6.40/bench/results/pipelined-nodelay/summary.txt)). giong-http reads a pipeline and answers it as a batch.
+- **Pipelined requests** (16 per write): axum's 18k does not show its speed. `axum::serve` leaves Nagle's algorithm on, and 800 requests in flight at 18k a second is 44 ms a batch, the length of a delayed ACK. With `TCP_NODELAY` set on its connections axum answers 133.8k, in a run where giong-http's bare handler answers 1.80M ([2026-12-25](https://github.com/giong-run/Giong/blob/v1.6.41/bench/results/pipelined-nodelay/summary.txt)). giong-http reads a pipeline and answers it as a batch.
 - Resident memory after the run: 6.6 MB for giong-web, 5.2 MB for axum.
 
-HTTPS and a database behind the handlers are measured with the [example REST API](https://github.com/giong-run/Giong/blob/v1.6.40/examples/rest-api/README.md#performance). Not measured yet: several cores, and middleware one at a time. Results are in `bench/results/web/`.
+HTTPS and a database behind the handlers are measured with the [example REST API](https://github.com/giong-run/Giong/blob/v1.6.41/examples/rest-api/README.md#performance). Not measured yet: several cores, and middleware one at a time. Results are in `bench/results/web/`.
 
 ## Features
 
@@ -439,16 +474,16 @@ HTTPS and a database behind the handlers are measured with the [example REST API
 |---|---|
 | `serde` | `req.json::<T>()`, `req.query::<T>()` and `json(status, &value)`, through serde and giong-json (strict: a repeated key, nesting past 128 or a float too large is refused) |
 | `tls` | `Server::serve_tls`, through giong-http: HTTP/2 or HTTP/1.1, as ALPN picks |
-| `websocket` | `giong_web::websocket`, giong-http's WebSocket: a route answers with `websocket::upgrade(req.http(), &config, \|ws\| ...)` (see [its section](https://github.com/giong-run/Giong/blob/v1.6.40/giong-http/README.md#websocket)) |
+| `websocket` | `giong_web::websocket`, giong-http's WebSocket: a route answers with `websocket::upgrade(req.http(), &config, \|ws\| ...)` (see [its section](https://github.com/giong-run/Giong/blob/v1.6.41/giong-http/README.md#websocket)) |
 | `tracing` | `middleware::Trace`, through `tracing` 0.1 |
 | `jwt` | `middleware::Jwt`, `giong_web::jwt::JwtKeys`, `req.claims::<T>()` and `req.subject()`: bearer tokens checked with ring and giong-tls's own P-384 (implies `serde`) |
 | `otlp` | `middleware::Otlp` and `giong_web::otlp::TraceContext`: OpenTelemetry traces over OTLP/HTTP, through giong-http's client and giong-proto |
 
-Apps are served over HTTP/2 as well as HTTP/1.1, with nothing to change: giong-http turns each HTTP/2 stream into the request a handler already knows (see [its HTTP/2 section](https://github.com/giong-run/Giong/blob/v1.6.40/giong-http/README.md#http2)). Over TLS, ALPN picks the protocol; without TLS, a client that knows the server speaks HTTP/2 (prior knowledge) gets it on the same port.
+Apps are served over HTTP/2 as well as HTTP/1.1, with nothing to change: giong-http turns each HTTP/2 stream into the request a handler already knows (see [its HTTP/2 section](https://github.com/giong-run/Giong/blob/v1.6.41/giong-http/README.md#http2)). Over TLS, ALPN picks the protocol; without TLS, a client that knows the server speaks HTTP/2 (prior knowledge) gets it on the same port.
 
 ## Not there yet
 
-Cookies and sessions, serving static files, and compressions other than gzip. The crate has had no independent security audit.
+Sessions and signed cookies, serving static files, and compressions other than gzip. The crate has had no independent security audit.
 
 ## Tests
 

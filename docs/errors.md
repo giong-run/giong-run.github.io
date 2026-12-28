@@ -1,6 +1,6 @@
 # Error codes
 
-> giong 1.6.40 · https://giong.run/docs/errors/ · source: https://github.com/giong-run/Giong/blob/v1.6.40/docs/errors/README.md
+> giong 1.6.41 · https://giong.run/docs/errors/ · source: https://github.com/giong-run/Giong/blob/v1.6.41/docs/errors/README.md
 
 Every error giong raises itself starts with a code and ends with a link to its page here:
 
@@ -489,6 +489,7 @@ The `giong` command reports `GIONG-E5000` to `GIONG-E5099`. Its findings can als
 | [GIONG-E5049](https://giong.run/docs/errors/E5049.md) | `DbStartFailed` | the database container could not start |
 | [GIONG-E5050](https://giong.run/docs/errors/E5050.md) | `RecordSecret` | a recorded value looks like a secret |
 | [GIONG-E5051](https://giong.run/docs/errors/E5051.md) | `DashboardToken` | the dashboard refused a request without its token |
+| [GIONG-E5052](https://giong.run/docs/errors/E5052.md) | `BuildSandbox` | the build sandbox cannot be used here |
 | [GIONG-E5053](https://giong.run/docs/errors/E5053.md) | `DashboardPortInUse` | the dashboard's port is in use |
 | [GIONG-E5054](https://giong.run/docs/errors/E5054.md) | `DashboardFailed` | the dashboard could not do what the page asked |
 | [GIONG-E5055](https://giong.run/docs/errors/E5055.md) | `WorkerBlocked` | a worker of the service is stuck in one task |
@@ -524,6 +525,7 @@ The `giong` command reports `GIONG-E5000` to `GIONG-E5099`. Its findings can als
 | [GIONG-E5086](https://giong.run/docs/errors/E5086.md) | `TestTimeout` | the tests took longer than the time limit |
 | [GIONG-E5087](https://giong.run/docs/errors/E5087.md) | `GitInitFailed` | git init failed in the new project |
 | [GIONG-E5088](https://giong.run/docs/errors/E5088.md) | `DotenvBuildSetting` | .env sets a cargo or rustc setting |
+| [GIONG-E5089](https://giong.run/docs/errors/E5089.md) | `BuildRefused` | the build sandbox refused what a crate did at build time |
 | [GIONG-E5090](https://giong.run/docs/errors/E5090.md) | `GiongOutdated` | a newer giong release is out |
 | [GIONG-E5091](https://giong.run/docs/errors/E5091.md) | `GiongMixed` | the project's giong crates are on different releases |
 | [GIONG-E5092](https://giong.run/docs/errors/E5092.md) | `CliOutdated` | this giong command is older than the newest release |

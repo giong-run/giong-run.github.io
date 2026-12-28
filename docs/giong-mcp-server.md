@@ -1,6 +1,6 @@
 # giong-mcp-server
 
-> giong 1.6.40 · https://giong.run/docs/giong-mcp-server/ · source: https://github.com/giong-run/Giong/blob/v1.6.40/giong-mcp-server/README.md
+> giong 1.6.41 · https://giong.run/docs/giong-mcp-server/ · source: https://github.com/giong-run/Giong/blob/v1.6.41/giong-mcp-server/README.md
 
 Write [MCP](https://modelcontextprotocol.io) servers on the [giong](https://giong.run/docs/giong.md) runtime: a tool that AI agents call is one `async fn`, and so is a prompt or a resource.
 
@@ -8,9 +8,9 @@ Write [MCP](https://modelcontextprotocol.io) servers on the [giong](https://gion
 
 ```toml
 [dependencies]
-giong = "1.6.40"
-giong-http = "1.6.40"
-giong-mcp-server = "1.6.40"
+giong = "1.6.41"
+giong-http = "1.6.41"
+giong-mcp-server = "1.6.41"
 serde = { version = "1", features = ["derive"] }
 ```
 
@@ -59,7 +59,7 @@ fn main() -> std::io::Result<()> {
 }
 ```
 
-For a client that starts the program itself, `main` is `giong::block_on(async { app().serve_stdio().await })`. In a service with routes of its own, `app.handle(request)` answers one request; [examples/weather.rs](https://github.com/giong-run/Giong/blob/v1.6.40/giong-mcp-server/examples/weather.rs) does both.
+For a client that starts the program itself, `main` is `giong::block_on(async { app().serve_stdio().await })`. In a service with routes of its own, `app.handle(request)` answers one request; [examples/weather.rs](https://github.com/giong-run/Giong/blob/v1.6.41/giong-mcp-server/examples/weather.rs) does both.
 
 ## What a model reads
 
@@ -189,7 +189,7 @@ The log is one JSON line on standard error. A database's error may name hosts, f
 | 2026-07-28 | each request stands alone: any worker, process or machine may answer it |
 | 2025-11-25, 2025-06-18, 2025-03-26 | clients that begin with `initialize`; no session is kept for them either |
 
-Both are answered on the same address, and handlers do not see which one a client speaks. `scripts/mcp-conformance.sh` runs MCP's official conformance suite against [an example](https://github.com/giong-run/Giong/blob/v1.6.40/giong-mcp-server/examples/conformance.rs): every scenario about tools, prompts, resources and questions to the user passes for 2026-07-28 unless it also asks for `sampling` or `roots`, and for 2025-11-25 those about tools, prompts and resources but the two that need a session, and [conformance/](https://github.com/giong-run/Giong/blob/v1.6.40/giong-mcp-server/conformance) lists the ones that ask for what this crate does not have.
+Both are answered on the same address, and handlers do not see which one a client speaks. `scripts/mcp-conformance.sh` runs MCP's official conformance suite against [an example](https://github.com/giong-run/Giong/blob/v1.6.41/giong-mcp-server/examples/conformance.rs): every scenario about tools, prompts, resources and questions to the user passes for 2026-07-28 unless it also asks for `sampling` or `roots`, and for 2025-11-25 those about tools, prompts and resources but the two that need a session, and [conformance/](https://github.com/giong-run/Giong/blob/v1.6.41/giong-mcp-server/conformance) lists the ones that ask for what this crate does not have.
 
 ## Who may call
 
@@ -206,7 +206,7 @@ One small tool called over HTTP, against rmcp 3.17.0 (the official Rust library,
 | 2026-07-28 | 217,647 vs 35,926 | 9.2 vs 52.3 µs | 6.9 vs 14.3 MB |
 | 2025-11-25 | 276,446 vs 44,386 | 7.2 vs 42.3 µs | 6.9 vs 14.0 MB |
 
-The tool only adds two numbers: work that a real tool does costs the same on both, so the whole gains less. Method, raw data and caveats: [bench/results/mcp](https://github.com/giong-run/Giong/blob/v1.6.40/bench/results/mcp/README.md).
+The tool only adds two numbers: work that a real tool does costs the same on both, so the whole gains less. Method, raw data and caveats: [bench/results/mcp](https://github.com/giong-run/Giong/blob/v1.6.41/bench/results/mcp/README.md).
 
 ## Limits
 
