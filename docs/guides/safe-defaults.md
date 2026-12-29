@@ -1,6 +1,6 @@
 # Safe defaults of the dev kit
 
-> giong 1.6.42 · https://giong.run/docs/guides/safe-defaults/ · source: https://github.com/giong-run/Giong/blob/v1.6.42/docs/guides/safe-defaults.md
+> giong 1.6.43 · https://giong.run/docs/guides/safe-defaults/ · source: https://github.com/giong-run/Giong/blob/v1.6.43/docs/guides/safe-defaults.md
 
 The `giong` command runs code, holds secrets and opens ports on the machine you work on. It is built so that the default is the safe choice, and every way out of it is a flag you type. This page lists each default, what it protects and how to change it.
 
@@ -24,7 +24,7 @@ Each `giong dashboard` or `giong dev --ui` makes a random token, printed as part
 
 ## A new project's dependencies build in a sandbox, on Linux
 
-Build scripts and procedural macros of dependencies run on your machine while a project is built. Where the sandbox works (Linux 5.19 or newer, on x86-64 or arm64), `giong new` writes `build-sandbox = true` into the project's `Cargo.toml`; elsewhere, and in a member of a workspace, where the line of the root decides, the line is a comment. With it on, under `giong check`, `test`, `dev`, `fix`, `bench` and `image` that code then has no network and does not see your home directory, and a crate that tries fails the build with `GIONG-E5089`. `--no-sandbox` turns it off for one build, `GIONG_BUILD_SANDBOX=0` for a machine, and `false` in `Cargo.toml` for the project. An existing project has it off until it gets the line. What it covers and what it does not: [the build sandbox](https://github.com/giong-run/Giong/blob/v1.6.42/giong-cli/README.md#the-build-sandbox).
+Build scripts and procedural macros of dependencies run on your machine while a project is built. Where the sandbox works (Linux 5.19 or newer, on x86-64 or arm64), `giong new` writes `build-sandbox = true` into the project's `Cargo.toml`; elsewhere, and in a member of a workspace, where the line of the root decides, the line is a comment. With it on, under `giong check`, `test`, `dev`, `fix`, `bench` and `image` that code then has no network and does not see your home directory, and a crate that tries fails the build with `GIONG-E5089`. `--no-sandbox` turns it off for one build, `GIONG_BUILD_SANDBOX=0` for a machine, and `false` in `Cargo.toml` for the project. An existing project has it off until it gets the line. What it covers and what it does not: [the build sandbox](https://github.com/giong-run/Giong/blob/v1.6.43/giong-cli/README.md#the-build-sandbox).
 
 ## Agents read; they change things only when you allow it
 
