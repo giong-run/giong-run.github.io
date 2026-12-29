@@ -1,6 +1,6 @@
 # Error codes
 
-> giong 1.6.41 · https://giong.run/docs/errors/ · source: https://github.com/giong-run/Giong/blob/v1.6.41/docs/errors/README.md
+> giong 1.6.42 · https://giong.run/docs/errors/ · source: https://github.com/giong-run/Giong/blob/v1.6.42/docs/errors/README.md
 
 Every error giong raises itself starts with a code and ends with a link to its page here:
 
@@ -220,6 +220,9 @@ renumbered, and its page stays when it is no longer raised.
 | [GIONG-E1219](https://giong.run/docs/errors/E1219.md) | `WebOtlpExport` | cannot export traces to the collector |
 | [GIONG-E1220](https://giong.run/docs/errors/E1220.md) | `WebJwtKey` | invalid key for checking tokens |
 | [GIONG-E1221](https://giong.run/docs/errors/E1221.md) | `WebOtlpConfig` | invalid OpenTelemetry setting |
+| [GIONG-E1222](https://giong.run/docs/errors/E1222.md) | `WebNoSuchFile` | no such file |
+| [GIONG-E1223](https://giong.run/docs/errors/E1223.md) | `WebRangeNotSatisfiable` | the range is past the end of the file |
+| [GIONG-E1224](https://giong.run/docs/errors/E1224.md) | `WebFileChanged` | the file has changed |
 
 ## giong-mcp
 

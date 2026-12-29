@@ -1,6 +1,6 @@
 # giong
 
-> giong 1.6.41 · https://giong.run/docs/giong/ · source: https://github.com/giong-run/Giong/blob/v1.6.41/README.md
+> giong 1.6.42 · https://giong.run/docs/giong/ · source: https://github.com/giong-run/Giong/blob/v1.6.42/README.md
 
 giong is an async runtime for Rust services, with one thread per core (a worker) on io_uring, and
 the crates a service needs on top of it: HTTP/1.1 to HTTP/3, TLS, gRPC, PostgreSQL, MySQL, Redis,
@@ -27,7 +27,8 @@ giong dev stop
 ```
 
 It needs [Rust](https://rustup.rs) 1.89 or newer and nothing else: no database and no container to
-start. `giong image` then builds a container image without Docker, and `--push` sends it to a
+start. `giong add redis` puts Redis into the project later, or PostgreSQL or MySQL into one without
+a database. `giong image` builds a container image without Docker, and `--push` sends it to a
 registry. Every other command is in [giong-cli](https://giong.run/docs/cli.md).
 
 Without the command, giong is a library like any other:
@@ -70,7 +71,7 @@ fn main() -> std::io::Result<()> {
 ```
 
 Next: [best practices](https://giong.run/docs/best-practices.md) for the shape of a service, [coming from
-Tokio](https://giong.run/docs/guides/from-tokio.md), or a [whole service](https://github.com/giong-run/Giong/blob/v1.6.41/examples/rest-api/README.md) with
+Tokio](https://giong.run/docs/guides/from-tokio.md), or a [whole service](https://github.com/giong-run/Giong/blob/v1.6.42/examples/rest-api/README.md) with
 PostgreSQL, a Redis cache and HTTPS.
 
 ## Why giong
@@ -85,6 +86,12 @@ src/users.rs:145:5: warning GIONG-E5006: std::thread::sleep blocks the worker in
   giong::spawn_blocking(|| ...).await; this check reads the source, so ignore it if this code
   never runs on a worker
 ```
+
+**A build script cannot read your keys.** A build runs programs that strangers wrote: the build
+script of every dependency, and every macro. On Linux 5.19 or newer, `giong` builds a new project in
+[a sandbox](https://github.com/giong-run/Giong/blob/v1.6.42/giong-cli/README.md#the-build-sandbox) where they have no network and see neither your
+home directory nor your `.env`, and it names the crate that tries. A project you already have
+switches it on with one line. It stops what happens at build time, not what the finished program does.
 
 **The service answers questions.** [giong-mcp](https://giong.run/docs/giong-mcp.md) lets a coding agent look
 inside a running service: which task blocks a worker and the line that spawned it, which tasks
@@ -118,23 +125,24 @@ Against the Tokio crate that each giong crate replaces, one core per side:
 
 | | giong | the other | |
 |---|---|---|---|
-| **Memory per idle HTTP/2 connection**, lower is better | 2.7 KiB (giong-http) | 23.8 KiB (axum) | **8.8×** less, [bench/h2.sh](https://github.com/giong-run/Giong/blob/v1.6.41/bench/h2.sh) |
-| **File reads**, 4 KiB reads/s, cached | 1.21M (giong::fs) | 158k (Tokio, spawn_blocking) | **7.7×**, [bench/fs.sh](https://github.com/giong-run/Giong/blob/v1.6.41/bench/fs.sh) |
-| **HTTP/2 over TLS**, requests/s, 27-byte answers, bare metal | 1.66M (giong-http) | 347k (axum) | **4.8×**, [bench/h2.sh](https://github.com/giong-run/Giong/blob/v1.6.41/bench/h2.sh) |
-| **PostgreSQL**, statements/s, one row by key | 390.6k (giong-postgres) | 125.1k (tokio-postgres, deadpool) | **3.1×**, [bench/postgres.sh](https://github.com/giong-run/Giong/blob/v1.6.41/bench/postgres.sh) |
-| **MySQL**, statements/s, one row by key | 185.8k (giong-mysql) | 117.0k (mysql_async) | **1.6×**, [bench/mysql.sh](https://github.com/giong-run/Giong/blob/v1.6.41/bench/mysql.sh) |
-| **gRPC**, 100-byte unary calls/s, tonic's client | 259.0k (giong-grpc) | 172.8k (tonic) | **1.5×**, [bench/grpc.sh](https://github.com/giong-run/Giong/blob/v1.6.41/bench/grpc.sh) |
-| **HTTPS**, requests/s, 27-byte answers, bare metal | 393.2k (giong-http + giong-tls) | 304.2k (axum + rustls) | **1.3×**, [bench/tls.sh](https://github.com/giong-run/Giong/blob/v1.6.41/bench/tls.sh) |
-| **HTTP/3**, requests/s, 27-byte answers, bare metal | 395.7k (giong-http) | 307.6k (h3 on quinn) | **1.3×**, [raw results](https://github.com/giong-run/Giong/blob/v1.6.41/bench/results/bare-metal-epyc-4345p/linux-7.0/1.5.x/README.md) |
-| **Routing and JSON**, requests/s | 152.5k (giong-web) | 118.3k (axum) | **1.3×**, [bench/web.sh](https://github.com/giong-run/Giong/blob/v1.6.41/bench/web.sh) |
-| **Redis**, GETs/s, at half the CPU per command | 640k (giong-redis) | 492k (redis-rs) | **1.3×**, [bench/redis.sh](https://github.com/giong-run/Giong/blob/v1.6.41/bench/redis.sh) |
+| **Memory per idle HTTP/2 connection**, lower is better | 2.7 KiB (giong-http) | 23.8 KiB (axum) | **8.8×** less, [bench/h2.sh](https://github.com/giong-run/Giong/blob/v1.6.42/bench/h2.sh) |
+| **File reads**, 4 KiB reads/s, cached | 1.21M (giong::fs) | 158k (Tokio, spawn_blocking) | **7.7×**, [bench/fs.sh](https://github.com/giong-run/Giong/blob/v1.6.42/bench/fs.sh) |
+| **HTTP/2 over TLS**, requests/s, 27-byte answers, bare metal | 1.66M (giong-http) | 347k (axum) | **4.8×**, [bench/h2.sh](https://github.com/giong-run/Giong/blob/v1.6.42/bench/h2.sh) |
+| **PostgreSQL**, statements/s, one row by key | 390.6k (giong-postgres) | 125.1k (tokio-postgres, deadpool) | **3.1×**, [bench/postgres.sh](https://github.com/giong-run/Giong/blob/v1.6.42/bench/postgres.sh) |
+| **Uploads**, 900 KB bodies/s, read whole | 13.9k (giong-web) | 5.8k (axum) | **2.4×**, [raw results](https://github.com/giong-run/Giong/blob/v1.6.42/bench/results/request-bodies/README.md) |
+| **MySQL**, statements/s, one row by key | 185.8k (giong-mysql) | 117.0k (mysql_async) | **1.6×**, [bench/mysql.sh](https://github.com/giong-run/Giong/blob/v1.6.42/bench/mysql.sh) |
+| **gRPC**, 100-byte unary calls/s, tonic's client | 259.0k (giong-grpc) | 172.8k (tonic) | **1.5×**, [bench/grpc.sh](https://github.com/giong-run/Giong/blob/v1.6.42/bench/grpc.sh) |
+| **HTTPS**, requests/s, 27-byte answers, bare metal | 393.2k (giong-http + giong-tls) | 304.2k (axum + rustls) | **1.3×**, [bench/tls.sh](https://github.com/giong-run/Giong/blob/v1.6.42/bench/tls.sh) |
+| **HTTP/3**, requests/s, 27-byte answers, bare metal | 395.7k (giong-http) | 307.6k (h3 on quinn) | **1.3×**, [raw results](https://github.com/giong-run/Giong/blob/v1.6.42/bench/results/bare-metal-epyc-4345p/linux-7.0/1.5.x/README.md) |
+| **Routing and JSON**, requests/s | 152.5k (giong-web) | 118.3k (axum) | **1.3×**, [bench/web.sh](https://github.com/giong-run/Giong/blob/v1.6.42/bench/web.sh) |
+| **Redis**, GETs/s, at half the CPU per command | 640k (giong-redis) | 492k (redis-rs) | **1.3×**, [bench/redis.sh](https://github.com/giong-run/Giong/blob/v1.6.42/bench/redis.sh) |
 
 </details>
 
 In the HTTP/2 and HTTPS rows axum has a router and serialises with serde, and giong-http returns a
-fixed string; the routing row compares like with like. On 8 KB answers HTTP/2 is 2.4 times axum and
-HTTP/3 level with quinn. deadpool gives every statement a connection of its own; giong-postgres
-sends the statements of 64 tasks over 3.
+fixed string; the upload and routing rows compare like with like. On 8 KB answers HTTP/2 is 2.4
+times axum and HTTP/3 level with quinn. deadpool gives every statement a connection of its own;
+giong-postgres sends the statements of 64 tasks over 3.
 
 **Where giong loses:**
 
@@ -143,11 +151,15 @@ sends the statements of 64 tasks over 3.
   `Server::rescue_after`, which costs throughput and is off by default.
 - On one core Monoio is level over 64 connections and ahead over 16: giong serves 6 to 9% fewer
   1 KB answers, 9 to 10% fewer 1 KB uploads and up to 7% fewer 16 KB answers, depending on
-  Monoio's io_uring settings ([all three measured](https://github.com/giong-run/Giong/blob/v1.6.41/bench/results/monoio-rings/README.md)).
+  Monoio's io_uring settings ([all three measured](https://github.com/giong-run/Giong/blob/v1.6.42/bench/results/monoio-rings/README.md)).
 - One PostgreSQL connection shared by every task is 6% behind tokio-postgres, unless
   `Config::gather_answers` is on.
 - An HTTP answer written by hand straight onto Tokio's sockets beats giong-http, 518k requests/s
   against 488k on one bare-metal core.
+- Bodies sent in pieces over HTTP/1.1 are slower than with axum: on Linux
+  [answers](https://github.com/giong-run/Giong/blob/v1.6.42/bench/results/downloads/README.md) by 3 to 22% and
+  [uploads](https://github.com/giong-run/Giong/blob/v1.6.42/bench/results/request-bodies/README.md) by up to 17%. Over HTTP/1.1 giong-http's client
+  gets answers of 900 KB 11% slower than reqwest.
 - Bun holds an idle WebSocket in less memory (0.99 KB against 1.25) and broadcasts bursts about
   twice as fast.
 - Quinn is faster over QUIC on one bare-metal core: 14.8 Gbit/s against 10.5 in bulk, and 680k small
@@ -166,7 +178,7 @@ Eighteen crates, released together under one version number:
 | Crate | What it gives you | Instead of |
 |---|---|---|
 | [`giong`](https://giong.run/docs/api.md) | The runtime: tasks, TCP, UDP, Unix sockets, files, timers, DNS, locks, channels, processes, signals | tokio |
-| [`giong-web`](https://giong.run/docs/giong-web.md) | Router, middleware, JSON, uploads, JWT, rate limits, metrics, traces | axum, tower-http |
+| [`giong-web`](https://giong.run/docs/giong-web.md) | Router, middleware, JSON, forms, uploads, JWT, rate limits, metrics, traces | axum, tower-http |
 | [`giong-http`](https://giong.run/docs/giong-http.md) | HTTP/1.1, HTTP/2 and HTTP/3, server and client, and WebSocket | hyper, reqwest, h3 |
 | [`giong-tls`](https://giong.run/docs/giong-tls.md) | TLS 1.2 and 1.3, post-quantum by default, no OpenSSL | tokio-rustls |
 | [`giong-grpc`](https://giong.run/docs/giong-grpc.md), [`giong-grpc-build`](https://giong.run/docs/giong-grpc-build.md) | gRPC servers and clients, generated without `protoc` | tonic |
@@ -229,11 +241,12 @@ claude mcp add --transport http giong http://127.0.0.1:7777/mcp \
 | Tested on | six kernels from 5.15 to 6.18, x86-64 and arm64 | macOS 15 and 26, Apple Silicon | Windows Server 2022 and 2025 |
 | Use it for | production | developing on a Mac | services that have to run there |
 
-Every crate runs on all three. Linux is where giong is tuned and measured most. On an M4 Mac it is
-level with Tokio or ahead with one worker, and about 5% behind with four on a full machine
-([numbers](https://github.com/giong-run/Giong/blob/v1.6.41/docs/BENCHMARKS.md#macos)); the first numbers for Windows come from shared virtual
-machines ([numbers](https://github.com/giong-run/Giong/blob/v1.6.41/docs/BENCHMARKS.md#windows)). Some features are Linux only
-([the differences](https://github.com/giong-run/Giong/blob/v1.6.41/docs/design/portability.md)).
+Every crate runs on all three. Linux is where giong is tuned and measured most. On an M4 Mac
+small requests are level with Tokio or ahead with one worker and about 5% behind on raw TCP with four
+on a full machine, and large answers streamed without TLS are 38 to 51% behind axum
+([numbers](https://github.com/giong-run/Giong/blob/v1.6.42/docs/BENCHMARKS.md#macos)); the first numbers for Windows come from shared virtual
+machines ([numbers](https://github.com/giong-run/Giong/blob/v1.6.42/docs/BENCHMARKS.md#windows)). Some features are Linux only
+([the differences](https://github.com/giong-run/Giong/blob/v1.6.42/docs/design/portability.md)).
 
 **Docker** blocks io_uring with its default profile, so giong runs on epoll there by itself and
 says so once on stderr. [docs/DEPLOYMENT.md](https://giong.run/docs/deployment.md) shows how to allow io_uring in
@@ -245,7 +258,7 @@ project of `giong new` and giong-gateway's `jobs` 1.89, and the `allocator-api` 
 ## Is it ready?
 
 The API has been frozen since 1.0, and [every change is tested](https://giong.run/docs/testing-and-safety.md) with more than
-3,900 tests on both Linux drivers, macOS and Windows, with sanitizers, model checkers, proofs, more
+5,700 tests on both Linux drivers, macOS and Windows, with sanitizers, model checkers, proofs, more
 than 80 fuzz targets and nightly soaks. It is also young: one service runs on it in production so
 far, its author's, and nobody outside the project has audited it. [docs/LIMITS.md](https://giong.run/docs/limits.md)
 lists what giong does not do. Measure your own workload before you switch.
@@ -259,17 +272,17 @@ lists what giong does not do. Measure your own workload before you switch.
 | [Guides](https://giong.run/docs/) | Databases, testing, shipping, local models, coming from Tokio |
 | [Error codes](https://giong.run/docs/errors.md) | Every `GIONG-E` code: what went wrong and how to fix it |
 | [Deployment](https://giong.run/docs/deployment.md) | Docker, Kubernetes, kernels, limits |
-| [All documents](https://github.com/giong-run/Giong/blob/v1.6.41/docs/README.md) | Architecture, testing, proofs, reviews and the rest |
+| [All documents](https://github.com/giong-run/Giong/blob/v1.6.42/docs/README.md) | Architecture, testing, proofs, reviews and the rest |
 
 ## Contributing
 
-[CONTRIBUTING.md](https://github.com/giong-run/Giong/blob/v1.6.41/CONTRIBUTING.md) explains how to build, test and make a first change, and
-[AGENTS.md](https://github.com/giong-run/Giong/blob/v1.6.41/AGENTS.md) is the same for coding agents. Report a vulnerability privately, as
-[SECURITY.md](https://github.com/giong-run/Giong/blob/v1.6.41/SECURITY.md) describes. Everyone is held to the [code of
-conduct](https://github.com/giong-run/Giong/blob/v1.6.41/CODE_OF_CONDUCT.md).
+[CONTRIBUTING.md](https://github.com/giong-run/Giong/blob/v1.6.42/CONTRIBUTING.md) explains how to build, test and make a first change, and
+[AGENTS.md](https://github.com/giong-run/Giong/blob/v1.6.42/AGENTS.md) is the same for coding agents. Report a vulnerability privately, as
+[SECURITY.md](https://github.com/giong-run/Giong/blob/v1.6.42/SECURITY.md) describes. Everyone is held to the [code of
+conduct](https://github.com/giong-run/Giong/blob/v1.6.42/CODE_OF_CONDUCT.md).
 
 giong is designed and directed by [@thekivashyn](https://github.com/thekivashyn); AI coding agents
-write most of its code ([how](https://github.com/giong-run/Giong/blob/v1.6.41/docs/DEVELOPMENT.md)). With contributions from:
+write most of its code ([how](https://github.com/giong-run/Giong/blob/v1.6.42/docs/DEVELOPMENT.md)). With contributions from:
 
 - [@alejandrodev-vn](https://github.com/alejandrodev-vn): found the file descriptors left
   open at runtime shutdown ([#4](https://github.com/giong-run/Giong/issues/4), fixed in 0.2.1).
@@ -281,9 +294,9 @@ write most of its code ([how](https://github.com/giong-run/Giong/blob/v1.6.41/do
   giong-http, asked for in [#1181](https://github.com/giong-run/Giong/issues/1181) with an
   implementation of their own.
 
-Every release thanks its contributors in [CHANGELOG.md](https://github.com/giong-run/Giong/blob/v1.6.41/CHANGELOG.md).
+Every release thanks its contributors in [CHANGELOG.md](https://github.com/giong-run/Giong/blob/v1.6.42/CHANGELOG.md).
 
 ## License
 
-[MIT](https://github.com/giong-run/Giong/blob/v1.6.41/LICENSE-MIT) or [Apache-2.0](https://github.com/giong-run/Giong/blob/v1.6.41/LICENSE-APACHE), at your option. Unless you state otherwise, any
+[MIT](https://github.com/giong-run/Giong/blob/v1.6.42/LICENSE-MIT) or [Apache-2.0](https://github.com/giong-run/Giong/blob/v1.6.42/LICENSE-APACHE), at your option. Unless you state otherwise, any
 contribution you submit is licensed the same way, without additional terms.

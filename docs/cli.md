@@ -1,6 +1,6 @@
 # Dev kit overview
 
-> giong 1.6.41 · https://giong.run/docs/cli/ · source: https://github.com/giong-run/Giong/blob/v1.6.41/giong-cli/README.md
+> giong 1.6.42 · https://giong.run/docs/cli/ · source: https://github.com/giong-run/Giong/blob/v1.6.42/giong-cli/README.md
 
 The `giong` command: start, run, check and ship services on the [Gióng](https://github.com/giong-run/Giong) async runtime. One small binary (the standard library, giong-json, and libc on Unix), the same on Linux, macOS and Windows.
 
@@ -109,7 +109,7 @@ What it does not do:
 - `giong dev --warm` and cross builds with zig are not covered and refuse to run with it, and so does `giong upgrade` where it would build the `giong` command itself with `cargo install` while `GIONG_BUILD_SANDBOX` is on. `sccache` does not work inside it.
 - `giong fix` shows the compiler's suggestions instead of applying them when procedural macros of others ran in that compiler, since a macro can write one (`GIONG-E5082`). Most projects that use serde's derive are such a project; `giong fix --no-sandbox` applies them.
 
-How it works, what it was tested against and what it costs: [docs/design/build-sandbox.md](https://github.com/giong-run/Giong/blob/v1.6.41/docs/design/build-sandbox.md).
+How it works, what it was tested against and what it costs: [docs/design/build-sandbox.md](https://github.com/giong-run/Giong/blob/v1.6.42/docs/design/build-sandbox.md).
 
 ## Error codes
 
