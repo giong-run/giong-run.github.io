@@ -1,6 +1,6 @@
 # Stability
 
-> giong 1.6.43 · https://giong.run/docs/stability/ · source: https://github.com/giong-run/Giong/blob/v1.6.43/docs/STABILITY.md
+> giong 1.6.44 · https://giong.run/docs/stability/ · source: https://github.com/giong-run/Giong/blob/v1.6.44/docs/STABILITY.md
 
 From 1.0.0 on, giong keeps major version 1 for a long time and grows through 1.x minor
 releases. Code that builds and behaves correctly on 1.N builds and behaves the same way on
@@ -110,13 +110,14 @@ feature and keeps the old one; nothing is taken away in 1.x. Every other depende
 `prost`, `prost-types`, `libdeflater`) is private: giong can move to its next version in a minor release without
 anyone noticing. rustls in particular is kept out of `giong-tls`'s stable API for this
 reason; its types are reachable only through the `unstable-rustls` feature. The same holds
-for `giong-quic`, whose engine underneath (quinn-proto) never appears in its API either.
+for `giong-quic`: neither of its engines (its own, and quinn-proto) appears in its API.
 
 ## Rust version (MSRV)
 
 The libraries build with **Rust 1.80** and newer, checked by the `msrv` CI job, with three
-exceptions. giong-quic, and with it giong-http's `http3` feature, need **Rust 1.85**: the QUIC engine underneath, quinn-proto, needs it from the version that fixes
-a remote memory exhaustion (GHSA-4w2j-m93h-cj5j) on. giong-gateway's `jobs` feature needs
+exceptions. giong-quic, and with it giong-http's `http3` feature, need **Rust 1.85**: quinn-proto,
+the engine giong-quic keeps beside its own, needs it from the version that fixes a remote memory
+exhaustion (GHSA-4w2j-m93h-cj5j) on. giong-gateway's `jobs` feature needs
 **Rust 1.89**, for `std`'s file locks. The `allocator-api` feature of giong,
 giong-postgres and giong-mysql (`giong::arena::Arena` and the clients' `query_in`) needs
 **Rust 1.100**, the first release with a stable `Allocator` trait; it is off by default and
@@ -230,7 +231,7 @@ connection it closes), `Server::max_connections_per_ip` (`429` with `E1124`) and
 
 Breaking changes are refused between releases (`scripts/semver.sh`), so the few the API
 review left for 1.0 were made together by one release pull request, that of 1.0.0-rc.1
-(see [RELEASING.md](https://github.com/giong-run/Giong/blob/v1.6.43/docs/RELEASING.md)). Nothing used giong in production yet, so no deprecated
+(see [RELEASING.md](https://github.com/giong-run/Giong/blob/v1.6.44/docs/RELEASING.md)). Nothing used giong in production yet, so no deprecated
 alias was kept: old names went outright. This list was that pull request's checklist, and
 every item of it is done:
 
@@ -241,7 +242,7 @@ every item of it is done:
   constructors), `TlsConnector::with_roots` (`with_root_pem`);
 - `giong::sync::mpsc::Sender` and `Receiver` go to the bounded channel, and
   `BoundedSender` and `BoundedReceiver` are removed (the API freeze record,
-  [reviews/2026-11-api-freeze.md](https://github.com/giong-run/Giong/blob/v1.6.43/docs/reviews/2026-11-api-freeze.md)); the unbounded halves
+  [reviews/2026-11-api-freeze.md](https://github.com/giong-run/Giong/blob/v1.6.44/docs/reviews/2026-11-api-freeze.md)); the unbounded halves
   stay `UnboundedSender` and `UnboundedReceiver`;
 - the tests of the old names go with them;
 - the texts that describe keeping aliases (the freeze record, RELEASING.md, the

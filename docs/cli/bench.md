@@ -1,6 +1,6 @@
 # giong bench
 
-> giong 1.6.43 · https://giong.run/docs/cli/bench/ · source: https://github.com/giong-run/Giong/blob/v1.6.43/giong-cli/README.md#giong-bench
+> giong 1.6.44 · https://giong.run/docs/cli/bench/ · source: https://github.com/giong-run/Giong/blob/v1.6.44/giong-cli/README.md#giong-bench
 
 ```sh
 giong bench [<url>] [--rate <n>|auto|max] [--conns 50] [--duration 10] [--sandbox | --no-sandbox]

@@ -1,6 +1,6 @@
 # giong db
 
-> giong 1.6.43 · https://giong.run/docs/cli/db/ · source: https://github.com/giong-run/Giong/blob/v1.6.43/giong-cli/README.md#giong-db
+> giong 1.6.44 · https://giong.run/docs/cli/db/ · source: https://github.com/giong-run/Giong/blob/v1.6.44/giong-cli/README.md#giong-db
 
 ```sh
 giong db up            # a development PostgreSQL, MySQL or Redis in Docker or Podman (SQLite: nothing to start)
