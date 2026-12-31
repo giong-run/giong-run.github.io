@@ -1,6 +1,6 @@
 # Error codes
 
-> giong 1.6.44 · https://giong.run/docs/errors/ · source: https://github.com/giong-run/Giong/blob/v1.6.44/docs/errors/README.md
+> giong 1.6.45 · https://giong.run/docs/errors/ · source: https://github.com/giong-run/Giong/blob/v1.6.45/docs/errors/README.md
 
 Every error giong raises itself starts with a code and ends with a link to its page here:
 
@@ -69,6 +69,7 @@ renumbered, and its page stays when it is no longer raised.
 | [GIONG-E0056](https://giong.run/docs/errors/E0056.md) | `HandoffFormat` | the hand-over format is not understood |
 | [GIONG-E0057](https://giong.run/docs/errors/E0057.md) | `HandoffBroken` | the hand-over broke half way |
 | [GIONG-E0058](https://giong.run/docs/errors/E0058.md) | `HandoffState` | a connection's hand-over state is not usable |
+| [GIONG-E0059](https://giong.run/docs/errors/E0059.md) | `GrantInvalid` | a rule of the grant is not valid |
 | [GIONG-E0080](https://giong.run/docs/errors/E0080.md) | `BudgetFull` | the budget is at its limit |
 | [GIONG-E0081](https://giong.run/docs/errors/E0081.md) | `BudgetTooSmall` | a reservation larger than the budget |
 | [GIONG-E0082](https://giong.run/docs/errors/E0082.md) | `MemoryLimitRefused` | refused near the memory limit |

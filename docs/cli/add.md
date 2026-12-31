@@ -1,6 +1,6 @@
 # giong add
 
-> giong 1.6.44 · https://giong.run/docs/cli/add/ · source: https://github.com/giong-run/Giong/blob/v1.6.44/giong-cli/README.md#giong-add
+> giong 1.6.45 · https://giong.run/docs/cli/add/ · source: https://github.com/giong-run/Giong/blob/v1.6.45/giong-cli/README.md#giong-add
 
 ```sh
 giong add <postgres|mysql|redis> [--dry-run]

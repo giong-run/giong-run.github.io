@@ -1,0 +1,1230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Limit what a piece of work may do · giong</title>
+<meta name="description" content="Capability grants, behind the feature grants: which hosts, files and programs a plug-in, a tool or a request handler may use, how to find the rules, and what a grant does not see.">
+<link rel="canonical" href="https://giong.run/docs/guides/grants/">
+<meta name="theme-color" content="#07080A">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="giong">
+<meta property="og:title" content="Limit what a piece of work may do · giong">
+<meta property="og:description" content="Capability grants, behind the feature grants: which hosts, files and programs a plug-in, a tool or a request handler may use, how to find the rules, and what a grant does not see.">
+<meta property="og:url" content="https://giong.run/docs/guides/grants/">
+<meta property="og:image" content="https://giong.run/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="The iron horse of giong's logo, its mane of nine segments alight: the Rust runtime built for the agent era">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@giongrun">
+<meta name="twitter:title" content="Limit what a piece of work may do · giong">
+<meta name="twitter:description" content="Capability grants, behind the feature grants: which hosts, files and programs a plug-in, a tool or a request handler may use, how to find the rules, and what a grant does not see.">
+<meta name="twitter:image" content="https://giong.run/assets/social-preview.png">
+<meta name="author" content="thekivashyn">
+<link rel="alternate" type="application/atom+xml" title="giong releases" href="https://github.com/giong-run/Giong/releases.atom">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Limit what a piece of work may do · giong","description":"Capability grants, behind the feature grants: which hosts, files and programs a plug-in, a tool or a request handler may use, how to find the rules, and what a grant does not see.","url":"https://giong.run/docs/guides/grants/"}]}</script>
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/giong-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/giong-icon-180.png">
+<link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/be-vietnam-pro-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<script>(function(d){d.classList.add("js");try{var t=localStorage.getItem("giong-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}})(document.documentElement)</script>
+</head>
+<body class="page-docs-guides-grants">
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr is-sticky">
+  <div class="wrap hdr-in">
+    <a class="brand" href="/" aria-label="giong, home"><svg class="mark" viewBox="112 172 800 760" aria-hidden="true"><path class="m" d="M227.6 806.7A371 371 0 0 1 172.3 727.2L245.2 689.5A289 289 0 0 0 288.2 751.5Z"/><path class="m" d="M162.8 707.3A371 371 0 0 1 135.5 614.4L216.5 601.7A289 289 0 0 0 237.8 674.1Z"/><path class="m" d="M132.7 592.6A371 371 0 0 1 136.1 495.8L217.0 509.3A289 289 0 0 0 214.3 584.7Z"/><path class="m" d="M140.4 474.2A371 371 0 0 1 174.1 383.4L246.6 421.8A289 289 0 0 0 220.3 492.5Z"/><path class="m" d="M185.0 364.3A371 371 0 0 1 245.7 288.8L302.3 348.1A289 289 0 0 0 255.1 406.9Z"/><path class="m" d="M262.0 274.1A371 371 0 0 1 343.5 221.6L378.5 295.7A289 289 0 0 0 315.1 336.6Z"/><path class="m" d="M363.6 212.8A371 371 0 0 1 457.4 188.7L467.3 270.1A289 289 0 0 0 394.2 288.9Z"/><path class="m" d="M479.4 186.7A371 371 0 0 1 576.0 193.4L559.6 273.8A289 289 0 0 0 484.4 268.5Z"/><path class="m" d="M597.4 198.5A371 371 0 0 1 686.9 235.4L646.1 306.5A289 289 0 0 0 576.3 277.7Z"/><path class="h" fill-rule="evenodd" d="M736 235 739 368 801 443V467L893 604 864 674H783L724 615 622 591 593 565 591 515Q572 547 565 583C640 653 706 748 731 836H330C299 790 292 745 304 697 322 622 396 531 491 463 448 466 405 478 366 495 440 405 540 345 652 342ZM701 428 729 468 773 479 770 460Z"/></svg><span>giong</span></a>
+    <nav class="nav" aria-label="Site"><a href="/docs/" aria-current="page">Docs</a><a href="/crates/">Crates</a><a href="/benchmarks/">Benchmarks</a><a href="/roadmap/">Roadmap</a><a href="/releases/">Releases</a><a href="/docs/agent-skill/">Agent skill</a></nav>
+    <div class="hdr-side">
+      <a class="ver" href="/releases/#v1-6-45" title="Release notes for v1.6.45">v1.6.45</a>
+      <a class="icon-btn" href="https://github.com/giong-run/Giong" aria-label="giong on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+      <a class="icon-btn hide-sm" href="https://x.com/giongrun" aria-label="giong on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.59-6.64 7.59H.47l8.6-9.83L0 1.15h7.59l5.25 6.93Zm-1.29 19.5h2.04L6.49 3.24H4.3Z"/></svg></a>
+      <button class="icon-btn theme" type="button" aria-label="Switch between light and dark" hidden>
+        <span class="if-dark"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></span><span class="if-light"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z"/></svg></span></button>
+      <details class="menu">
+        <summary class="icon-btn" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav class="menu-panel" aria-label="Site">
+          <a href="/docs/" aria-current="page">Docs</a><a href="/crates/">Crates</a><a href="/benchmarks/">Benchmarks</a><a href="/roadmap/">Roadmap</a><a href="/releases/">Releases</a><a href="/docs/agent-skill/">Agent skill</a>
+          <span class="menu-social"><a href="https://github.com/giong-run/Giong">GitHub</a><a href="https://x.com/giongrun">X</a></span>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main">
+<div class="wrap docs-layout">
+  <nav class="side" aria-label="Documentation"><details class="side-menu" open><script>if (matchMedia("(max-width: 860px)").matches) document.currentScript.parentNode.open = false</script><summary>Documentation</summary><div class="side-links"><div class="side-group"><p>Start</p><a href="/docs/">Get started</a><a href="/docs/best-practices/">Best practices</a><a href="/docs/agent-skill/">Agent skill</a></div><div class="side-group"><p>Dev kit</p><a href="/docs/cli/">Dev kit overview</a></div><div class="side-group"><p>Guides</p><a href="/docs/guides/choosing-crates/">Choose a crate for the job</a><a href="/docs/guides/coding-agents/">Build with a coding agent</a><a href="/docs/guides/safe-defaults/">Safe defaults of the dev kit</a><a href="/docs/guides/database/">Use a database</a><a href="/docs/guides/testing/">Test a service</a><a href="/docs/guides/ship/">Ship a service</a><a href="/docs/guides/grants/" aria-current=page>Limit what a piece of work may do</a><a href="/docs/guides/gateway/">Serve local models to agents</a><a href="/docs/guides/from-tokio/">Coming from Tokio</a></div><div class="side-group"><p>Runtime</p><a href="/docs/giong/">giong</a><a href="/docs/api/">The API at a glance</a><a href="/docs/architecture/">Architecture</a></div><div class="side-group"><p>Protocols</p><a href="/docs/giong-http/">giong-http</a><a href="/docs/giong-tls/">giong-tls</a><a href="/docs/giong-proto/">giong-proto</a><a href="/docs/giong-quic/">giong-quic</a><a href="/docs/giong-grpc/">giong-grpc</a><a href="/docs/giong-json/">giong-json</a><a href="/docs/giong-flate/">giong-flate</a><a href="/docs/giong-compat/">giong-compat</a></div><div class="side-group"><p>Clients</p><a href="/docs/giong-postgres/">giong-postgres</a><a href="/docs/giong-mysql/">giong-mysql</a><a href="/docs/giong-redis/">giong-redis</a></div><div class="side-group"><p>Framework</p><a href="/docs/giong-web/">giong-web</a></div><div class="side-group"><p>Tooling</p><a href="/docs/giong-grpc-build/">giong-grpc-build</a><a href="/docs/giong-mcp/">giong-mcp</a><a href="/docs/giong-mcp-server/">giong-mcp-server</a><a href="/docs/giong-gateway/">giong-gateway</a></div><div class="side-group"><p>Operate</p><a href="/docs/deployment/">Deployment</a><a href="/docs/stability/">Stability</a><a href="/docs/testing-and-safety/">How giong is tested</a><a href="/docs/limits/">Limits</a><a href="/docs/benchmark-tables/">Benchmark tables</a><a href="/docs/errors/">Error codes</a></div></div></details></nav>
+  <article class="doc-page prose">
+    <header class="doc-head"><p class="crumb">Guides</p><h1>Limit what a piece of work may do</h1><p class="lede">Capability grants, behind the feature <code>grants</code>: which hosts, files and programs a plug-in, a tool or a request handler may use, how to find the rules, and what a grant does not see.</p>
+      <div class="doc-bar"><details class="ver-menu"><summary title="Documentation version">giong 1.6</summary><nav class="ver-list" aria-label="Documentation versions"><a href="/docs/guides/grants/" aria-current=true><b>1.6</b><span>newest</span></a><a href="/docs/1.5/"><b>1.5</b></a><a href="/docs/1.4/"><b>1.4</b></a><a href="/docs/1.3/"><b>1.3</b></a><a href="/docs/1.2/"><b>1.2</b></a><a href="/docs/1.1/"><b>1.1</b></a><a href="/docs/1.0/"><b>1.0</b></a></nav></details><div class="doc-actions"><button class="act" type="button" data-md="md-page" data-done="copied" title="Copy this page as Markdown, for a coding agent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy for agent</span></button><button class="act" type="button" data-md="md-prompt" data-done="copied" title="Copy a ready prompt with the rules and this page"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8Z"/></svg><span>Copy prompt</span></button><a class="act" href="/docs/guides/grants.md" title="This page as plain Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>.md</span></a></div></div></header>
+    <div class="md-intro"><p>A service often runs code it trusts less than itself: a tool that an AI agent calls, a plug-in, a tenant's job, a handler whose arguments come from outside. A capability grant says which hosts, files, programs and secrets such work may use. giong refuses everything else where it would happen, whichever library asked for it.</p>
+<p>Grants are behind giong's feature <code>grants</code>, off by default. What a rule allows, and what the text of one means, stays so for the rest of 1.x (<a href="/docs/stability/#capability-grants">STABILITY.md</a>). Secrets and the journal of decisions are behind <code>unstable-grants</code>, and may change in a minor release. What a grant guarantees, and what it cannot see (<code>std::net</code>, a C library, a program it allows), is in the <a href="https://github.com/giong-run/Giong/blob/v1.6.45/docs/design/capability-grants.md#threat-model-and-what-a-grant-guarantees">design</a>.</p>
+<pre class="code" tabindex="0"><code class="lang-toml">giong = { version = "1.6", features = ["grants"] }
+giong-http = { version = "1.6", features = ["client"] }</code></pre>
+<p>giong's feature is the one that counts: with it, giong and every companion crate that granted work can reach ask the grant. That holds for companion crates of the release that brought <code>grants</code> and for newer ones. An older one still builds with this giong, and hands granted work a connection that is open already without asking: run <code>cargo update</code> after you turn the feature on, and look at <code>cargo tree -i giong --depth 1</code>, which also has those that another dependency brings: the companion crates are released together with giong, so each of them has to show the version of giong itself. The feature <code>unstable-grants</code> of giong, giong-http, giong-tls, giong-postgres, giong-mysql and giong-redis is for secrets (<code>Secret</code>, <code>header_secret</code>, <code>password_secret</code>), and that of giong-mcp for its <code>grants</code> tool. The examples below that use a secret need it.</p></div><section class="md-sec"><button class="sec-copy" type="button" data-md="md-0" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="one-grant-for-each-plug-in">One grant for each plug-in</h2>
+<p>Build a grant once, at start, and use it for each run. <code>grant.scope</code> takes a function, calls it under the grant and gives a future to await. It limits the work and does not end it: a task that the work started goes on afterwards, under the grant. The rules are in the words of the program: a name as the program writes it, a path as it is given to <code>giong::fs</code>, a program as it is given to <code>Command::new</code>.</p>
+<pre class="code" tabindex="0"><code class="lang-rust"><span class="k">use</span> giong::grant::{self, <span class="t">Access</span>, <span class="t">Grant</span>, <span class="t">Secret</span>};
+<span class="k">use</span> giong_http::client::<span class="t">Client</span>;
+<span class="k">use</span> giong_web::<span class="t">Error</span>;
+<span class="k">use</span> std::path::<span class="t">Path</span>;
+
+<span class="k">struct</span> <span class="t">Grants</span> {
+    weather: <span class="t">Grant</span>,
+    docs: <span class="t">Grant</span>,
+    notes: <span class="t">Grant</span>,
+}
+
+<span class="k">impl</span> <span class="t">Grants</span> {
+    <span class="k">fn</span> new(weather_key: <span class="t">Vec</span>&lt;u8&gt;) -&gt; std::io::<span class="t">Result</span>&lt;<span class="t">Grants</span>&gt; {
+        <span class="k">let</span> key = <span class="t">Secret</span>::new(<span class="s">"WEATHER_KEY"</span>, weather_key);
+        <span class="t">Ok</span>(<span class="t">Grants</span> {
+            <span class="c">// One host, and a key that goes to that host only.</span>
+            weather: <span class="t">Grant</span>::builder(<span class="s">"plugin:weather"</span>)
+                .connect(<span class="s">"api.weather.example:443"</span>)
+                .secret(&amp;key, <span class="s">"api.weather.example:443"</span>)
+                .build()?,
+            <span class="c">// One directory. It has to exist.</span>
+            docs: <span class="t">Grant</span>::builder(<span class="s">"plugin:docs"</span>)
+                .files(<span class="s">"/srv/docs"</span>, <span class="t">Access</span>::<span class="t">ReadWrite</span>)
+                .build()?,
+            <span class="c">// Nothing: it works with the pool it is given.</span>
+            notes: <span class="t">Grant</span>::builder(<span class="s">"plugin:notes"</span>).build()?,
+        })
+    }
+}
+
+<span class="c">// ---- the plug-ins: code that is not trusted ----</span>
+
+<span class="k">async</span> <span class="k">fn</span> weather(client: &amp;<span class="t">Client</span>, city: &amp;str) -&gt; <span class="t">Result</span>&lt;<span class="t">String</span>, <span class="t">Error</span>&gt; {
+    <span class="k">let</span> answer = client
+        .get(&amp;format!(<span class="s">"https://api.weather.example/v1/{city}"</span>))
+        <span class="c">// A handle. The work never sees the bytes.</span>
+        .header_secret(<span class="s">"X-Api-Key"</span>, grant::secret(<span class="s">"WEATHER_KEY"</span>)?)
+        .send()
+        .<span class="k">await</span>?;
+    <span class="t">Ok</span>(answer.text()?.to_owned())
+}
+
+<span class="k">async</span> <span class="k">fn</span> read_doc(dir: &amp;<span class="t">Path</span>, name: &amp;str) -&gt; <span class="t">Result</span>&lt;<span class="t">Vec</span>&lt;u8&gt;, <span class="t">Error</span>&gt; {
+    <span class="c">// `name` may be `../../etc/passwd`: that is what the grant is for.</span>
+    <span class="t">Ok</span>(giong::fs::read(dir.join(name)).<span class="k">await</span>?)
+}
+
+<span class="k">async</span> <span class="k">fn</span> count_notes(pool: &amp;giong_postgres::<span class="t">Pool</span>) -&gt; <span class="t">Result</span>&lt;i64, <span class="t">Error</span>&gt; {
+    <span class="k">let</span> row = pool.query_one(<span class="s">"SELECT count(*) AS n FROM notes"</span>, &amp;[]).<span class="k">await</span>?;
+    <span class="t">Ok</span>(row.get(<span class="s">"n"</span>)?)
+}
+
+<span class="c">// ---- the service ----</span>
+
+<span class="k">async</span> <span class="k">fn</span> all_three(
+    grants: &amp;<span class="t">Grants</span>,
+    client: &amp;<span class="t">Client</span>,
+    pool: &amp;giong_postgres::<span class="t">Pool</span>,
+) -&gt; <span class="t">Result</span>&lt;(), <span class="t">Error</span>&gt; {
+    grants.weather.scope(|| weather(client, <span class="s">"hue"</span>)).<span class="k">await</span>?;
+    <span class="k">let</span> docs = <span class="t">Path</span>::new(<span class="s">"/srv/docs"</span>);
+    grants.docs.scope(|| read_doc(docs, <span class="s">"a.txt"</span>)).<span class="k">await</span>?;
+    grants.notes.scope(|| count_notes(pool)).<span class="k">await</span>?;
+    <span class="t">Ok</span>(())
+}</code></pre>
+<ul><li><strong>An object is a capability.</strong> The pool was made outside, so it connects as the service does, and the plug-in may use it for whatever its database user may do. The same goes for an open file or a connection. Give the work only what it may use. A pool that is <em>made</em> under a grant connects under that grant, whoever uses it. So does an <code>Endpoint</code> of giong-quic, which sends for all who use it: <code>connect</code> asks the caller's grants and those.</li><li><strong>Everything inside inherits.</strong> Tasks, task groups, lanes and runtimes that the work starts run under its grant, and keep it when the work itself has ended: a <code>task::Scope</code> inside ends them with it. A grant inside another narrows: an effect has to be allowed by every grant around it.</li><li><strong>The call belongs to the work.</strong> Some functions start before they are awaited, as <code>giong::spawn</code> does. Call them in the function that <code>scope</code> takes, not before it. A helper of your own is a plain function that returns what <code>scope</code> gives: an <code>async fn</code> calls it only when it is polled.</li><li><strong>Return data.</strong> A closure, a future or a waker that granted work hands out runs with the rights of whoever calls it.</li></ul></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-1" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="a-grant-for-each-request">A grant for each request</h2>
+<p>As a middleware, the grant holds for the handler and for the middleware further in:</p>
+<pre class="code" tabindex="0"><code class="lang-rust"><span class="k">use</span> giong::grant::{is_refusal, <span class="t">Grant</span>};
+<span class="k">use</span> giong_web::{<span class="t">Error</span>, <span class="t">Middleware</span>, <span class="t">Next</span>, <span class="t">Req</span>, <span class="t">Request</span>, <span class="t">Response</span>, <span class="t">Router</span>};
+
+<span class="k">struct</span> <span class="t">Granted</span>(<span class="t">Grant</span>);
+
+<span class="k">impl</span>&lt;<span class="t">S</span>: 'static&gt; <span class="t">Middleware</span>&lt;<span class="t">S</span>&gt; <span class="k">for</span> <span class="t">Granted</span> {
+    <span class="k">async</span> <span class="k">fn</span> call(&amp;self, req: <span class="t">Req</span>&lt;<span class="t">S</span>&gt;, next: <span class="t">Next</span>&lt;'_, <span class="t">S</span>&gt;) -&gt; <span class="t">Result</span>&lt;<span class="t">Response</span>, <span class="t">Error</span>&gt; {
+        <span class="t">Ok</span>(self.0.scope(|| next.run(req)).<span class="k">await</span>)
+    }
+}
+
+<span class="c">/// Fetches what the request asks for: a request forgery waiting to happen.</span>
+<span class="k">async</span> <span class="k">fn</span> fetch(req: <span class="t">Req</span>&lt;()&gt;) -&gt; <span class="t">Result</span>&lt;<span class="t">Response</span>, <span class="t">Error</span>&gt; {
+    <span class="k">let</span> host: <span class="t">String</span> = req.param(<span class="s">"host"</span>)?;
+    giong::net::<span class="t">TcpStream</span>::connect((&amp;*host, 80)).<span class="k">await</span>?;
+    <span class="t">Ok</span>(<span class="t">Response</span>::text(<span class="s">"reached"</span>))
+}
+
+<span class="k">fn</span> main() -&gt; std::io::<span class="t">Result</span>&lt;()&gt; {
+    <span class="k">let</span> grant = <span class="t">Grant</span>::builder(<span class="s">"fetch"</span>).connect(<span class="s">"example.com:80"</span>).build()?;
+    <span class="k">let</span> app = <span class="t">Router</span>::new()
+        .get(<span class="s">"/fetch/{host}"</span>, fetch)
+        .layer(<span class="t">Granted</span>(grant))
+        .build(());
+    <span class="k">let</span> req = <span class="s">b"GET /fetch/169.254.169.254 HTTP/1.1\r\nHost: t\r\n\r\n"</span>;
+    <span class="k">let</span> answer = giong::block_on(app.handle(<span class="t">Request</span>::from_bytes(req).unwrap()));
+    assert_eq!(answer.status(), 500);
+    <span class="c">// What a middleware further out sees.</span>
+    <span class="k">let</span> error = <span class="t">Error</span>::of(&amp;answer).unwrap();
+    assert!(error.source().is_some_and(|cause| is_refusal(cause)));
+    <span class="t">Ok</span>(())
+}</code></pre>
+<p>A refusal is an error like any other, <a href="/docs/errors/E0053/">GIONG-E0053</a>: the client gets a <code>500</code> that says nothing of it, and the log has the grant, the effect and the target. It is not transient, so nothing is gained by trying again. The errors of giong's companion crates pass it on: <code>grant::is_refusal(&amp;e)</code> finds it in the error of an HTTP request, a query or a gRPC call as in that of a file. The <code>Error</code> of giong-web is asked for its cause, as above.</p></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-2" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="a-grant-in-a-durable-workflow">A grant in a durable workflow</h2>
+<p>A workflow of giong-durable runs in the context its engine was opened in, not under the grant of the task that calls it: after a crash that task is gone. So enter the grant in the workflow's code, around what a step does (<code>run.step("report", async |_| grant.scope(|| write_report()).await)</code>). The code runs again after a crash, and the grant with it. A step that is refused fails at once and is not tried again. Its error is kept as text, so that it is the same after a crash: ask <code>grant::is_refusal</code> inside the step, where it matters.</p></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-3" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="find-the-rules">Find the rules</h2>
+<p>Add <code>.audit()</code> to the builder and run the work, or its tests, once. Nothing is refused, and each rule that is missing is one line of JSON on stderr:</p>
+<pre class="code" tabindex="0"><code class="lang-json">{"giong":"grant-audit","grant":"plugin:docs","rule":"files /srv/docs read-only","for":"open /srv/docs/a.md"}
+{"giong":"grant-audit","grant":"plugin:docs","rule":null,"why":"/srv/docs/x is a symbolic link"}</code></pre>
+<p><code>rule</code> is a line for <a href="#rules-in-a-file"><code>GrantBuilder::rules</code></a>, and in code the method of that name; <code>for</code> is what needed it first. <code>rule</code> is <code>null</code> where no rule gives it, and <code>why</code> says the reason: change the work, or do that part outside the grant. To get a draft of the text for one grant, with stderr in a file of its own (<code>2&gt;audit.log</code>):</p>
+<pre class="code" tabindex="0"><code class="lang-sh">grep -h '^{"giong":"grant-audit"' audit.log |
+  jq -r 'select(.grant == "plugin:docs") | .rule // empty' | sort -u</code></pre>
+<p>With one grant inside another, give both <code>.audit()</code>: a grant that refuses keeps the inner one from seeing more. The lines of each have its label, and that of a grant which was built under one that refuses comes after the other's: <code>service/plugin:docs</code>. This finds both: <code>select(.grant == "plugin:docs" or (.grant | endswith("/plugin:docs")))</code>. A line is written once in a process. After 1024 lines a label that has more to say has one more, which says so: give the grant the rules found so far, and run it again. (Grants built under one that refuses count for themselves: with a grant for each request around an audited one, each request writes its lines.)</p>
+<p><strong>Read each line before you use it.</strong> What the work tried is not what it needs: the input of the work chose the hosts and the paths, and may have come from outside. Then make the draft shorter:</p>
+<ul><li>A file gives a rule for all of its directory. Name the directory that the work is for, in the place of several beneath it.</li><li><code>build</code> refuses a <code>read-only</code> line beneath a <code>read-write</code> one, and names all of them: leave them out. A line beneath another with the same access builds, and adds nothing.</li><li>Where a name has a line with <code>connect_private</code> and one with <code>connect</code>, the first is enough.</li></ul>
+<p>Then drop <code>.audit()</code>.</p>
+<p>Without <code>.audit()</code> the message of a refusal names the missing rule in the same words. With the feature <code>unstable-grants</code>, <code>giong::grant::recent_decisions()</code> reads the last refusals, and giong-mcp's <code>grants</code> tool shows them to a coding agent with the grants that are alive, each with its rule.</p></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-4" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="links">Links</h2>
+<p>No path leaves the granted directory through a symbolic link. This version of giong refuses every path that goes through one, also where the link stays inside, and the path of a rule as well. So what work under one grant left behind does not lead work under another elsewhere. It means that some paths are written as where they lead:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th>Path</th><th>What to do</th></tr></thead><tbody><tr><td><code>/srv/app/current</code>, the link of a deploy tool</td><td>resolve it once at start (<code>std::fs::canonicalize</code>), outside every grant, and use that path for the rule and for the work</td></tr><tr><td><code>/tmp</code>, <code>/var</code> and <code>/etc</code> on macOS</td><td><code>/private/tmp</code>, <code>/private/var</code>, <code>/private/etc</code></td></tr><tr><td><code>/var/run/app.sock</code></td><td><code>/run/app.sock</code></td></tr><tr><td>files of a ConfigMap or a Secret volume of Kubernetes, and of <code>/etc/ssl/certs</code></td><td>each file is a link: read or open them outside the grant, and hand in the bytes or the <code>File</code></td></tr></tbody></table></div>
+<p>The refusal of a rule says where its link leads.</p></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-5" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="what-giongfs-has-no-function-for">What <code>giong::fs</code> has no function for</h2>
+<p>There is no <code>create_dir_all</code>, <code>remove_dir_all</code>, <code>copy</code>, <code>canonicalize</code>, <code>hard_link</code>, <code>symlink</code> or <code>set_permissions</code> in <code>giong::fs</code>, and those of <code>std::fs</code> are not seen. Under a grant:</p>
+<ul><li>Make a directory for each part of the path beneath the granted directory with <code>giong::fs::create_dir</code>, and take <code>AlreadyExists</code> for done. Copy with <code>read</code> and <code>write</code>, or from one open file to the other.</li><li>For the rest ask first, then call <code>std::fs</code> in <code>giong::spawn_blocking</code>, with that same path: <code>check(Effect::write(&amp;path))?</code> before <code>std::fs::remove_dir_all(&amp;path)</code>. For the granted directory itself the answer is no, so a <code>root.join(name)</code> with an empty name does not take everything with it.</li><li><code>std::fs::create_dir_all</code> and <code>copy</code> follow a link that somebody puts on the way after you asked. Where other work may write to that directory, use <code>giong::fs</code>.</li><li>Make no link whose target comes from outside: where it leads is not looked at. A hard link gives a file from elsewhere a name in the granted directory, and is then in it.</li></ul></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-6" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="on-windows">On Windows</h2>
+<p>A grant on Windows has no rules for files and Unix sockets yet: <code>build</code> refuses <code>files</code> and <code>connect_unix</code>, since the tests that try to get around such a rule have not run there. The other rules are the same. Under a grant <code>giong::fs</code> opens nothing by its path there, so open the file outside, and give the work the <code>File</code>.</p></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-7" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="services-inside-your-network">Services inside your network</h2>
+<p>A name granted with <code>connect</code> does not lead into a private network, nor to loopback, link-local addresses or a metadata service. Whoever answers for it in DNS chooses the address, and could point it at a host inside: a weather plug-in has no business there. (It can lead to this machine's own public address, on the port of the rule.) A service of your own that is found by its name says so in the rule:</p>
+<pre class="code" tabindex="0"><code class="lang-rust"># <span class="k">fn</span> main() -&gt; std::io::<span class="t">Result</span>&lt;()&gt; {
+<span class="k">let</span> grant = giong::grant::<span class="t">Grant</span>::builder(<span class="s">"job:report"</span>)
+    <span class="c">// A name that you answer for, in DNS or in Kubernetes.</span>
+    .connect_private(<span class="s">"db.internal:5432"</span>)
+    .connect_private(<span class="s">"*.svc.cluster.local:8080"</span>)
+    <span class="c">// Or by address, one or a range.</span>
+    .connect(<span class="s">"10.20.0.0/16:8443"</span>)
+    .build()?;
+# <span class="k">drop</span>(grant);
+# <span class="t">Ok</span>(())
+# }</code></pre>
+<p>A name can lead inside and outside at once (split DNS, a load balancer with two addresses). With <code>connect</code> the private address is left out and the others are tried; where none of those answers, the error is that of the network, and says nothing of the grant.</p>
+<p>A Redis Cluster tells its nodes, and a Redis Sentinel the primary, by address. The rule for the name that you connect to does not give those: add a range for their network and port (<code>10.20.0.0/16:6379</code>), or have the servers announce host names and grant those with <code>connect_private</code>:</p>
+<ul><li><strong>Cluster</strong> (Redis 7 or later): <code>cluster-announce-hostname &lt;name&gt;</code> and <code>cluster-preferred-endpoint-type hostname</code> on every node.</li><li><strong>Sentinel</strong> (Redis 6.2 or later): <code>sentinel resolve-hostnames yes</code> and <code>sentinel announce-hostnames yes</code> on every sentinel, <code>sentinel monitor</code> with the primary's name in place of its address, and <code>replica-announce-ip &lt;name&gt;</code> on every server that can become the primary. Without the last one, the sentinels name the new primary by address after a failover, and the grant refuses it.</li></ul>
+<p>After a failover the work reaches the new primary only where a rule gives its address or its name, so list them all.</p>
+<p>This machine (<code>127.0.0.1</code>), link-local addresses and the metadata services of clouds are given by neither: only by a rule for the one address, or by the host <code>localhost</code>. The lists are in the documentation of <code>giong::grant</code>.</p>
+<p><code>connect_private</code> takes names alone, and an address goes into <code>connect</code>. Where the host comes from your settings, and may be either:</p>
+<pre class="code" tabindex="0"><code class="lang-rust"><span class="k">use</span> giong::grant::<span class="t">GrantBuilder</span>;
+<span class="k">use</span> std::net::{<span class="t">IpAddr</span>, <span class="t">SocketAddr</span>};
+
+<span class="c">/// `host` is one that you wrote: a name of yours, or an address.</span>
+<span class="k">fn</span> connect_to(grant: <span class="t">GrantBuilder</span>, host: &amp;str, port: u16) -&gt; <span class="t">GrantBuilder</span> {
+    <span class="k">match</span> host.parse::&lt;<span class="t">IpAddr</span>&gt;() {
+        <span class="t">Ok</span>(ip) =&gt; grant.connect(&amp;<span class="t">SocketAddr</span>::new(ip, port).to_string()),
+        <span class="t">Err</span>(_) =&gt; grant.connect_private(&amp;format!(<span class="s">"{host}:{port}"</span>)),
+    }
+}
+
+<span class="k">fn</span> main() -&gt; std::io::<span class="t">Result</span>&lt;()&gt; {
+    <span class="k">for</span> host <span class="k">in</span> [<span class="s">"db.internal"</span>, <span class="s">"10.0.0.7"</span>, <span class="s">"fd00::7"</span>] {
+        connect_to(giong::grant::<span class="t">Grant</span>::builder(<span class="s">"job"</span>), host, 5432).build()?;
+    }
+    <span class="t">Ok</span>(())
+}</code></pre></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-8" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="rules-in-a-file">Rules in a file</h2>
+<p>The same rules as text, one a line, for a manifest that is reviewed without the program, or that comes with a plug-in:</p>
+<pre class="code" tabindex="0"><code class="lang-rust"># <span class="k">fn</span> main() -&gt; std::io::<span class="t">Result</span>&lt;()&gt; {
+<span class="k">use</span> giong::grant::<span class="t">Grant</span>;
+
+<span class="k">let</span> text = std::fs::read_to_string(<span class="s">"/etc/service/weather.rules"</span>)?;
+<span class="k">let</span> grant = <span class="t">Grant</span>::builder(<span class="s">"plugin:weather"</span>).rules(&amp;text).build()?;
+# <span class="k">drop</span>(grant);
+# <span class="t">Ok</span>(())
+# }</code></pre>
+<pre class="code" tabindex="0"><code class="lang-text"># weather plug-in
+connect api.weather.example:443
+connect_private cache.internal:6379
+files "/srv/weather cache" read-write
+run /usr/bin/convert</code></pre>
+<p>A line that giong does not understand is an error with its number and what to write (<a href="/docs/errors/E0059/">GIONG-E0059</a>), never skipped. <code>Grant::rules</code> writes the text of a grant. The label, <code>.audit()</code> and secrets are not in it: whoever writes the file does not choose those. What a plug-in asks for in a manifest of its own is a wish: run it inside a grant that you wrote, which then holds as well. A rule that depends on the settings goes beside the text, with the method of its name: the text has no variables.</p></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-9" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="try-it-against-a-server-on-your-machine">Try it against a server on your machine</h2>
+<p>A granted name that leads to this machine is refused: that is the protection against a name that somebody points at your loopback. A test that has <code>api.weather.example</code> in <code>/etc/hosts</code> meets it too. Take the host from the settings, so that it is <code>localhost</code> in the test, for the URL and for the rule alike:</p>
+<pre class="code" tabindex="0"><code class="lang-rust"><span class="k">use</span> giong::error::{code, <span class="t">Code</span>};
+<span class="k">use</span> giong::grant::<span class="t">Grant</span>;
+<span class="k">use</span> giong::net::{<span class="t">TcpListener</span>, <span class="t">TcpStream</span>};
+
+<span class="k">fn</span> main() -&gt; std::io::<span class="t">Result</span>&lt;()&gt; {
+    giong::block_on(<span class="k">async</span> {
+        <span class="k">let</span> server = <span class="t">TcpListener</span>::bind(<span class="s">"127.0.0.1:0"</span>)?;
+        <span class="k">let</span> port = server.local_addr()?.port();
+        <span class="k">let</span> grant = <span class="t">Grant</span>::builder(<span class="s">"test"</span>).connect(&amp;format!(<span class="s">"localhost:{port}"</span>)).build()?;
+        <span class="k">let</span> work = || <span class="k">async</span> {
+            <span class="t">TcpStream</span>::connect((<span class="s">"localhost"</span>, port)).<span class="k">await</span>?;
+            <span class="c">// Another service of this machine, or whatever a tool was talked into.</span>
+            <span class="k">let</span> e = <span class="t">TcpStream</span>::connect(<span class="s">"localhost:1"</span>).<span class="k">await</span>.unwrap_err();
+            assert_eq!(code(&amp;e), <span class="t">Some</span>(<span class="t">Code</span>::<span class="t">GrantDenied</span>));
+            <span class="t">Ok</span>(())
+        };
+        grant.scope(work).<span class="k">await</span>
+    })
+}</code></pre></section><section class="md-sec"><button class="sec-copy" type="button" data-md="md-10" data-done="copied" title="Copy this section as Markdown"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/></svg><span>Copy</span></button><h2 id="what-to-avoid">What to avoid</h2>
+<ul><li><strong>A rule for every host.</strong> There is none: <code>connect("*:443")</code> and <code>connect("0.0.0.0/0:443")</code> are errors. A tool that fetches any address it is given cannot be described by a grant yet. Run it in a service of its own.</li><li><strong>A rule for a server that many share.</strong> <code>connect</code> says which host the work may connect to, and not which site it asks that host for: an HTTP request may name another one in its <code>Host</code> header, and a server that serves both answers. (A request with a secret is refused then.)</li><li><strong>A rule from data.</strong> A value from a request or a tenant in a rule can be a range, a wildcard, an absolute path that replaces the one it is joined to, or one more line of a text. Choose among rules that you wrote.</li><li><strong><code>connect_private</code> for a name that is not yours.</strong> Whoever answers for it chooses the host inside.</li><li><strong>A program that runs other programs.</strong> The grant does not follow what it starts, and the work chooses its arguments: a shell or an interpreter is every program, and so is <code>git</code>, <code>make</code>, <code>npm</code>, <code>tar</code> or <code>find</code> with a directory to write to, from which they read settings. A script with a <code>#!</code> line runs the interpreter that the line names, which has no rule of its own. Give the work a function that starts it with fixed arguments instead. A path among the arguments is not checked: ask <code>grant::check(Effect::read(path))</code> and pass on that same path, or read the file with <code>giong::fs</code> and write it to the program's standard input (<code>Stdio::piped()</code>). If it needs the rule, name a program that no granted work can write to, nor to what it reads, by no other name of that file either: a hard link in a directory that the work may write to is the same file, and package managers make some between their cache and what they install. Nor may it lie in an overlay, a mounted image or a FUSE mount that is made of files in such a directory: <code>build</code> sees other mounts of the directory, and none of these. The command cannot set a variable to a new value under a grant (<code>LD_PRELOAD</code>, <code>BASH_ENV</code>, <code>GIT_SSH_COMMAND</code> and others run code): set it for the whole service, or start the program outside.</li><li><strong>A read-only directory inside a read-write one.</strong> Rules add up, and none takes away from another: the grant does not build. The same holds for a socket or a program inside a directory that the work may write to, as it could put another in its place, and also by another path of that directory, where it is mounted twice.</li><li><strong>A directory that granted work can replace.</strong> The rule holds for the directory that was there when the grant was built. One that is built later, by the same path, has what is there then. Name directories whose parents only the service can change.</li><li><strong>A rule for <code>/etc</code> to read one file.</strong> It gives everything beneath <code>/etc</code>. Open the file outside the grant, and hand it in.</li><li><strong>A secret for a port without TLS.</strong> The grant says where the secret goes, not who listens on the way.</li><li><strong>A grant for passing on.</strong> Work inherits the grants around it by itself. One of them, sent to work outside, is without the others. Send other work data, and let it run under a grant of its own.</li><li><strong>An effect of your own that nobody asked about.</strong> giong does not see <code>std::fs</code>, <code>std::net</code> or a C library. Ask <code>grant::check(Effect::read(path))</code>, <code>Effect::connect(addr)</code> or the like right before, on the task and not on a thread of your own, and pass on the same path, which has to be absolute, without <code>..</code> and without a link in it. A library does so in every build, and has no feature for it: without giong's <code>grants</code>, <code>check</code> allows everything and costs nothing. To connect to a name, look it up with <code>giong::net::lookup_host</code> and ask about the address you connect to: a name may lead to this machine.</li><li><strong>Trying again after a refusal.</strong> The same work under the same grant is refused again. <code>grant::is_refusal(&amp;e)</code> finds the refusal in any error that passes on its source.</li></ul></section>
+    <p class="src-note">giong 1.6.45 · from <a href="https://github.com/giong-run/Giong/blob/v1.6.45/docs/guides/grants.md">docs/guides/grants.md</a> at v1.6.45</p>
+    <script type="text/markdown" id="md-0"><!-- giong 1.6.45, https://giong.run/docs/guides/grants/#one-grant-for-each-plug-in -->
+
+## One grant for each plug-in
+
+Build a grant once, at start, and use it for each run. `grant.scope` takes a function, calls it under the grant and gives a future to await. It limits the work and does not end it: a task that the work started goes on afterwards, under the grant. The rules are in the words of the program: a name as the program writes it, a path as it is given to `giong::fs`, a program as it is given to `Command::new`.
+
+```rust,no_run
+use giong::grant::{self, Access, Grant, Secret};
+use giong_http::client::Client;
+use giong_web::Error;
+use std::path::Path;
+
+struct Grants {
+    weather: Grant,
+    docs: Grant,
+    notes: Grant,
+}
+
+impl Grants {
+    fn new(weather_key: Vec<u8>) -> std::io::Result<Grants> {
+        let key = Secret::new("WEATHER_KEY", weather_key);
+        Ok(Grants {
+            // One host, and a key that goes to that host only.
+            weather: Grant::builder("plugin:weather")
+                .connect("api.weather.example:443")
+                .secret(&key, "api.weather.example:443")
+                .build()?,
+            // One directory. It has to exist.
+            docs: Grant::builder("plugin:docs")
+                .files("/srv/docs", Access::ReadWrite)
+                .build()?,
+            // Nothing: it works with the pool it is given.
+            notes: Grant::builder("plugin:notes").build()?,
+        })
+    }
+}
+
+// ---- the plug-ins: code that is not trusted ----
+
+async fn weather(client: &Client, city: &str) -> Result<String, Error> {
+    let answer = client
+        .get(&format!("https://api.weather.example/v1/{city}"))
+        // A handle. The work never sees the bytes.
+        .header_secret("X-Api-Key", grant::secret("WEATHER_KEY")?)
+        .send()
+        .await?;
+    Ok(answer.text()?.to_owned())
+}
+
+async fn read_doc(dir: &Path, name: &str) -> Result<Vec<u8>, Error> {
+    // `name` may be `../../etc/passwd`: that is what the grant is for.
+    Ok(giong::fs::read(dir.join(name)).await?)
+}
+
+async fn count_notes(pool: &giong_postgres::Pool) -> Result<i64, Error> {
+    let row = pool.query_one("SELECT count(*) AS n FROM notes", &[]).await?;
+    Ok(row.get("n")?)
+}
+
+// ---- the service ----
+
+async fn all_three(
+    grants: &Grants,
+    client: &Client,
+    pool: &giong_postgres::Pool,
+) -> Result<(), Error> {
+    grants.weather.scope(|| weather(client, "hue")).await?;
+    let docs = Path::new("/srv/docs");
+    grants.docs.scope(|| read_doc(docs, "a.txt")).await?;
+    grants.notes.scope(|| count_notes(pool)).await?;
+    Ok(())
+}
+```
+
+- **An object is a capability.** The pool was made outside, so it connects as the service does, and the plug-in may use it for whatever its database user may do. The same goes for an open file or a connection. Give the work only what it may use. A pool that is *made* under a grant connects under that grant, whoever uses it. So does an `Endpoint` of giong-quic, which sends for all who use it: `connect` asks the caller's grants and those.
+- **Everything inside inherits.** Tasks, task groups, lanes and runtimes that the work starts run under its grant, and keep it when the work itself has ended: a `task::Scope` inside ends them with it. A grant inside another narrows: an effect has to be allowed by every grant around it.
+- **The call belongs to the work.** Some functions start before they are awaited, as `giong::spawn` does. Call them in the function that `scope` takes, not before it. A helper of your own is a plain function that returns what `scope` gives: an `async fn` calls it only when it is polled.
+- **Return data.** A closure, a future or a waker that granted work hands out runs with the rights of whoever calls it.</script><script type="text/markdown" id="md-1"><!-- giong 1.6.45, https://giong.run/docs/guides/grants/#a-grant-for-each-request -->
+
+## A grant for each request
+
+As a middleware, the grant holds for the handler and for the middleware further in:
+
+```rust
+use giong::grant::{is_refusal, Grant};
+use giong_web::{Error, Middleware, Next, Req, Request, Response, Router};
+
+struct Granted(Grant);
+
+impl<S: 'static> Middleware<S> for Granted {
+    async fn call(&self, req: Req<S>, next: Next<'_, S>) -> Result<Response, Error> {
+        Ok(self.0.scope(|| next.run(req)).await)
+    }
+}
+
+/// Fetches what the request asks for: a request forgery waiting to happen.
+async fn fetch(req: Req<()>) -> Result<Response, Error> {
+    let host: String = req.param("host")?;
+    giong::net::TcpStream::connect((&*host, 80)).await?;
+    Ok(Response::text("reached"))
+}
+
+fn main() -> std::io::Result<()> {
+    let grant = Grant::builder("fetch").connect("example.com:80").build()?;
+    let app = Router::new()
+        .get("/fetch/{host}", fetch)
+        .layer(Granted(grant))
+        .build(());
+    let req = b"GET /fetch/169.254.169.254 HTTP/1.1\r\nHost: t\r\n\r\n";
+    let answer = giong::block_on(app.handle(Request::from_bytes(req).unwrap()));
+    assert_eq!(answer.status(), 500);
+    // What a middleware further out sees.
+    let error = Error::of(&answer).unwrap();
+    assert!(error.source().is_some_and(|cause| is_refusal(cause)));
+    Ok(())
+}
+```
+
+A refusal is an error like any other, [GIONG-E0053](../errors/E0053.md): the client gets a `500` that says nothing of it, and the log has the grant, the effect and the target. It is not transient, so nothing is gained by trying again. The errors of giong's companion crates pass it on: `grant::is_refusal(&e)` finds it in the error of an HTTP request, a query or a gRPC call as in that of a file. The `Error` of giong-web is asked for its cause, as above.</script><script type="text/markdown" id="md-2"><!-- giong 1.6.45, https://giong.run/docs/guides/grants/#a-grant-in-a-durable-workflow -->
+
+## A grant in a durable workflow
+
+A workflow of giong-durable runs in the context its engine was opened in, not under the grant of the task that calls it: after a crash that task is gone. So enter the grant in the workflow's code, around what a step does (`run.step("report", async |_| grant.scope(|| write_report()).await)`). The code runs again after a crash, and the grant with it. A step that is refused fails at once and is not tried again. Its error is kept as text, so that it is the same after a crash: ask `grant::is_refusal` inside the step, where it matters.</script><script type="text/markdown" id="md-3"><!-- giong 1.6.45, https://giong.run/docs/guides/grants/#find-the-rules -->
+
+## Find the rules
+
+Add `.audit()` to the builder and run the work, or its tests, once. Nothing is refused, and each rule that is missing is one line of JSON on stderr:
+
+```json
+{"giong":"grant-audit","grant":"plugin:docs","rule":"files /srv/docs read-only","for":"open /srv/docs/a.md"}
+{"giong":"grant-audit","grant":"plugin:docs","rule":null,"why":"/srv/docs/x is a symbolic link"}
+```
+
+`rule` is a line for [`GrantBuilder::rules`](#rules-in-a-file), and in code the method of that name; `for` is what needed it first. `rule` is `null` where no rule gives it, and `why` says the reason: change the work, or do that part outside the grant. To get a draft of the text for one grant, with stderr in a file of its own (`2>audit.log`):
+
+```sh
+grep -h '^{"giong":"grant-audit"' audit.log |
+  jq -r 'select(.grant == "plugin:docs") | .rule // empty' | sort -u
+```
+
+With one grant inside another, give both `.audit()`: a grant that refuses keeps the inner one from seeing more. The lines of each have its label, and that of a grant which was built under one that refuses comes after the other's: `service/plugin:docs`. This finds both: `select(.grant == "plugin:docs" or (.grant | endswith("/plugin:docs")))`. A line is written once in a process. After 1024 lines a label that has more to say has one more, which says so: give the grant the rules found so far, and run it again. (Grants built under one that refuses count for themselves: with a grant for each request around an audited one, each request writes its lines.)
+
+**Read each line before you use it.** What the work tried is not what it needs: the input of the work chose the hosts and the paths, and may have come from outside. Then make the draft shorter:
+
+- A file gives a rule for all of its directory. Name the directory that the work is for, in the place of several beneath it.
+- `build` refuses a `read-only` line beneath a `read-write` one, and names all of them: leave them out. A line beneath another with the same access builds, and adds nothing.
+- Where a name has a line with `connect_private` and one with `connect`, the first is enough.
+
+Then drop `.audit()`.
+
+Without `.audit()` the message of a refusal names the missing rule in the same words. With the feature `unstable-grants`, `giong::grant::recent_decisions()` reads the last refusals, and giong-mcp's `grants` tool shows them to a coding agent with the grants that are alive, each with its rule.</script><script type="text/markdown" id="md-4"><!-- giong 1.6.45, https://giong.run/docs/guides/grants/#links -->
+
+## Links
+
+No path leaves the granted directory through a symbolic link. This version of giong refuses every path that goes through one, also where the link stays inside, and the path of a rule as well. So what work under one grant left behind does not lead work under another elsewhere. It means that some paths are written as where they lead:
+
+| Path | What to do |
+|---|---|
+| `/srv/app/current`, the link of a deploy tool | resolve it once at start (`std::fs::canonicalize`), outside every grant, and use that path for the rule and for the work |
+| `/tmp`, `/var` and `/etc` on macOS | `/private/tmp`, `/private/var`, `/private/etc` |
+| `/var/run/app.sock` | `/run/app.sock` |
+| files of a ConfigMap or a Secret volume of Kubernetes, and of `/etc/ssl/certs` | each file is a link: read or open them outside the grant, and hand in the bytes or the `File` |
+
+The refusal of a rule says where its link leads.</script><script type="text/markdown" id="md-5"><!-- giong 1.6.45, https://giong.run/docs/guides/grants/#what-giongfs-has-no-function-for -->
+
+## What `giong::fs` has no function for
+
+There is no `create_dir_all`, `remove_dir_all`, `copy`, `canonicalize`, `hard_link`, `symlink` or `set_permissions` in `giong::fs`, and those of `std::fs` are not seen. Under a grant:
+
+- Make a directory for each part of the path beneath the granted directory with `giong::fs::create_dir`, and take `AlreadyExists` for done. Copy with `read` and `write`, or from one open file to the other.
+- For the rest ask first, then call `std::fs` in `giong::spawn_blocking`, with that same path: `check(Effect::write(&path))?` before `std::fs::remove_dir_all(&path)`. For the granted directory itself the answer is no, so a `root.join(name)` with an empty name does not take everything with it.
+- `std::fs::create_dir_all` and `copy` follow a link that somebody puts on the way after you asked. Where other work may write to that directory, use `giong::fs`.
+- Make no link whose target comes from outside: where it leads is not looked at. A hard link gives a file from elsewhere a name in the granted directory, and is then in it.</script><script type="text/markdown" id="md-6"><!-- giong 1.6.45, https://giong.run/docs/guides/grants/#on-windows -->
+
+## On Windows
+
+A grant on Windows has no rules for files and Unix sockets yet: `build` refuses `files` and `connect_unix`, since the tests that try to get around such a rule have not run there. The other rules are the same. Under a grant `giong::fs` opens nothing by its path there, so open the file outside, and give the work the `File`.</script><script type="text/markdown" id="md-7"><!-- giong 1.6.45, https://giong.run/docs/guides/grants/#services-inside-your-network -->
+
+## Services inside your network
+
+A name granted with `connect` does not lead into a private network, nor to loopback, link-local addresses or a metadata service. Whoever answers for it in DNS chooses the address, and could point it at a host inside: a weather plug-in has no business there. (It can lead to this machine's own public address, on the port of the rule.) A service of your own that is found by its name says so in the rule:
+
+```rust,no_run
+# fn main() -> std::io::Result<()> {
+let grant = giong::grant::Grant::builder("job:report")
+    // A name that you answer for, in DNS or in Kubernetes.
+    .connect_private("db.internal:5432")
+    .connect_private("*.svc.cluster.local:8080")
+    // Or by address, one or a range.
+    .connect("10.20.0.0/16:8443")
+    .build()?;
+# drop(grant);
+# Ok(())
+# }
+```
+
+A name can lead inside and outside at once (split DNS, a load balancer with two addresses). With `connect` the private address is left out and the others are tried; where none of those answers, the error is that of the network, and says nothing of the grant.
+
+A Redis Cluster tells its nodes, and a Redis Sentinel the primary, by address. The rule for the name that you connect to does not give those: add a range for their network and port (`10.20.0.0/16:6379`), or have the servers announce host names and grant those with `connect_private`:
+
+- **Cluster** (Redis 7 or later): `cluster-announce-hostname <name>` and `cluster-preferred-endpoint-type hostname` on every node.
+- **Sentinel** (Redis 6.2 or later): `sentinel resolve-hostnames yes` and `sentinel announce-hostnames yes` on every sentinel, `sentinel monitor` with the primary's name in place of its address, and `replica-announce-ip <name>` on every server that can become the primary. Without the last one, the sentinels name the new primary by address after a failover, and the grant refuses it.
+
+After a failover the work reaches the new primary only where a rule gives its address or its name, so list them all.
+
+This machine (`127.0.0.1`), link-local addresses and the metadata services of clouds are given by neither: only by a rule for the one address, or by the host `localhost`. The lists are in the documentation of `giong::grant`.
+
+`connect_private` takes names alone, and an address goes into `connect`. Where the host comes from your settings, and may be either:
+
+```rust
+use giong::grant::GrantBuilder;
+use std::net::{IpAddr, SocketAddr};
+
+/// `host` is one that you wrote: a name of yours, or an address.
+fn connect_to(grant: GrantBuilder, host: &str, port: u16) -> GrantBuilder {
+    match host.parse::<IpAddr>() {
+        Ok(ip) => grant.connect(&SocketAddr::new(ip, port).to_string()),
+        Err(_) => grant.connect_private(&format!("{host}:{port}")),
+    }
+}
+
+fn main() -> std::io::Result<()> {
+    for host in ["db.internal", "10.0.0.7", "fd00::7"] {
+        connect_to(giong::grant::Grant::builder("job"), host, 5432).build()?;
+    }
+    Ok(())
+}
+```</script><script type="text/markdown" id="md-8"><!-- giong 1.6.45, https://giong.run/docs/guides/grants/#rules-in-a-file -->
+
+## Rules in a file
+
+The same rules as text, one a line, for a manifest that is reviewed without the program, or that comes with a plug-in:
+
+```rust,no_run
+# fn main() -> std::io::Result<()> {
+use giong::grant::Grant;
+
+let text = std::fs::read_to_string("/etc/service/weather.rules")?;
+let grant = Grant::builder("plugin:weather").rules(&text).build()?;
+# drop(grant);
+# Ok(())
+# }
+```
+
+```text
+# weather plug-in
+connect api.weather.example:443
+connect_private cache.internal:6379
+files "/srv/weather cache" read-write
+run /usr/bin/convert
+```
+
+A line that giong does not understand is an error with its number and what to write ([GIONG-E0059](../errors/E0059.md)), never skipped. `Grant::rules` writes the text of a grant. The label, `.audit()` and secrets are not in it: whoever writes the file does not choose those. What a plug-in asks for in a manifest of its own is a wish: run it inside a grant that you wrote, which then holds as well. A rule that depends on the settings goes beside the text, with the method of its name: the text has no variables.</script><script type="text/markdown" id="md-9"><!-- giong 1.6.45, https://giong.run/docs/guides/grants/#try-it-against-a-server-on-your-machine -->
+
+## Try it against a server on your machine
+
+A granted name that leads to this machine is refused: that is the protection against a name that somebody points at your loopback. A test that has `api.weather.example` in `/etc/hosts` meets it too. Take the host from the settings, so that it is `localhost` in the test, for the URL and for the rule alike:
+
+```rust
+use giong::error::{code, Code};
+use giong::grant::Grant;
+use giong::net::{TcpListener, TcpStream};
+
+fn main() -> std::io::Result<()> {
+    giong::block_on(async {
+        let server = TcpListener::bind("127.0.0.1:0")?;
+        let port = server.local_addr()?.port();
+        let grant = Grant::builder("test").connect(&format!("localhost:{port}")).build()?;
+        let work = || async {
+            TcpStream::connect(("localhost", port)).await?;
+            // Another service of this machine, or whatever a tool was talked into.
+            let e = TcpStream::connect("localhost:1").await.unwrap_err();
+            assert_eq!(code(&e), Some(Code::GrantDenied));
+            Ok(())
+        };
+        grant.scope(work).await
+    })
+}
+```</script><script type="text/markdown" id="md-10"><!-- giong 1.6.45, https://giong.run/docs/guides/grants/#what-to-avoid -->
+
+## What to avoid
+
+- **A rule for every host.** There is none: `connect("*:443")` and `connect("0.0.0.0/0:443")` are errors. A tool that fetches any address it is given cannot be described by a grant yet. Run it in a service of its own.
+- **A rule for a server that many share.** `connect` says which host the work may connect to, and not which site it asks that host for: an HTTP request may name another one in its `Host` header, and a server that serves both answers. (A request with a secret is refused then.)
+- **A rule from data.** A value from a request or a tenant in a rule can be a range, a wildcard, an absolute path that replaces the one it is joined to, or one more line of a text. Choose among rules that you wrote.
+- **`connect_private` for a name that is not yours.** Whoever answers for it chooses the host inside.
+- **A program that runs other programs.** The grant does not follow what it starts, and the work chooses its arguments: a shell or an interpreter is every program, and so is `git`, `make`, `npm`, `tar` or `find` with a directory to write to, from which they read settings. A script with a `#!` line runs the interpreter that the line names, which has no rule of its own. Give the work a function that starts it with fixed arguments instead. A path among the arguments is not checked: ask `grant::check(Effect::read(path))` and pass on that same path, or read the file with `giong::fs` and write it to the program's standard input (`Stdio::piped()`). If it needs the rule, name a program that no granted work can write to, nor to what it reads, by no other name of that file either: a hard link in a directory that the work may write to is the same file, and package managers make some between their cache and what they install. Nor may it lie in an overlay, a mounted image or a FUSE mount that is made of files in such a directory: `build` sees other mounts of the directory, and none of these. The command cannot set a variable to a new value under a grant (`LD_PRELOAD`, `BASH_ENV`, `GIT_SSH_COMMAND` and others run code): set it for the whole service, or start the program outside.
+- **A read-only directory inside a read-write one.** Rules add up, and none takes away from another: the grant does not build. The same holds for a socket or a program inside a directory that the work may write to, as it could put another in its place, and also by another path of that directory, where it is mounted twice.
+- **A directory that granted work can replace.** The rule holds for the directory that was there when the grant was built. One that is built later, by the same path, has what is there then. Name directories whose parents only the service can change.
+- **A rule for `/etc` to read one file.** It gives everything beneath `/etc`. Open the file outside the grant, and hand it in.
+- **A secret for a port without TLS.** The grant says where the secret goes, not who listens on the way.
+- **A grant for passing on.** Work inherits the grants around it by itself. One of them, sent to work outside, is without the others. Send other work data, and let it run under a grant of its own.
+- **An effect of your own that nobody asked about.** giong does not see `std::fs`, `std::net` or a C library. Ask `grant::check(Effect::read(path))`, `Effect::connect(addr)` or the like right before, on the task and not on a thread of your own, and pass on the same path, which has to be absolute, without `..` and without a link in it. A library does so in every build, and has no feature for it: without giong's `grants`, `check` allows everything and costs nothing. To connect to a name, look it up with `giong::net::lookup_host` and ask about the address you connect to: a name may lead to this machine.
+- **Trying again after a refusal.** The same work under the same grant is refused again. `grant::is_refusal(&e)` finds the refusal in any error that passes on its source.</script><script type="text/markdown" id="md-page"># Limit what a piece of work may do
+
+> giong 1.6.45 · https://giong.run/docs/guides/grants/ · source: https://github.com/giong-run/Giong/blob/v1.6.45/docs/guides/grants.md
+
+A service often runs code it trusts less than itself: a tool that an AI agent calls, a plug-in, a tenant's job, a handler whose arguments come from outside. A capability grant says which hosts, files, programs and secrets such work may use. giong refuses everything else where it would happen, whichever library asked for it.
+
+Grants are behind giong's feature `grants`, off by default. What a rule allows, and what the text of one means, stays so for the rest of 1.x ([STABILITY.md](https://github.com/giong-run/Giong/blob/v1.6.45/docs/STABILITY.md#capability-grants)). Secrets and the journal of decisions are behind `unstable-grants`, and may change in a minor release. What a grant guarantees, and what it cannot see (`std::net`, a C library, a program it allows), is in the [design](https://github.com/giong-run/Giong/blob/v1.6.45/docs/design/capability-grants.md#threat-model-and-what-a-grant-guarantees).
+
+```toml
+giong = { version = "1.6", features = ["grants"] }
+giong-http = { version = "1.6", features = ["client"] }
+```
+
+giong's feature is the one that counts: with it, giong and every companion crate that granted work can reach ask the grant. That holds for companion crates of the release that brought `grants` and for newer ones. An older one still builds with this giong, and hands granted work a connection that is open already without asking: run `cargo update` after you turn the feature on, and look at `cargo tree -i giong --depth 1`, which also has those that another dependency brings: the companion crates are released together with giong, so each of them has to show the version of giong itself. The feature `unstable-grants` of giong, giong-http, giong-tls, giong-postgres, giong-mysql and giong-redis is for secrets (`Secret`, `header_secret`, `password_secret`), and that of giong-mcp for its `grants` tool. The examples below that use a secret need it.
+
+## One grant for each plug-in
+
+Build a grant once, at start, and use it for each run. `grant.scope` takes a function, calls it under the grant and gives a future to await. It limits the work and does not end it: a task that the work started goes on afterwards, under the grant. The rules are in the words of the program: a name as the program writes it, a path as it is given to `giong::fs`, a program as it is given to `Command::new`.
+
+```rust,no_run
+use giong::grant::{self, Access, Grant, Secret};
+use giong_http::client::Client;
+use giong_web::Error;
+use std::path::Path;
+
+struct Grants {
+    weather: Grant,
+    docs: Grant,
+    notes: Grant,
+}
+
+impl Grants {
+    fn new(weather_key: Vec<u8>) -> std::io::Result<Grants> {
+        let key = Secret::new("WEATHER_KEY", weather_key);
+        Ok(Grants {
+            // One host, and a key that goes to that host only.
+            weather: Grant::builder("plugin:weather")
+                .connect("api.weather.example:443")
+                .secret(&key, "api.weather.example:443")
+                .build()?,
+            // One directory. It has to exist.
+            docs: Grant::builder("plugin:docs")
+                .files("/srv/docs", Access::ReadWrite)
+                .build()?,
+            // Nothing: it works with the pool it is given.
+            notes: Grant::builder("plugin:notes").build()?,
+        })
+    }
+}
+
+// ---- the plug-ins: code that is not trusted ----
+
+async fn weather(client: &Client, city: &str) -> Result<String, Error> {
+    let answer = client
+        .get(&format!("https://api.weather.example/v1/{city}"))
+        // A handle. The work never sees the bytes.
+        .header_secret("X-Api-Key", grant::secret("WEATHER_KEY")?)
+        .send()
+        .await?;
+    Ok(answer.text()?.to_owned())
+}
+
+async fn read_doc(dir: &Path, name: &str) -> Result<Vec<u8>, Error> {
+    // `name` may be `../../etc/passwd`: that is what the grant is for.
+    Ok(giong::fs::read(dir.join(name)).await?)
+}
+
+async fn count_notes(pool: &giong_postgres::Pool) -> Result<i64, Error> {
+    let row = pool.query_one("SELECT count(*) AS n FROM notes", &[]).await?;
+    Ok(row.get("n")?)
+}
+
+// ---- the service ----
+
+async fn all_three(
+    grants: &Grants,
+    client: &Client,
+    pool: &giong_postgres::Pool,
+) -> Result<(), Error> {
+    grants.weather.scope(|| weather(client, "hue")).await?;
+    let docs = Path::new("/srv/docs");
+    grants.docs.scope(|| read_doc(docs, "a.txt")).await?;
+    grants.notes.scope(|| count_notes(pool)).await?;
+    Ok(())
+}
+```
+
+- **An object is a capability.** The pool was made outside, so it connects as the service does, and the plug-in may use it for whatever its database user may do. The same goes for an open file or a connection. Give the work only what it may use. A pool that is *made* under a grant connects under that grant, whoever uses it. So does an `Endpoint` of giong-quic, which sends for all who use it: `connect` asks the caller's grants and those.
+- **Everything inside inherits.** Tasks, task groups, lanes and runtimes that the work starts run under its grant, and keep it when the work itself has ended: a `task::Scope` inside ends them with it. A grant inside another narrows: an effect has to be allowed by every grant around it.
+- **The call belongs to the work.** Some functions start before they are awaited, as `giong::spawn` does. Call them in the function that `scope` takes, not before it. A helper of your own is a plain function that returns what `scope` gives: an `async fn` calls it only when it is polled.
+- **Return data.** A closure, a future or a waker that granted work hands out runs with the rights of whoever calls it.
+
+## A grant for each request
+
+As a middleware, the grant holds for the handler and for the middleware further in:
+
+```rust
+use giong::grant::{is_refusal, Grant};
+use giong_web::{Error, Middleware, Next, Req, Request, Response, Router};
+
+struct Granted(Grant);
+
+impl<S: 'static> Middleware<S> for Granted {
+    async fn call(&self, req: Req<S>, next: Next<'_, S>) -> Result<Response, Error> {
+        Ok(self.0.scope(|| next.run(req)).await)
+    }
+}
+
+/// Fetches what the request asks for: a request forgery waiting to happen.
+async fn fetch(req: Req<()>) -> Result<Response, Error> {
+    let host: String = req.param("host")?;
+    giong::net::TcpStream::connect((&*host, 80)).await?;
+    Ok(Response::text("reached"))
+}
+
+fn main() -> std::io::Result<()> {
+    let grant = Grant::builder("fetch").connect("example.com:80").build()?;
+    let app = Router::new()
+        .get("/fetch/{host}", fetch)
+        .layer(Granted(grant))
+        .build(());
+    let req = b"GET /fetch/169.254.169.254 HTTP/1.1\r\nHost: t\r\n\r\n";
+    let answer = giong::block_on(app.handle(Request::from_bytes(req).unwrap()));
+    assert_eq!(answer.status(), 500);
+    // What a middleware further out sees.
+    let error = Error::of(&answer).unwrap();
+    assert!(error.source().is_some_and(|cause| is_refusal(cause)));
+    Ok(())
+}
+```
+
+A refusal is an error like any other, [GIONG-E0053](https://giong.run/docs/errors/E0053.md): the client gets a `500` that says nothing of it, and the log has the grant, the effect and the target. It is not transient, so nothing is gained by trying again. The errors of giong's companion crates pass it on: `grant::is_refusal(&e)` finds it in the error of an HTTP request, a query or a gRPC call as in that of a file. The `Error` of giong-web is asked for its cause, as above.
+
+## A grant in a durable workflow
+
+A workflow of giong-durable runs in the context its engine was opened in, not under the grant of the task that calls it: after a crash that task is gone. So enter the grant in the workflow's code, around what a step does (`run.step("report", async |_| grant.scope(|| write_report()).await)`). The code runs again after a crash, and the grant with it. A step that is refused fails at once and is not tried again. Its error is kept as text, so that it is the same after a crash: ask `grant::is_refusal` inside the step, where it matters.
+
+## Find the rules
+
+Add `.audit()` to the builder and run the work, or its tests, once. Nothing is refused, and each rule that is missing is one line of JSON on stderr:
+
+```json
+{"giong":"grant-audit","grant":"plugin:docs","rule":"files /srv/docs read-only","for":"open /srv/docs/a.md"}
+{"giong":"grant-audit","grant":"plugin:docs","rule":null,"why":"/srv/docs/x is a symbolic link"}
+```
+
+`rule` is a line for [`GrantBuilder::rules`](#rules-in-a-file), and in code the method of that name; `for` is what needed it first. `rule` is `null` where no rule gives it, and `why` says the reason: change the work, or do that part outside the grant. To get a draft of the text for one grant, with stderr in a file of its own (`2>audit.log`):
+
+```sh
+grep -h '^{"giong":"grant-audit"' audit.log |
+  jq -r 'select(.grant == "plugin:docs") | .rule // empty' | sort -u
+```
+
+With one grant inside another, give both `.audit()`: a grant that refuses keeps the inner one from seeing more. The lines of each have its label, and that of a grant which was built under one that refuses comes after the other's: `service/plugin:docs`. This finds both: `select(.grant == "plugin:docs" or (.grant | endswith("/plugin:docs")))`. A line is written once in a process. After 1024 lines a label that has more to say has one more, which says so: give the grant the rules found so far, and run it again. (Grants built under one that refuses count for themselves: with a grant for each request around an audited one, each request writes its lines.)
+
+**Read each line before you use it.** What the work tried is not what it needs: the input of the work chose the hosts and the paths, and may have come from outside. Then make the draft shorter:
+
+- A file gives a rule for all of its directory. Name the directory that the work is for, in the place of several beneath it.
+- `build` refuses a `read-only` line beneath a `read-write` one, and names all of them: leave them out. A line beneath another with the same access builds, and adds nothing.
+- Where a name has a line with `connect_private` and one with `connect`, the first is enough.
+
+Then drop `.audit()`.
+
+Without `.audit()` the message of a refusal names the missing rule in the same words. With the feature `unstable-grants`, `giong::grant::recent_decisions()` reads the last refusals, and giong-mcp's `grants` tool shows them to a coding agent with the grants that are alive, each with its rule.
+
+## Links
+
+No path leaves the granted directory through a symbolic link. This version of giong refuses every path that goes through one, also where the link stays inside, and the path of a rule as well. So what work under one grant left behind does not lead work under another elsewhere. It means that some paths are written as where they lead:
+
+| Path | What to do |
+|---|---|
+| `/srv/app/current`, the link of a deploy tool | resolve it once at start (`std::fs::canonicalize`), outside every grant, and use that path for the rule and for the work |
+| `/tmp`, `/var` and `/etc` on macOS | `/private/tmp`, `/private/var`, `/private/etc` |
+| `/var/run/app.sock` | `/run/app.sock` |
+| files of a ConfigMap or a Secret volume of Kubernetes, and of `/etc/ssl/certs` | each file is a link: read or open them outside the grant, and hand in the bytes or the `File` |
+
+The refusal of a rule says where its link leads.
+
+## What `giong::fs` has no function for
+
+There is no `create_dir_all`, `remove_dir_all`, `copy`, `canonicalize`, `hard_link`, `symlink` or `set_permissions` in `giong::fs`, and those of `std::fs` are not seen. Under a grant:
+
+- Make a directory for each part of the path beneath the granted directory with `giong::fs::create_dir`, and take `AlreadyExists` for done. Copy with `read` and `write`, or from one open file to the other.
+- For the rest ask first, then call `std::fs` in `giong::spawn_blocking`, with that same path: `check(Effect::write(&path))?` before `std::fs::remove_dir_all(&path)`. For the granted directory itself the answer is no, so a `root.join(name)` with an empty name does not take everything with it.
+- `std::fs::create_dir_all` and `copy` follow a link that somebody puts on the way after you asked. Where other work may write to that directory, use `giong::fs`.
+- Make no link whose target comes from outside: where it leads is not looked at. A hard link gives a file from elsewhere a name in the granted directory, and is then in it.
+
+## On Windows
+
+A grant on Windows has no rules for files and Unix sockets yet: `build` refuses `files` and `connect_unix`, since the tests that try to get around such a rule have not run there. The other rules are the same. Under a grant `giong::fs` opens nothing by its path there, so open the file outside, and give the work the `File`.
+
+## Services inside your network
+
+A name granted with `connect` does not lead into a private network, nor to loopback, link-local addresses or a metadata service. Whoever answers for it in DNS chooses the address, and could point it at a host inside: a weather plug-in has no business there. (It can lead to this machine's own public address, on the port of the rule.) A service of your own that is found by its name says so in the rule:
+
+```rust,no_run
+# fn main() -> std::io::Result<()> {
+let grant = giong::grant::Grant::builder("job:report")
+    // A name that you answer for, in DNS or in Kubernetes.
+    .connect_private("db.internal:5432")
+    .connect_private("*.svc.cluster.local:8080")
+    // Or by address, one or a range.
+    .connect("10.20.0.0/16:8443")
+    .build()?;
+# drop(grant);
+# Ok(())
+# }
+```
+
+A name can lead inside and outside at once (split DNS, a load balancer with two addresses). With `connect` the private address is left out and the others are tried; where none of those answers, the error is that of the network, and says nothing of the grant.
+
+A Redis Cluster tells its nodes, and a Redis Sentinel the primary, by address. The rule for the name that you connect to does not give those: add a range for their network and port (`10.20.0.0/16:6379`), or have the servers announce host names and grant those with `connect_private`:
+
+- **Cluster** (Redis 7 or later): `cluster-announce-hostname <name>` and `cluster-preferred-endpoint-type hostname` on every node.
+- **Sentinel** (Redis 6.2 or later): `sentinel resolve-hostnames yes` and `sentinel announce-hostnames yes` on every sentinel, `sentinel monitor` with the primary's name in place of its address, and `replica-announce-ip <name>` on every server that can become the primary. Without the last one, the sentinels name the new primary by address after a failover, and the grant refuses it.
+
+After a failover the work reaches the new primary only where a rule gives its address or its name, so list them all.
+
+This machine (`127.0.0.1`), link-local addresses and the metadata services of clouds are given by neither: only by a rule for the one address, or by the host `localhost`. The lists are in the documentation of `giong::grant`.
+
+`connect_private` takes names alone, and an address goes into `connect`. Where the host comes from your settings, and may be either:
+
+```rust
+use giong::grant::GrantBuilder;
+use std::net::{IpAddr, SocketAddr};
+
+/// `host` is one that you wrote: a name of yours, or an address.
+fn connect_to(grant: GrantBuilder, host: &str, port: u16) -> GrantBuilder {
+    match host.parse::<IpAddr>() {
+        Ok(ip) => grant.connect(&SocketAddr::new(ip, port).to_string()),
+        Err(_) => grant.connect_private(&format!("{host}:{port}")),
+    }
+}
+
+fn main() -> std::io::Result<()> {
+    for host in ["db.internal", "10.0.0.7", "fd00::7"] {
+        connect_to(giong::grant::Grant::builder("job"), host, 5432).build()?;
+    }
+    Ok(())
+}
+```
+
+## Rules in a file
+
+The same rules as text, one a line, for a manifest that is reviewed without the program, or that comes with a plug-in:
+
+```rust,no_run
+# fn main() -> std::io::Result<()> {
+use giong::grant::Grant;
+
+let text = std::fs::read_to_string("/etc/service/weather.rules")?;
+let grant = Grant::builder("plugin:weather").rules(&text).build()?;
+# drop(grant);
+# Ok(())
+# }
+```
+
+```text
+# weather plug-in
+connect api.weather.example:443
+connect_private cache.internal:6379
+files "/srv/weather cache" read-write
+run /usr/bin/convert
+```
+
+A line that giong does not understand is an error with its number and what to write ([GIONG-E0059](https://giong.run/docs/errors/E0059.md)), never skipped. `Grant::rules` writes the text of a grant. The label, `.audit()` and secrets are not in it: whoever writes the file does not choose those. What a plug-in asks for in a manifest of its own is a wish: run it inside a grant that you wrote, which then holds as well. A rule that depends on the settings goes beside the text, with the method of its name: the text has no variables.
+
+## Try it against a server on your machine
+
+A granted name that leads to this machine is refused: that is the protection against a name that somebody points at your loopback. A test that has `api.weather.example` in `/etc/hosts` meets it too. Take the host from the settings, so that it is `localhost` in the test, for the URL and for the rule alike:
+
+```rust
+use giong::error::{code, Code};
+use giong::grant::Grant;
+use giong::net::{TcpListener, TcpStream};
+
+fn main() -> std::io::Result<()> {
+    giong::block_on(async {
+        let server = TcpListener::bind("127.0.0.1:0")?;
+        let port = server.local_addr()?.port();
+        let grant = Grant::builder("test").connect(&format!("localhost:{port}")).build()?;
+        let work = || async {
+            TcpStream::connect(("localhost", port)).await?;
+            // Another service of this machine, or whatever a tool was talked into.
+            let e = TcpStream::connect("localhost:1").await.unwrap_err();
+            assert_eq!(code(&e), Some(Code::GrantDenied));
+            Ok(())
+        };
+        grant.scope(work).await
+    })
+}
+```
+
+## What to avoid
+
+- **A rule for every host.** There is none: `connect("*:443")` and `connect("0.0.0.0/0:443")` are errors. A tool that fetches any address it is given cannot be described by a grant yet. Run it in a service of its own.
+- **A rule for a server that many share.** `connect` says which host the work may connect to, and not which site it asks that host for: an HTTP request may name another one in its `Host` header, and a server that serves both answers. (A request with a secret is refused then.)
+- **A rule from data.** A value from a request or a tenant in a rule can be a range, a wildcard, an absolute path that replaces the one it is joined to, or one more line of a text. Choose among rules that you wrote.
+- **`connect_private` for a name that is not yours.** Whoever answers for it chooses the host inside.
+- **A program that runs other programs.** The grant does not follow what it starts, and the work chooses its arguments: a shell or an interpreter is every program, and so is `git`, `make`, `npm`, `tar` or `find` with a directory to write to, from which they read settings. A script with a `#!` line runs the interpreter that the line names, which has no rule of its own. Give the work a function that starts it with fixed arguments instead. A path among the arguments is not checked: ask `grant::check(Effect::read(path))` and pass on that same path, or read the file with `giong::fs` and write it to the program's standard input (`Stdio::piped()`). If it needs the rule, name a program that no granted work can write to, nor to what it reads, by no other name of that file either: a hard link in a directory that the work may write to is the same file, and package managers make some between their cache and what they install. Nor may it lie in an overlay, a mounted image or a FUSE mount that is made of files in such a directory: `build` sees other mounts of the directory, and none of these. The command cannot set a variable to a new value under a grant (`LD_PRELOAD`, `BASH_ENV`, `GIT_SSH_COMMAND` and others run code): set it for the whole service, or start the program outside.
+- **A read-only directory inside a read-write one.** Rules add up, and none takes away from another: the grant does not build. The same holds for a socket or a program inside a directory that the work may write to, as it could put another in its place, and also by another path of that directory, where it is mounted twice.
+- **A directory that granted work can replace.** The rule holds for the directory that was there when the grant was built. One that is built later, by the same path, has what is there then. Name directories whose parents only the service can change.
+- **A rule for `/etc` to read one file.** It gives everything beneath `/etc`. Open the file outside the grant, and hand it in.
+- **A secret for a port without TLS.** The grant says where the secret goes, not who listens on the way.
+- **A grant for passing on.** Work inherits the grants around it by itself. One of them, sent to work outside, is without the others. Send other work data, and let it run under a grant of its own.
+- **An effect of your own that nobody asked about.** giong does not see `std::fs`, `std::net` or a C library. Ask `grant::check(Effect::read(path))`, `Effect::connect(addr)` or the like right before, on the task and not on a thread of your own, and pass on the same path, which has to be absolute, without `..` and without a link in it. A library does so in every build, and has no feature for it: without giong's `grants`, `check` allows everything and costs nothing. To connect to a name, look it up with `giong::net::lookup_host` and ask about the address you connect to: a name may lead to this machine.
+- **Trying again after a refusal.** The same work under the same grant is refused again. `grant::is_refusal(&e)` finds the refusal in any error that passes on its source.
+</script><script type="text/markdown" id="md-prompt">I am building a Rust service on giong 1.6.45, a thread-per-core async runtime with its own crates for HTTP, TLS, gRPC, databases and more, and no Tokio underneath. Use Limit what a piece of work may do as documented below.
+
+Rules for giong code:
+- Start the runtime with giong::Builder::new().shutdown_on_signals(true).build()?.run(|_worker| async { .. }); there are no macros. Build listeners, routers, pools and clients inside each worker's future.
+- Never block a worker: no std::fs, std::net or std::thread::sleep; use giong::fs, giong::net and giong::time. Blocking calls go in giong::spawn_blocking(f).await, CPU-heavy work in giong::spawn_compute(f).await.
+- Futures need not be Send. Per-worker state is Rc<RefCell<T>>, never borrowed across an .await.
+- Bind IP addresses ("0.0.0.0:8080"), never host names.
+- Match errors with giong::error::code(&err); every GIONG-Exxxx code has a page that says how to fix it.
+- Use the giong crate for each job (giong-http, giong-web, giong-postgres, giong-redis, ...). Crates that need the Tokio runtime (sqlx, reqwest, tonic's transport) panic on a giong worker.
+More facts: https://giong.run/llms.txt. Best practices: https://giong.run/docs/best-practices.md
+
+My task: <describe what to build or fix>
+
+Documentation of Limit what a piece of work may do, giong 1.6.45 (https://giong.run/docs/guides/grants.md):
+
+# Limit what a piece of work may do
+
+> giong 1.6.45 · https://giong.run/docs/guides/grants/ · source: https://github.com/giong-run/Giong/blob/v1.6.45/docs/guides/grants.md
+
+A service often runs code it trusts less than itself: a tool that an AI agent calls, a plug-in, a tenant's job, a handler whose arguments come from outside. A capability grant says which hosts, files, programs and secrets such work may use. giong refuses everything else where it would happen, whichever library asked for it.
+
+Grants are behind giong's feature `grants`, off by default. What a rule allows, and what the text of one means, stays so for the rest of 1.x ([STABILITY.md](https://github.com/giong-run/Giong/blob/v1.6.45/docs/STABILITY.md#capability-grants)). Secrets and the journal of decisions are behind `unstable-grants`, and may change in a minor release. What a grant guarantees, and what it cannot see (`std::net`, a C library, a program it allows), is in the [design](https://github.com/giong-run/Giong/blob/v1.6.45/docs/design/capability-grants.md#threat-model-and-what-a-grant-guarantees).
+
+```toml
+giong = { version = "1.6", features = ["grants"] }
+giong-http = { version = "1.6", features = ["client"] }
+```
+
+giong's feature is the one that counts: with it, giong and every companion crate that granted work can reach ask the grant. That holds for companion crates of the release that brought `grants` and for newer ones. An older one still builds with this giong, and hands granted work a connection that is open already without asking: run `cargo update` after you turn the feature on, and look at `cargo tree -i giong --depth 1`, which also has those that another dependency brings: the companion crates are released together with giong, so each of them has to show the version of giong itself. The feature `unstable-grants` of giong, giong-http, giong-tls, giong-postgres, giong-mysql and giong-redis is for secrets (`Secret`, `header_secret`, `password_secret`), and that of giong-mcp for its `grants` tool. The examples below that use a secret need it.
+
+## One grant for each plug-in
+
+Build a grant once, at start, and use it for each run. `grant.scope` takes a function, calls it under the grant and gives a future to await. It limits the work and does not end it: a task that the work started goes on afterwards, under the grant. The rules are in the words of the program: a name as the program writes it, a path as it is given to `giong::fs`, a program as it is given to `Command::new`.
+
+```rust,no_run
+use giong::grant::{self, Access, Grant, Secret};
+use giong_http::client::Client;
+use giong_web::Error;
+use std::path::Path;
+
+struct Grants {
+    weather: Grant,
+    docs: Grant,
+    notes: Grant,
+}
+
+impl Grants {
+    fn new(weather_key: Vec<u8>) -> std::io::Result<Grants> {
+        let key = Secret::new("WEATHER_KEY", weather_key);
+        Ok(Grants {
+            // One host, and a key that goes to that host only.
+            weather: Grant::builder("plugin:weather")
+                .connect("api.weather.example:443")
+                .secret(&key, "api.weather.example:443")
+                .build()?,
+            // One directory. It has to exist.
+            docs: Grant::builder("plugin:docs")
+                .files("/srv/docs", Access::ReadWrite)
+                .build()?,
+            // Nothing: it works with the pool it is given.
+            notes: Grant::builder("plugin:notes").build()?,
+        })
+    }
+}
+
+// ---- the plug-ins: code that is not trusted ----
+
+async fn weather(client: &Client, city: &str) -> Result<String, Error> {
+    let answer = client
+        .get(&format!("https://api.weather.example/v1/{city}"))
+        // A handle. The work never sees the bytes.
+        .header_secret("X-Api-Key", grant::secret("WEATHER_KEY")?)
+        .send()
+        .await?;
+    Ok(answer.text()?.to_owned())
+}
+
+async fn read_doc(dir: &Path, name: &str) -> Result<Vec<u8>, Error> {
+    // `name` may be `../../etc/passwd`: that is what the grant is for.
+    Ok(giong::fs::read(dir.join(name)).await?)
+}
+
+async fn count_notes(pool: &giong_postgres::Pool) -> Result<i64, Error> {
+    let row = pool.query_one("SELECT count(*) AS n FROM notes", &[]).await?;
+    Ok(row.get("n")?)
+}
+
+// ---- the service ----
+
+async fn all_three(
+    grants: &Grants,
+    client: &Client,
+    pool: &giong_postgres::Pool,
+) -> Result<(), Error> {
+    grants.weather.scope(|| weather(client, "hue")).await?;
+    let docs = Path::new("/srv/docs");
+    grants.docs.scope(|| read_doc(docs, "a.txt")).await?;
+    grants.notes.scope(|| count_notes(pool)).await?;
+    Ok(())
+}
+```
+
+- **An object is a capability.** The pool was made outside, so it connects as the service does, and the plug-in may use it for whatever its database user may do. The same goes for an open file or a connection. Give the work only what it may use. A pool that is *made* under a grant connects under that grant, whoever uses it. So does an `Endpoint` of giong-quic, which sends for all who use it: `connect` asks the caller's grants and those.
+- **Everything inside inherits.** Tasks, task groups, lanes and runtimes that the work starts run under its grant, and keep it when the work itself has ended: a `task::Scope` inside ends them with it. A grant inside another narrows: an effect has to be allowed by every grant around it.
+- **The call belongs to the work.** Some functions start before they are awaited, as `giong::spawn` does. Call them in the function that `scope` takes, not before it. A helper of your own is a plain function that returns what `scope` gives: an `async fn` calls it only when it is polled.
+- **Return data.** A closure, a future or a waker that granted work hands out runs with the rights of whoever calls it.
+
+## A grant for each request
+
+As a middleware, the grant holds for the handler and for the middleware further in:
+
+```rust
+use giong::grant::{is_refusal, Grant};
+use giong_web::{Error, Middleware, Next, Req, Request, Response, Router};
+
+struct Granted(Grant);
+
+impl<S: 'static> Middleware<S> for Granted {
+    async fn call(&self, req: Req<S>, next: Next<'_, S>) -> Result<Response, Error> {
+        Ok(self.0.scope(|| next.run(req)).await)
+    }
+}
+
+/// Fetches what the request asks for: a request forgery waiting to happen.
+async fn fetch(req: Req<()>) -> Result<Response, Error> {
+    let host: String = req.param("host")?;
+    giong::net::TcpStream::connect((&*host, 80)).await?;
+    Ok(Response::text("reached"))
+}
+
+fn main() -> std::io::Result<()> {
+    let grant = Grant::builder("fetch").connect("example.com:80").build()?;
+    let app = Router::new()
+        .get("/fetch/{host}", fetch)
+        .layer(Granted(grant))
+        .build(());
+    let req = b"GET /fetch/169.254.169.254 HTTP/1.1\r\nHost: t\r\n\r\n";
+    let answer = giong::block_on(app.handle(Request::from_bytes(req).unwrap()));
+    assert_eq!(answer.status(), 500);
+    // What a middleware further out sees.
+    let error = Error::of(&answer).unwrap();
+    assert!(error.source().is_some_and(|cause| is_refusal(cause)));
+    Ok(())
+}
+```
+
+A refusal is an error like any other, [GIONG-E0053](https://giong.run/docs/errors/E0053.md): the client gets a `500` that says nothing of it, and the log has the grant, the effect and the target. It is not transient, so nothing is gained by trying again. The errors of giong's companion crates pass it on: `grant::is_refusal(&e)` finds it in the error of an HTTP request, a query or a gRPC call as in that of a file. The `Error` of giong-web is asked for its cause, as above.
+
+## A grant in a durable workflow
+
+A workflow of giong-durable runs in the context its engine was opened in, not under the grant of the task that calls it: after a crash that task is gone. So enter the grant in the workflow's code, around what a step does (`run.step("report", async |_| grant.scope(|| write_report()).await)`). The code runs again after a crash, and the grant with it. A step that is refused fails at once and is not tried again. Its error is kept as text, so that it is the same after a crash: ask `grant::is_refusal` inside the step, where it matters.
+
+## Find the rules
+
+Add `.audit()` to the builder and run the work, or its tests, once. Nothing is refused, and each rule that is missing is one line of JSON on stderr:
+
+```json
+{"giong":"grant-audit","grant":"plugin:docs","rule":"files /srv/docs read-only","for":"open /srv/docs/a.md"}
+{"giong":"grant-audit","grant":"plugin:docs","rule":null,"why":"/srv/docs/x is a symbolic link"}
+```
+
+`rule` is a line for [`GrantBuilder::rules`](#rules-in-a-file), and in code the method of that name; `for` is what needed it first. `rule` is `null` where no rule gives it, and `why` says the reason: change the work, or do that part outside the grant. To get a draft of the text for one grant, with stderr in a file of its own (`2>audit.log`):
+
+```sh
+grep -h '^{"giong":"grant-audit"' audit.log |
+  jq -r 'select(.grant == "plugin:docs") | .rule // empty' | sort -u
+```
+
+With one grant inside another, give both `.audit()`: a grant that refuses keeps the inner one from seeing more. The lines of each have its label, and that of a grant which was built under one that refuses comes after the other's: `service/plugin:docs`. This finds both: `select(.grant == "plugin:docs" or (.grant | endswith("/plugin:docs")))`. A line is written once in a process. After 1024 lines a label that has more to say has one more, which says so: give the grant the rules found so far, and run it again. (Grants built under one that refuses count for themselves: with a grant for each request around an audited one, each request writes its lines.)
+
+**Read each line before you use it.** What the work tried is not what it needs: the input of the work chose the hosts and the paths, and may have come from outside. Then make the draft shorter:
+
+- A file gives a rule for all of its directory. Name the directory that the work is for, in the place of several beneath it.
+- `build` refuses a `read-only` line beneath a `read-write` one, and names all of them: leave them out. A line beneath another with the same access builds, and adds nothing.
+- Where a name has a line with `connect_private` and one with `connect`, the first is enough.
+
+Then drop `.audit()`.
+
+Without `.audit()` the message of a refusal names the missing rule in the same words. With the feature `unstable-grants`, `giong::grant::recent_decisions()` reads the last refusals, and giong-mcp's `grants` tool shows them to a coding agent with the grants that are alive, each with its rule.
+
+## Links
+
+No path leaves the granted directory through a symbolic link. This version of giong refuses every path that goes through one, also where the link stays inside, and the path of a rule as well. So what work under one grant left behind does not lead work under another elsewhere. It means that some paths are written as where they lead:
+
+| Path | What to do |
+|---|---|
+| `/srv/app/current`, the link of a deploy tool | resolve it once at start (`std::fs::canonicalize`), outside every grant, and use that path for the rule and for the work |
+| `/tmp`, `/var` and `/etc` on macOS | `/private/tmp`, `/private/var`, `/private/etc` |
+| `/var/run/app.sock` | `/run/app.sock` |
+| files of a ConfigMap or a Secret volume of Kubernetes, and of `/etc/ssl/certs` | each file is a link: read or open them outside the grant, and hand in the bytes or the `File` |
+
+The refusal of a rule says where its link leads.
+
+## What `giong::fs` has no function for
+
+There is no `create_dir_all`, `remove_dir_all`, `copy`, `canonicalize`, `hard_link`, `symlink` or `set_permissions` in `giong::fs`, and those of `std::fs` are not seen. Under a grant:
+
+- Make a directory for each part of the path beneath the granted directory with `giong::fs::create_dir`, and take `AlreadyExists` for done. Copy with `read` and `write`, or from one open file to the other.
+- For the rest ask first, then call `std::fs` in `giong::spawn_blocking`, with that same path: `check(Effect::write(&path))?` before `std::fs::remove_dir_all(&path)`. For the granted directory itself the answer is no, so a `root.join(name)` with an empty name does not take everything with it.
+- `std::fs::create_dir_all` and `copy` follow a link that somebody puts on the way after you asked. Where other work may write to that directory, use `giong::fs`.
+- Make no link whose target comes from outside: where it leads is not looked at. A hard link gives a file from elsewhere a name in the granted directory, and is then in it.
+
+## On Windows
+
+A grant on Windows has no rules for files and Unix sockets yet: `build` refuses `files` and `connect_unix`, since the tests that try to get around such a rule have not run there. The other rules are the same. Under a grant `giong::fs` opens nothing by its path there, so open the file outside, and give the work the `File`.
+
+## Services inside your network
+
+A name granted with `connect` does not lead into a private network, nor to loopback, link-local addresses or a metadata service. Whoever answers for it in DNS chooses the address, and could point it at a host inside: a weather plug-in has no business there. (It can lead to this machine's own public address, on the port of the rule.) A service of your own that is found by its name says so in the rule:
+
+```rust,no_run
+# fn main() -> std::io::Result<()> {
+let grant = giong::grant::Grant::builder("job:report")
+    // A name that you answer for, in DNS or in Kubernetes.
+    .connect_private("db.internal:5432")
+    .connect_private("*.svc.cluster.local:8080")
+    // Or by address, one or a range.
+    .connect("10.20.0.0/16:8443")
+    .build()?;
+# drop(grant);
+# Ok(())
+# }
+```
+
+A name can lead inside and outside at once (split DNS, a load balancer with two addresses). With `connect` the private address is left out and the others are tried; where none of those answers, the error is that of the network, and says nothing of the grant.
+
+A Redis Cluster tells its nodes, and a Redis Sentinel the primary, by address. The rule for the name that you connect to does not give those: add a range for their network and port (`10.20.0.0/16:6379`), or have the servers announce host names and grant those with `connect_private`:
+
+- **Cluster** (Redis 7 or later): `cluster-announce-hostname <name>` and `cluster-preferred-endpoint-type hostname` on every node.
+- **Sentinel** (Redis 6.2 or later): `sentinel resolve-hostnames yes` and `sentinel announce-hostnames yes` on every sentinel, `sentinel monitor` with the primary's name in place of its address, and `replica-announce-ip <name>` on every server that can become the primary. Without the last one, the sentinels name the new primary by address after a failover, and the grant refuses it.
+
+After a failover the work reaches the new primary only where a rule gives its address or its name, so list them all.
+
+This machine (`127.0.0.1`), link-local addresses and the metadata services of clouds are given by neither: only by a rule for the one address, or by the host `localhost`. The lists are in the documentation of `giong::grant`.
+
+`connect_private` takes names alone, and an address goes into `connect`. Where the host comes from your settings, and may be either:
+
+```rust
+use giong::grant::GrantBuilder;
+use std::net::{IpAddr, SocketAddr};
+
+/// `host` is one that you wrote: a name of yours, or an address.
+fn connect_to(grant: GrantBuilder, host: &str, port: u16) -> GrantBuilder {
+    match host.parse::<IpAddr>() {
+        Ok(ip) => grant.connect(&SocketAddr::new(ip, port).to_string()),
+        Err(_) => grant.connect_private(&format!("{host}:{port}")),
+    }
+}
+
+fn main() -> std::io::Result<()> {
+    for host in ["db.internal", "10.0.0.7", "fd00::7"] {
+        connect_to(giong::grant::Grant::builder("job"), host, 5432).build()?;
+    }
+    Ok(())
+}
+```
+
+## Rules in a file
+
+The same rules as text, one a line, for a manifest that is reviewed without the program, or that comes with a plug-in:
+
+```rust,no_run
+# fn main() -> std::io::Result<()> {
+use giong::grant::Grant;
+
+let text = std::fs::read_to_string("/etc/service/weather.rules")?;
+let grant = Grant::builder("plugin:weather").rules(&text).build()?;
+# drop(grant);
+# Ok(())
+# }
+```
+
+```text
+# weather plug-in
+connect api.weather.example:443
+connect_private cache.internal:6379
+files "/srv/weather cache" read-write
+run /usr/bin/convert
+```
+
+A line that giong does not understand is an error with its number and what to write ([GIONG-E0059](https://giong.run/docs/errors/E0059.md)), never skipped. `Grant::rules` writes the text of a grant. The label, `.audit()` and secrets are not in it: whoever writes the file does not choose those. What a plug-in asks for in a manifest of its own is a wish: run it inside a grant that you wrote, which then holds as well. A rule that depends on the settings goes beside the text, with the method of its name: the text has no variables.
+
+## Try it against a server on your machine
+
+A granted name that leads to this machine is refused: that is the protection against a name that somebody points at your loopback. A test that has `api.weather.example` in `/etc/hosts` meets it too. Take the host from the settings, so that it is `localhost` in the test, for the URL and for the rule alike:
+
+```rust
+use giong::error::{code, Code};
+use giong::grant::Grant;
+use giong::net::{TcpListener, TcpStream};
+
+fn main() -> std::io::Result<()> {
+    giong::block_on(async {
+        let server = TcpListener::bind("127.0.0.1:0")?;
+        let port = server.local_addr()?.port();
+        let grant = Grant::builder("test").connect(&format!("localhost:{port}")).build()?;
+        let work = || async {
+            TcpStream::connect(("localhost", port)).await?;
+            // Another service of this machine, or whatever a tool was talked into.
+            let e = TcpStream::connect("localhost:1").await.unwrap_err();
+            assert_eq!(code(&e), Some(Code::GrantDenied));
+            Ok(())
+        };
+        grant.scope(work).await
+    })
+}
+```
+
+## What to avoid
+
+- **A rule for every host.** There is none: `connect("*:443")` and `connect("0.0.0.0/0:443")` are errors. A tool that fetches any address it is given cannot be described by a grant yet. Run it in a service of its own.
+- **A rule for a server that many share.** `connect` says which host the work may connect to, and not which site it asks that host for: an HTTP request may name another one in its `Host` header, and a server that serves both answers. (A request with a secret is refused then.)
+- **A rule from data.** A value from a request or a tenant in a rule can be a range, a wildcard, an absolute path that replaces the one it is joined to, or one more line of a text. Choose among rules that you wrote.
+- **`connect_private` for a name that is not yours.** Whoever answers for it chooses the host inside.
+- **A program that runs other programs.** The grant does not follow what it starts, and the work chooses its arguments: a shell or an interpreter is every program, and so is `git`, `make`, `npm`, `tar` or `find` with a directory to write to, from which they read settings. A script with a `#!` line runs the interpreter that the line names, which has no rule of its own. Give the work a function that starts it with fixed arguments instead. A path among the arguments is not checked: ask `grant::check(Effect::read(path))` and pass on that same path, or read the file with `giong::fs` and write it to the program's standard input (`Stdio::piped()`). If it needs the rule, name a program that no granted work can write to, nor to what it reads, by no other name of that file either: a hard link in a directory that the work may write to is the same file, and package managers make some between their cache and what they install. Nor may it lie in an overlay, a mounted image or a FUSE mount that is made of files in such a directory: `build` sees other mounts of the directory, and none of these. The command cannot set a variable to a new value under a grant (`LD_PRELOAD`, `BASH_ENV`, `GIT_SSH_COMMAND` and others run code): set it for the whole service, or start the program outside.
+- **A read-only directory inside a read-write one.** Rules add up, and none takes away from another: the grant does not build. The same holds for a socket or a program inside a directory that the work may write to, as it could put another in its place, and also by another path of that directory, where it is mounted twice.
+- **A directory that granted work can replace.** The rule holds for the directory that was there when the grant was built. One that is built later, by the same path, has what is there then. Name directories whose parents only the service can change.
+- **A rule for `/etc` to read one file.** It gives everything beneath `/etc`. Open the file outside the grant, and hand it in.
+- **A secret for a port without TLS.** The grant says where the secret goes, not who listens on the way.
+- **A grant for passing on.** Work inherits the grants around it by itself. One of them, sent to work outside, is without the others. Send other work data, and let it run under a grant of its own.
+- **An effect of your own that nobody asked about.** giong does not see `std::fs`, `std::net` or a C library. Ask `grant::check(Effect::read(path))`, `Effect::connect(addr)` or the like right before, on the task and not on a thread of your own, and pass on the same path, which has to be absolute, without `..` and without a link in it. A library does so in every build, and has no feature for it: without giong's `grants`, `check` allows everything and costs nothing. To connect to a name, look it up with `giong::net::lookup_host` and ask about the address you connect to: a name may lead to this machine.
+- **Trying again after a refusal.** The same work under the same grant is refused again. `grant::is_refusal(&e)` finds the refusal in any error that passes on its source.
+</script>
+  </article>
+  <nav class="toc doc-toc" aria-label="On this page"><p>On this page</p><div class="toc-links"><a href="#one-grant-for-each-plug-in">One grant for each plug-in</a><a href="#a-grant-for-each-request">A grant for each request</a><a href="#a-grant-in-a-durable-workflow">A grant in a durable workflow</a><a href="#find-the-rules">Find the rules</a><a href="#links">Links</a><a href="#what-giongfs-has-no-function-for">What <code>giong::fs</code> has no function for</a><a href="#on-windows">On Windows</a><a href="#services-inside-your-network">Services inside your network</a><a href="#rules-in-a-file">Rules in a file</a><a href="#try-it-against-a-server-on-your-machine">Try it against a server on your machine</a><a href="#what-to-avoid">What to avoid</a></div></nav>
+</div>
+</main>
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr-grid">
+      <div class="ftr-brand">
+        <a class="brand" href="/" aria-label="giong, home"><svg class="mark" viewBox="112 172 800 760" aria-hidden="true"><path class="m" d="M227.6 806.7A371 371 0 0 1 172.3 727.2L245.2 689.5A289 289 0 0 0 288.2 751.5Z"/><path class="m" d="M162.8 707.3A371 371 0 0 1 135.5 614.4L216.5 601.7A289 289 0 0 0 237.8 674.1Z"/><path class="m" d="M132.7 592.6A371 371 0 0 1 136.1 495.8L217.0 509.3A289 289 0 0 0 214.3 584.7Z"/><path class="m" d="M140.4 474.2A371 371 0 0 1 174.1 383.4L246.6 421.8A289 289 0 0 0 220.3 492.5Z"/><path class="m" d="M185.0 364.3A371 371 0 0 1 245.7 288.8L302.3 348.1A289 289 0 0 0 255.1 406.9Z"/><path class="m" d="M262.0 274.1A371 371 0 0 1 343.5 221.6L378.5 295.7A289 289 0 0 0 315.1 336.6Z"/><path class="m" d="M363.6 212.8A371 371 0 0 1 457.4 188.7L467.3 270.1A289 289 0 0 0 394.2 288.9Z"/><path class="m" d="M479.4 186.7A371 371 0 0 1 576.0 193.4L559.6 273.8A289 289 0 0 0 484.4 268.5Z"/><path class="m" d="M597.4 198.5A371 371 0 0 1 686.9 235.4L646.1 306.5A289 289 0 0 0 576.3 277.7Z"/><path class="h" fill-rule="evenodd" d="M736 235 739 368 801 443V467L893 604 864 674H783L724 615 622 591 593 565 591 515Q572 547 565 583C640 653 706 748 731 836H330C299 790 292 745 304 697 322 622 396 531 491 463 448 466 405 478 366 495 440 405 540 345 652 342ZM701 428 729 468 773 479 770 460Z"/></svg><span>giong</span></a>
+        <p>The thread-per-core Rust runtime on io_uring, made for the code agents write.</p>
+        <p class="ftr-social">
+          <a class="icon-btn" href="https://github.com/giong-run/Giong" aria-label="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+          <a class="icon-btn" href="https://x.com/giongrun" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.59-6.64 7.59H.47l8.6-9.83L0 1.15h7.59l5.25 6.93Zm-1.29 19.5h2.04L6.49 3.24H4.3Z"/></svg></a>
+          <a class="icon-btn" href="https://github.com/giong-run/Giong/releases.atom" aria-label="Release feed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3a16 16 0 0 1 16 16h-3A13 13 0 0 0 5 6Zm0 6a10 10 0 0 1 10 10h-3a7 7 0 0 0-7-7Zm1.5 6.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/></svg></a>
+        </p>
+      </div>
+      <nav class="ftr-col" aria-label="Learn">
+        <h2>Learn</h2>
+        <a href="/docs/">Get started</a>
+        <a href="/docs/#examples">Examples</a>
+        <a href="https://docs.rs/giong/1.6.45/giong/">API reference</a>
+        <a href="/docs/#errors">Error codes</a>
+        <a href="/docs/best-practices/">Best practices</a><a href="/docs/agent-skill/">Agent skill</a>
+        <a href="/llms.txt">llms.txt</a>
+      </nav>
+      <nav class="ftr-col" aria-label="Project">
+        <h2>Project</h2>
+        <a href="/crates/">Crates</a>
+        <a href="/benchmarks/">Benchmarks</a>
+        <a href="/roadmap/">Roadmap</a>
+        <a href="/releases/">Releases</a>
+      </nav>
+      <nav class="ftr-col" aria-label="Community">
+        <h2>Community</h2>
+        <a href="https://github.com/giong-run/Giong">GitHub</a>
+        <a href="https://x.com/giongrun">X · @giongrun</a>
+        <a href="https://github.com/giong-run/Giong/issues">Issues</a>
+        <a href="https://github.com/giong-run/Giong/blob/main/CONTRIBUTING.md">Contributing</a>
+        <a href="https://github.com/giong-run/Giong/security/advisories/new">Report a vulnerability</a>
+      </nav>
+    </div>
+    <div class="ftr-base">
+      <span>© 2026 <a href="https://github.com/thekivashyn">thekivashyn</a> and the giong contributors. MIT or Apache-2.0.</span>
+    </div>
+  </div>
+</footer>
+<script src="/main.js" defer></script>
+</body>
+</html>

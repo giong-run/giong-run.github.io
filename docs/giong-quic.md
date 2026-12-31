@@ -1,6 +1,6 @@
 # giong-quic
 
-> giong 1.6.44 · https://giong.run/docs/giong-quic/ · source: https://github.com/giong-run/Giong/blob/v1.6.44/giong-quic/README.md
+> giong 1.6.45 · https://giong.run/docs/giong-quic/ · source: https://github.com/giong-run/Giong/blob/v1.6.45/giong-quic/README.md
 
 QUIC (RFC 9000) for the [giong](https://github.com/giong-run/Giong) runtime: endpoints, connections, bidirectional and unidirectional streams, and 0-RTT, with TLS 1.3 from [rustls](https://github.com/rustls/rustls). It carries giong-http's HTTP/3 server (`Server::serve_h3`) and client, behind giong-http's `http3` feature.
 
@@ -35,7 +35,7 @@ fn main() -> std::io::Result<()> {
 
 Errors are `io::Error`s carrying a giong error code (`GIONG-E3601` to `GIONG-E3605`) that says what happened and how to fix it; see [docs/errors](https://github.com/giong-run/Giong/tree/main/docs/errors).
 
-The engine underneath is giong's own, built for io_uring and one core per connection. quinn-proto, the engine of earlier releases, is there too: `GIONG_QUIC_ENGINE=quinn` in the environment of a process runs its endpoints on it, and nothing of either appears in the API. Both pass h3spec (86 of 86); in the QUIC interop runner (2026-12-26) giong-quic passes 169 cases on its own and 157 on quinn-proto, five of the difference Retry cases, which giong's test endpoint can switch on only for its own ([results](https://github.com/giong-run/Giong/blob/v1.6.44/giong-quic/interop/RESULTS.md)). Between two machines giong's own answers 9% more small requests on one core than quinn does and 12% more than on quinn-proto, moves 19.1 Gbit/s in bulk against their 14.5 and 17.1, and holds a silent HTTP/3 connection in 3.1 KB instead of 32; it is 4 to 7% slower than quinn where every tenth packet is lost, and 5% on a clean path of 20 ms ([measured](https://github.com/giong-run/Giong/blob/main/docs/BENCHMARKS.md#the-native-engine)).
+The engine underneath is giong's own, built for io_uring and one core per connection. quinn-proto, the engine of earlier releases, is there too: `GIONG_QUIC_ENGINE=quinn` in the environment of a process runs its endpoints on it, and nothing of either appears in the API. Both pass h3spec (86 of 86); in the QUIC interop runner (2026-12-26) giong-quic passes 169 cases on its own and 157 on quinn-proto, five of the difference Retry cases, which giong's test endpoint can switch on only for its own ([results](https://github.com/giong-run/Giong/blob/v1.6.45/giong-quic/interop/RESULTS.md)). Between two machines giong's own answers 9% more small requests on one core than quinn does and 12% more than on quinn-proto, moves 19.1 Gbit/s in bulk against their 14.5 and 17.1, and holds a silent HTTP/3 connection in 3.1 KB instead of 32; it is 4 to 7% slower than quinn where every tenth packet is lost, and 5% on a clean path of 20 ms ([measured](https://github.com/giong-run/Giong/blob/main/docs/BENCHMARKS.md#the-native-engine)).
 
 Both engines write `tracing` events at the `debug` and `trace` levels: giong's own tells of each connection when it is there, when it moves to another address and why it ended, by a name (`conn`) that is the same at both ends, and of the clients it turns away. `giong_quic=debug` is the filter that shows them (`quinn_proto=debug` for the other engine). Their text and fields are for people, and may change in any release.
 

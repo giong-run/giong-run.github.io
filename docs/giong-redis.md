@@ -1,13 +1,13 @@
 # giong-redis
 
-> giong 1.6.44 · https://giong.run/docs/giong-redis/ · source: https://github.com/giong-run/Giong/blob/v1.6.44/giong-redis/README.md
+> giong 1.6.45 · https://giong.run/docs/giong-redis/ · source: https://github.com/giong-run/Giong/blob/v1.6.45/giong-redis/README.md
 
 A Redis client and connection pool for the [giong](https://giong.run/docs/giong.md) runtime. It speaks RESP3 itself, encrypts with [`giong-tls`](https://giong.run/docs/giong-tls.md), and depends on nothing from the Tokio ecosystem.
 
 ```toml
 [dependencies]
-giong = "1.6.44"
-giong-redis = "1.6.44"
+giong = "1.6.45"
+giong-redis = "1.6.45"
 ```
 
 ```rust,no_run
@@ -290,7 +290,7 @@ pool.set("greeting", "hello").await?;
 - **A `Client` stays where it connected.** After a failover its commands fail (`Closed`, or `READONLY`), and a new `Client::connect` reaches the new primary. A `PubSub` likewise: subscribe again on a new one.
 - **Settings.** The user, password, database, TLS and limits are the primary's. The sentinels are reached with the same TLS (checked against each sentinel's host name) and the same timeouts, and logged in to with `sentinel_password` alone: the primary's password is never sent to them. A sentinel's password is no more sent in clear text to another machine than the server's (see [Limits](#limits)).
 - **Errors.** No primary found is `Connect` (`GIONG-E3202`), with what each sentinel answered; every sentinel refusing the password is `Auth`; an address that cannot be read is `Config`.
-- **The sentinels are believed.** They in turn believe what is published on the primary's `__sentinel__:hello` channel, so a user that may publish there can send every client, with its password, to a server of its choice. Before you hand a connection or a pool to code you do not trust, leave that channel out of its user's ACL (`resetchannels`, then the channels it needs).
+- **The sentinels are believed.** They in turn believe what is published on the primary's `__sentinel__:hello` channel, so a user that may publish there can send every client, with its password, to a server of its choice. Before you hand a connection or a pool to code you do not trust, leave that channel out of its user's ACL (`resetchannels`, then the channels it needs), or, with capability grants (giong's feature `grants`), make the pool under a grant that lists the sentinels and the servers: a pool connects under the grants it was made under, whoever uses it. The sentinels name the primary by address, so the rule is for that: a range of the servers' network and port. For rules by name they have to be set up for names (`sentinel resolve-hostnames yes`, `sentinel announce-hostnames yes`, `sentinel monitor` with a name), and so has every server that can become the primary (`replica-announce-ip <name>`). A primary that the grant refuses is an error at once, unless asking again may find another: where a sentinel is out of reach, or names a server that is down or a replica, that is done until the connect timeout, and the refusal is in the text of the error (`GIONG-E3202`).
 
 Not there yet for Sentinel: reading from replicas through the sentinels, and sentinels behind a Unix socket.
 
@@ -323,14 +323,14 @@ let job: Option<(String, String)> = conn.query_blocking(&cmd("BLPOP").arg("jobs"
 - **Routing.** The keys of each command are found from the server's own command table (the key specifications of Redis 7 and Valkey, or `COMMAND GETKEYS` on Redis 6 for the commands whose keys move), so scripts (`EVAL script 2 k1 k2`), streams (`XREAD ... STREAMS`) and module commands go to the right node. A command without keys goes to any primary. The keys of one command, or of an atomic pipeline, must share a slot: keys with the same hash tag do (`{user:42}:cart`, `{user:42}:orders`); otherwise the command fails with `CrossSlot` and nothing is sent. A pipeline that is not atomic may span slots.
 - **One connection per primary, shared** by every task of the worker, with the same pipelining across tasks as a `Client`: open one `Cluster` per worker. A node's connection is opened by the first command that needs it, once, however many tasks need it at that moment.
 - **Changes in the cluster are followed.** A command that reaches a node no longer serving its slot is redirected: `MOVED` updates the slot and the map is read again in the background, `ASK` (a slot being moved) sends it to the importing node after `ASKING`, and `TRYAGAIN` and `CLUSTERDOWN` are tried again after a short wait (25 ms, doubling). A failover is followed the same way. After five redirections or tries the command fails with `Cluster` (transient). A command in flight when its node's connection breaks fails with `Closed`, since it may have run; the next command connects again.
-- **Only to nodes of the cluster.** A script can answer with a text that looks like a redirection (`redis.error_reply('MOVED 0 192.0.2.1:6379')`), and every connection starts with the password. So a redirection is followed to a node the slot map has, or one that the node redirecting lists (`CLUSTER SLOTS`, `CLUSTER NODES`: an address, a host name, or the port alone where the cluster announces no hosts); any other comes back as the server's error. A user whose ACL refuses `CLUSTER NODES` gets such an error for keys already moved to a node that serves no slot yet. What the nodes list is up to their administrators (`CONFIG SET cluster-announce-ip`, `CLUSTER MEET`): give code you do not trust a cluster logged in as a user without `@admin`.
+- **Only to nodes of the cluster.** A script can answer with a text that looks like a redirection (`redis.error_reply('MOVED 0 192.0.2.1:6379')`), and every connection starts with the password. So a redirection is followed to a node the slot map has, or one that the node redirecting lists (`CLUSTER SLOTS`, `CLUSTER NODES`: an address, a host name, or the port alone where the cluster announces no hosts); any other comes back as the server's error. A user whose ACL refuses `CLUSTER NODES` gets such an error for keys already moved to a node that serves no slot yet. What the nodes list is up to their administrators (`CONFIG SET cluster-announce-ip`, `CLUSTER MEET`): give code you do not trust a cluster logged in as a user without `@admin`. With capability grants (giong's feature `grants`), the rule for the seed's name does not give the nodes, which the cluster announces by address: add a range for their network and port, or have them announce host names (`cluster-announce-hostname`, `cluster-preferred-endpoint-type hostname`).
 - `ASKING`, `READONLY` and `READWRITE` are refused, like the commands a `Client` refuses: `Cluster` sends `ASKING` itself, and reads from primaries.
 
 Not there yet for clusters: reading from replicas, sharded Pub/Sub (`SSUBSCRIBE`; `publish` works, any node passes it on to the whole cluster), and a `SCAN` over every node. A cluster fails over by itself: `Cluster::connect` refuses a seed with sentinels.
 
 ## Not there yet
 
-Reading from replicas through Sentinel, client-side caching (`CLIENT TRACKING` can be turned on with `query`, but a `Client` passes over the invalidations it brings), sharded Pub/Sub (`SSUBSCRIBE`), RESP2-only servers (Redis 5 and older), and streaming a large reply in pieces (a reply is collected in full, up to `max_reply_size`). Proxies that do not pass `HELLO 3` on (twemproxy, Envoy's Redis proxy) cannot be used, since the client speaks RESP3 only. An independent review before 1.0 found problems that have since been fixed (see the [changelog](https://github.com/giong-run/Giong/blob/v1.6.44/CHANGELOG.md)); the crate has had no outside security audit.
+Reading from replicas through Sentinel, client-side caching (`CLIENT TRACKING` can be turned on with `query`, but a `Client` passes over the invalidations it brings), sharded Pub/Sub (`SSUBSCRIBE`), RESP2-only servers (Redis 5 and older), and streaming a large reply in pieces (a reply is collected in full, up to `max_reply_size`). Proxies that do not pass `HELLO 3` on (twemproxy, Envoy's Redis proxy) cannot be used, since the client speaks RESP3 only. An independent review before 1.0 found problems that have since been fixed (see the [changelog](https://github.com/giong-run/Giong/blob/v1.6.45/CHANGELOG.md)); the crate has had no outside security audit.
 
 ## Tests
 

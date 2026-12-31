@@ -1,6 +1,6 @@
 # Stability
 
-> giong 1.6.44 · https://giong.run/docs/stability/ · source: https://github.com/giong-run/Giong/blob/v1.6.44/docs/STABILITY.md
+> giong 1.6.45 · https://giong.run/docs/stability/ · source: https://github.com/giong-run/Giong/blob/v1.6.45/docs/STABILITY.md
 
 From 1.0.0 on, giong keeps major version 1 for a long time and grows through 1.x minor
 releases. Code that builds and behaves correctly on 1.N builds and behaves the same way on
@@ -53,6 +53,9 @@ Every published library crate: `giong`, `giong-http` (its `http3` feature too), 
   dependency giong uses and may change in a minor release; the CHANGELOG says so when they
   do. giong-http's `unstable-http3` is the exception: it is the name `http3` had before
   1.6.0, kept as an alias for the rest of 1.x, and is as stable as `http3`.
+- **A part of capability grants**: `unstable-grants` of giong and of the other crates is
+  for secrets, the journal and the counts of a grant, and the kernel's rules made from one.
+  What is promised of the rest is [below](#capability-grants).
 - **Items of giong's `unstable-udp-offload` that giong-quic uses.** They are outside the
   promise for other users, but giong keeps them working for every giong-quic of the same
   major version, so that an older giong-quic builds with a newer giong.
@@ -90,6 +93,67 @@ These rules let 1.x add what the roadmap needs (gRPC, macOS, HTTP/3, Windows) wi
   (`OpenOptions::mode`, `Metadata::mode`, `DirEntry::ino`, the `AsRawFd` implementations)
   stay on Unix when other systems are added. HTTP/3 comes as a new entry point next to
   `Server::serve_tls`, and `giong_http::Version` can take a new variant.
+
+## Capability grants
+
+giong's feature `grants` has `Grant`, `GrantBuilder`, `GrantScope` and `Access` of
+`giong::grant`. `check`, `Effect` and `is_refusal` are in every build, so that a library that
+asks before an effect of its own has no feature to forget; without `grants` they allow
+everything. The two error codes, `GIONG-E0053` and `GIONG-E0059`, are in every build too.
+
+What a grant does with what goes through giong stays so:
+
+- Every grant around the work has to allow an effect, and one that was refused did not start.
+- Work that outlives its scope keeps its grants until it ends, and so do the tasks that it
+  starts with giong.
+- What was opened outside may be used inside: a file, a connection, a pool. To connect or send
+  to another address with it asks the grant again.
+- No path leaves a granted directory, through a link or otherwise, and a directory that takes
+  its place later is not covered.
+- A UDP socket on port 0 needs no rule.
+
+For what a rule allows:
+
+- It never comes to allow anything that its documentation does not name: for `files`,
+  what lies beneath the directory; for `connect`, the hosts, addresses and ports written,
+  over TCP and UDP; for `run`, the program.
+- A release may accept a rule, a path or a setting that it refused before: a path through a
+  link that stays beneath the directory, say. `check` goes on refusing links, since whoever
+  asks it opens the path by other means.
+- A kind of effect that giong gets later is refused under a grant until a rule covers it.
+- Some calls are no effect that a rule could cover, and act on more than the granted work
+  itself, as `Handle::shutdown` and `observe::register` do. What they do under a grant is not
+  part of this promise: a release may have them do less there, or nothing.
+- What is allowed stays allowed, with two exceptions. A way around a rule is closed in any
+  release, with a changelog entry under *Security*. And four lists that giong keeps may grow,
+  with a changelog entry too:
+  - the metadata services of clouds, which only a rule for that one address gives, and
+    neither a range nor a name;
+  - the private networks, which a name leads into only with `connect_private`, or where a
+    rule for the address or a range around it gives it;
+  - the prefixes of IPv6 addresses that stand for an IPv4 one and are judged by that, which no
+    range gives;
+  - the file systems of the kernel, where no directory can be granted, nor one with such a file
+    system mounted in it.
+- A manifest that one 1.x release reads, every later one reads with the same meaning. The two
+  exceptions hold for it as well: a rule in it can be one that is not given any more.
+
+The lines that `GrantBuilder::audit` writes to stderr, `{"giong":"grant-audit", ..}` with a
+`rule` and what it is `for`, or with `"rule":null` and a `why`, are part of the
+machine-read output above: keys may be added.
+
+giong keeps the hidden items its companion crates use working for every companion crate of
+the same major version, so that an older giong-http builds with a newer giong.
+`scripts/companions.sh` checks it, from the first release with the feature `grants` on;
+cargo-semver-checks does not look at hidden items. **A companion crate older than that release
+builds as well, and does not ask the grant everywhere**: giong-http 1.6.36 gives granted work a
+connection that is open already, wherever it goes. Under grants, use companion crates of the
+first release with `grants` or a newer one.
+
+Not part of it, and behind `unstable-grants`: secrets (`Secret`, `SecretRef`, `Destination`,
+`Peer`), the journal (`decisions`, `Decision`, `Verdict`), `live`, `Grant::label`,
+`Grant::is_audit` and `Grant::stats`, and the effect manifest of the process
+(`Builder::effects`).
 
 ## Public dependencies
 
@@ -231,7 +295,7 @@ connection it closes), `Server::max_connections_per_ip` (`429` with `E1124`) and
 
 Breaking changes are refused between releases (`scripts/semver.sh`), so the few the API
 review left for 1.0 were made together by one release pull request, that of 1.0.0-rc.1
-(see [RELEASING.md](https://github.com/giong-run/Giong/blob/v1.6.44/docs/RELEASING.md)). Nothing used giong in production yet, so no deprecated
+(see [RELEASING.md](https://github.com/giong-run/Giong/blob/v1.6.45/docs/RELEASING.md)). Nothing used giong in production yet, so no deprecated
 alias was kept: old names went outright. This list was that pull request's checklist, and
 every item of it is done:
 
@@ -242,7 +306,7 @@ every item of it is done:
   constructors), `TlsConnector::with_roots` (`with_root_pem`);
 - `giong::sync::mpsc::Sender` and `Receiver` go to the bounded channel, and
   `BoundedSender` and `BoundedReceiver` are removed (the API freeze record,
-  [reviews/2026-11-api-freeze.md](https://github.com/giong-run/Giong/blob/v1.6.44/docs/reviews/2026-11-api-freeze.md)); the unbounded halves
+  [reviews/2026-11-api-freeze.md](https://github.com/giong-run/Giong/blob/v1.6.45/docs/reviews/2026-11-api-freeze.md)); the unbounded halves
   stay `UnboundedSender` and `UnboundedReceiver`;
 - the tests of the old names go with them;
 - the texts that describe keeping aliases (the freeze record, RELEASING.md, the
